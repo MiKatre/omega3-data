@@ -28,7 +28,27 @@
    "offers": 4,
    "status": "ok",
    "via": "http",
-   "seconds": 12
+   "seconds": 14
+  },
+  {
+   "id": "myprotein-es",
+   "pages": 5,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 7,
+   "status": "ok",
+   "via": "http",
+   "seconds": 20
+  },
+  {
+   "id": "supersmart-fr",
+   "pages": 5,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 9,
+   "status": "ok",
+   "via": "http",
+   "seconds": 30
   },
   {
    "id": "hsn",
@@ -38,17 +58,7 @@
    "offers": 29,
    "status": "ok",
    "via": "http",
-   "seconds": 20
-  },
-  {
-   "id": "myprotein-es",
-   "pages": 6,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 10,
-   "status": "ok",
-   "via": "http",
-   "seconds": 21
+   "seconds": 30
   },
   {
    "id": "nutrimuscle",
@@ -61,14 +71,14 @@
    "seconds": 30
   },
   {
-   "id": "supersmart-fr",
-   "pages": 5,
+   "id": "novoma",
+   "pages": 1,
    "blocked": 0,
    "errors": 0,
-   "offers": 9,
+   "offers": 1,
    "status": "ok",
    "via": "http",
-   "seconds": 34
+   "seconds": 4
   },
   {
    "id": "puroomega",
@@ -78,7 +88,17 @@
    "offers": 9,
    "status": "ok",
    "via": "http",
-   "seconds": 25
+   "seconds": 23
+  },
+  {
+   "id": "vitae",
+   "pages": 1,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 1,
+   "status": "ok",
+   "via": "http",
+   "seconds": 6
   },
   {
    "id": "newpharma-fr",
@@ -89,57 +109,7 @@
    "status": "ok",
    "via": "browser",
    "partial": "time budget 600s reached",
-   "seconds": 605
-  },
-  {
-   "id": "cocooncenter",
-   "pages": 31,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 28,
-   "status": "ok",
-   "via": "http",
-   "seconds": 64
-  },
-  {
-   "id": "vitae",
-   "pages": 1,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 1,
-   "status": "ok",
-   "via": "http",
-   "seconds": 5
-  },
-  {
-   "id": "drasanvi",
-   "pages": 7,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 7,
-   "status": "ok",
-   "via": "http",
-   "seconds": 55
-  },
-  {
-   "id": "bulevip",
-   "pages": 36,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 36,
-   "status": "ok",
-   "via": "http",
-   "seconds": 70
-  },
-  {
-   "id": "pharma-gdd",
-   "pages": 48,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 68,
-   "status": "ok",
-   "via": "http",
-   "seconds": 72
+   "seconds": 604
   },
   {
    "id": "nutergia-es",
@@ -149,7 +119,37 @@
    "offers": 4,
    "status": "ok",
    "via": "http",
-   "seconds": 29
+   "seconds": 31
+  },
+  {
+   "id": "cocooncenter",
+   "pages": 35,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 32,
+   "status": "ok",
+   "via": "http",
+   "seconds": 70
+  },
+  {
+   "id": "drasanvi",
+   "pages": 7,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 7,
+   "status": "ok",
+   "via": "http",
+   "seconds": 57
+  },
+  {
+   "id": "bulevip",
+   "pages": 37,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 37,
+   "status": "ok",
+   "via": "http",
+   "seconds": 74
   },
   {
    "id": "norsan",
@@ -159,7 +159,7 @@
    "offers": 17,
    "status": "ok",
    "via": "http",
-   "seconds": 43
+   "seconds": 45
   },
   {
    "id": "bulk-fr",
@@ -169,7 +169,17 @@
    "offers": 10,
    "status": "ok",
    "via": "http",
-   "seconds": 86
+   "seconds": 81
+  },
+  {
+   "id": "pharma-gdd",
+   "pages": 48,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 68,
+   "status": "ok",
+   "via": "http",
+   "seconds": 88
   },
   {
    "id": "bulk-es",
@@ -179,7 +189,7 @@
    "offers": 10,
    "status": "ok",
    "via": "http",
-   "seconds": 86
+   "seconds": 91
   },
   {
    "id": "lamberts-es",
@@ -189,7 +199,7 @@
    "offers": 15,
    "status": "ok",
    "via": "http",
-   "seconds": 65
+   "seconds": 67
   },
   {
    "id": "onatera",
@@ -199,27 +209,7 @@
    "offers": 20,
    "status": "blocked: product pages",
    "via": "http",
-   "seconds": 125
-  },
-  {
-   "id": "herbolarionavarro",
-   "pages": 29,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 29,
-   "status": "ok",
-   "via": "http",
-   "seconds": 46
-  },
-  {
-   "id": "farmaciaribera",
-   "pages": 0,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 0,
-   "status": "blocked: HTTP 202 https://farmaciaribera.es/sitemap.xml",
-   "via": "http",
-   "seconds": 61
+   "seconds": 127
   },
   {
    "id": "arenal",
@@ -229,7 +219,27 @@
    "offers": 13,
    "status": "ok",
    "via": "http",
-   "seconds": 29
+   "seconds": 37
+  },
+  {
+   "id": "herbolarionavarro",
+   "pages": 29,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 29,
+   "status": "ok",
+   "via": "http",
+   "seconds": 58
+  },
+  {
+   "id": "farmaciaribera",
+   "pages": 0,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 0,
+   "status": "blocked: browser HTTP 202 https://farmaciaribera.es/sitemap.xml",
+   "via": "browser",
+   "seconds": 65
   },
   {
    "id": "pharmashopi",
@@ -239,7 +249,7 @@
    "offers": 90,
    "status": "ok",
    "via": "http",
-   "seconds": 156
+   "seconds": 170
   },
   {
    "id": "pharmaciedesdrakkars",
@@ -249,7 +259,7 @@
    "offers": 92,
    "status": "ok",
    "via": "http",
-   "seconds": 98
+   "seconds": 104
   },
   {
    "id": "pharmaciepolygone",
@@ -259,7 +269,7 @@
    "offers": 45,
    "status": "ok",
    "via": "http",
-   "seconds": 116
+   "seconds": 122
   },
   {
    "id": "parapharmacie-et-medicament",
@@ -269,27 +279,7 @@
    "offers": 75,
    "status": "ok",
    "via": "http",
-   "seconds": 133
-  },
-  {
-   "id": "novoma",
-   "pages": 0,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 0,
-   "status": "blocked: HTTP 429 https://novoma.com/products.json?limit=250&page=1",
-   "via": "browser",
-   "seconds": 180
-  },
-  {
-   "id": "easypara",
-   "pages": 80,
-   "blocked": 4,
-   "errors": 0,
-   "offers": 80,
-   "status": "ok",
-   "via": "http",
-   "seconds": 301
+   "seconds": 142
   },
   {
    "id": "dynveo",
@@ -299,47 +289,17 @@
    "offers": 0,
    "status": "blocked: HTTP 429 https://www.dynveo.fr/products.json?limit=250&page=1",
    "via": "browser",
-   "seconds": 180
-  },
-  {
-   "id": "atida-fr",
-   "pages": 168,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 163,
-   "status": "ok",
-   "via": "http",
-   "seconds": 434
+   "seconds": 181
   },
   {
    "id": "natesis",
-   "pages": 0,
+   "pages": 2,
    "blocked": 0,
    "errors": 0,
-   "offers": 0,
-   "status": "blocked: HTTP 429 https://natesis.com/products.json?limit=250&page=1",
-   "via": "browser",
-   "seconds": 180
-  },
-  {
-   "id": "nutritienda",
-   "pages": 145,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 153,
+   "offers": 2,
    "status": "ok",
    "via": "http",
-   "seconds": 635
-  },
-  {
-   "id": "promofarma",
-   "pages": 400,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 396,
-   "status": "ok",
-   "via": "http",
-   "seconds": 733
+   "seconds": 65
   },
   {
    "id": "apyforme",
@@ -352,6 +312,66 @@
    "seconds": 180
   },
   {
+   "id": "atida-fr",
+   "pages": 168,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 163,
+   "status": "ok",
+   "via": "http",
+   "seconds": 476
+  },
+  {
+   "id": "easypara",
+   "pages": 116,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 116,
+   "status": "ok",
+   "via": "http",
+   "seconds": 411
+  },
+  {
+   "id": "biocyte",
+   "pages": 2,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 2,
+   "status": "ok",
+   "via": "http",
+   "seconds": 125
+  },
+  {
+   "id": "nutritienda",
+   "pages": 145,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 153,
+   "status": "ok",
+   "via": "http",
+   "seconds": 651
+  },
+  {
+   "id": "promofarma",
+   "pages": 400,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 397,
+   "status": "ok",
+   "via": "http",
+   "seconds": 732
+  },
+  {
+   "id": "arkopharma",
+   "pages": 4,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 6,
+   "status": "ok",
+   "via": "browser",
+   "seconds": 74
+  },
+  {
    "id": "dosfarma",
    "pages": 305,
    "blocked": 0,
@@ -359,14 +379,14 @@
    "offers": 299,
    "status": "ok",
    "via": "http",
-   "seconds": 782
+   "seconds": 801
   },
   {
    "id": "docmorris-fr",
    "pages": 400,
    "blocked": 0,
    "errors": 0,
-   "offers": 394,
+   "offers": 395,
    "status": "ok",
    "via": "http",
    "seconds": 737
@@ -379,57 +399,37 @@
    "offers": 303,
    "status": "ok",
    "via": "http",
-   "seconds": 850
-  },
-  {
-   "id": "biocyte",
-   "pages": 0,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 0,
-   "status": "blocked: HTTP 429 https://www.biocyte.com/products.json?limit=250&page=1",
-   "via": "browser",
-   "seconds": 180
-  },
-  {
-   "id": "arkopharma",
-   "pages": 4,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 6,
-   "status": "ok",
-   "via": "http",
-   "seconds": 10
+   "seconds": 885
   },
   {
    "id": "farmaciasdirect",
    "pages": 0,
-   "blocked": 0,
+   "blocked": 4,
    "errors": 0,
-   "offers": 0,
-   "status": "blocked: HTTP 429 https://www.farmaciasdirect.com/products.json?limit=250&page=1",
-   "via": "browser",
-   "seconds": 180
+   "offers": 5,
+   "status": "blocked: HTTP 429 https://www.farmaciasdirect.com/products.json?limit=250&page=11",
+   "via": "http",
+   "seconds": 377
   },
   {
    "id": "belevels",
+   "pages": 3,
+   "blocked": 0,
+   "errors": 0,
+   "offers": 5,
+   "status": "ok",
+   "via": "browser",
+   "seconds": 136
+  },
+  {
+   "id": "gemaherrerias",
    "pages": 0,
    "blocked": 0,
    "errors": 0,
    "offers": 0,
-   "status": "blocked: HTTP 429 https://belevels.com/products.json?limit=250&page=1",
-   "via": "http",
+   "status": "blocked: HTTP 429 https://gemaherrerias.com/products.json?limit=250&page=1",
+   "via": "browser",
    "seconds": 180
-  },
-  {
-   "id": "gemaherrerias",
-   "pages": 1,
-   "blocked": 0,
-   "errors": 0,
-   "offers": 1,
-   "status": "ok",
-   "via": "http",
-   "seconds": 3
   },
   {
    "id": "planetahuerto",
@@ -438,7 +438,7 @@
    "errors": 0,
    "offers": 0,
    "status": "blocked: HTTP 429 https://www.planetahuerto.es/products.json?limit=250&page=1",
-   "via": "http",
+   "via": "browser",
    "seconds": 180
   },
   {
@@ -449,7 +449,7 @@
    "offers": 1,
    "status": "ok",
    "via": "browser",
-   "seconds": 3
+   "seconds": 8
   },
   {
    "id": "naturitas",
@@ -459,18 +459,18 @@
    "offers": 127,
    "status": "ok",
    "via": "browser",
-   "seconds": 549
+   "seconds": 523
   },
   {
    "id": "greenweez",
-   "pages": 16,
+   "pages": 18,
    "blocked": 0,
    "errors": 0,
-   "offers": 15,
+   "offers": 17,
    "status": "ok",
    "via": "browser",
    "partial": "time budget 480s reached",
-   "seconds": 486
+   "seconds": 504
   }
  ]
 }
