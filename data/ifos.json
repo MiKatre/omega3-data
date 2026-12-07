@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-06T13:24:18+00:00",
+ "fetched_at": "2026-12-07T14:42:10+00:00",
  "brands": [
   {
    "id": "PLLF",
@@ -1444,76 +1444,276 @@
  ],
  "products": [
   {
-   "id": "VNBS0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=VNBS0002",
-   "name": "Omega 3 rico en DHA",
-   "summary": "DHA-rich Omega 3 is formulated to aid in brain health, vision, and male fertility. It is composed of Omegatex® 0076TG and 8000TG fish oils that come exclusively from body oils of wild fish, specifically anchovies, sardines and mackerel from the Pacific, Atlantic or Western Indian Oceans. Omegatex® 0076TG and 8000TG fish oils meet the demanding standards of the international organization GOED and a",
-   "type": "Capsules",
-   "rda": "Take 1 capsule a day.",
-   "lots": 4,
-   "lot_label": "Lot #: 1326.4 (Sep 30, 2029)",
-   "lot": "1326.4",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Vinabas%20Formulations%20SL%20%28IVB%20Wellness%29%201326.4%2049002026%20Product%20Approval%20Report.pdf",
+   "id": "LEXT0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0003",
+   "name": "Omega-3 Fish Oil Gummy Bites",
+   "summary": "",
+   "type": "Gummies",
+   "rda": "Take one (1) gummy bite daily or as recommended by a healthcare practitioner.",
+   "lots": 1,
+   "lot_label": "Lot #: 44006213 (Feb 29, 2028)",
+   "lot": "44006213",
+   "expiry": "Feb 29, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%2044006213%2042152026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
-     "label": 121.05,
-     "measured": 148.0
+     "label": 300.0,
+     "measured": 330.0
     },
     "dha": {
-     "label": 800.0,
-     "measured": 804.0
+     "label": 225.0,
+     "measured": 248.0
     },
     "total_o3": {
-     "label": 948.35,
-     "measured": 1028.0
+     "label": 600.0,
+     "measured": 656.0
     },
-    "totox": "15.79",
-    "peroxide": "0.11",
-    "anisidine": "15.57",
-    "acid_value": "0.22",
-    "mercury": "<0.0125",
-    "lead": "<0.0067",
-    "pcbs": "0.739657"
+    "totox": "1.50",
+    "peroxide": "0.06",
+    "anisidine": "1.38",
+    "acid_value": "0.15",
+    "mercury": "<0.0112",
+    "lead": "<0.0060",
+    "pcbs": "0.0621"
    },
-   "brand_id": "VNBS",
-   "brand": "Vinabas Formulations SL (IVB Wellness)"
+   "brand_id": "LEXT",
+   "brand": "Life Extension"
   },
   {
-   "id": "VNBS0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=VNBS0001",
-   "name": "Omega rico en EPA",
-   "summary": "EPA-rich omega-3s are formulated to support cardiovascular health , mental well-being , and inflammation control . Thanks to its high concentration of EPA, it's ideal for improving heart health, assisting with mental health conditions like anxiety and depression, and combating chronic inflammation. It is composed of Omegatex® 5020TG fish oil, which comes exclusively from the body oils of wild fish",
-   "type": "Capsules",
-   "rda": "Take 2 capsules a day.",
-   "lots": 4,
-   "lot_label": "Lot #: 1326.3 (Aug 31, 2029)",
-   "lot": "1326.3",
-   "expiry": "Aug 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Vinabas%20Formulations%20SL%20%28IVB%20Wellness%29%201326.3%2044532026%20Product%20Approval%20Report.pdf",
+   "id": "LEXT0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0002",
+   "name": "Super Omega-3 EPA/DHA",
+   "summary": "Life Extension Super Omega-3 is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA, as well as polyphen-oil TM olive fruit extract and sesame seed lignin extract.",
+   "type": "Softgels",
+   "rda": "Take two softgels twice daily with meals or as recommended by a healthcare practitioner",
+   "lots": 96,
+   "lot_label": "Lot #: C2601083 (Oct 31, 2028)",
+   "lot": "C2601083",
+   "expiry": "Oct 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%20C2601083%2056832026%20Product%20Approval%20Report%20%281%29.pdf",
+   "report": {
+    "epa": {
+     "label": 700.0,
+     "measured": 817.0
+    },
+    "dha": {
+     "label": 500.0,
+     "measured": 575.0
+    },
+    "totox": "8.9",
+    "peroxide": "2.95",
+    "anisidine": "3",
+    "acid_value": "1.73",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "1.620537"
+   },
+   "brand_id": "LEXT",
+   "brand": "Life Extension"
+  },
+  {
+   "id": "MASM0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MASM0001",
+   "name": "Omega 3 IFOS Quality",
+   "summary": "",
+   "type": "Softgels",
+   "rda": "Take 3 softgels with food",
+   "lots": 1,
+   "lot_label": "Lot #: 01251388 (Sep 30, 2028)",
+   "lot": "01251388",
+   "expiry": "Sep 30, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Masmusculo%2001251388%20Report%20Rev3.pdf",
+   "report": {
+    "epa": {
+     "label": 180.0,
+     "measured": 185.0
+    },
+    "dha": {
+     "label": 120.0,
+     "measured": 131.0
+    },
+    "total_o3": {
+     "label": 300.0,
+     "measured": 412.0
+    },
+    "totox": "11.89",
+    "peroxide": "2.59",
+    "anisidine": "6.71",
+    "acid_value": "0.26",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "0.621"
+   },
+   "brand_id": "MASM",
+   "brand": "Masmusculo"
+  },
+  {
+   "id": "MASM0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MASM0002",
+   "name": "Omega 3 Ultra IFOS Quality",
+   "summary": "Omega-3 based food supplement",
+   "type": "Softgels",
+   "rda": "Take one softgel daily with food",
+   "lots": 1,
+   "lot_label": "Lot #: 0123194 (Aug 19, 2028)",
+   "lot": "0123194",
+   "expiry": "Aug 19, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Masmusculo%20%200123194%20Report%20Rev1.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 350.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 263.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 722.0
+    },
+    "totox": "11.04",
+    "peroxide": "2.68",
+    "anisidine": "5.68",
+    "acid_value": "0.08",
+    "mercury": "<0.0118",
+    "lead": "0.0121",
+    "pcbs": "18.3"
+   },
+   "brand_id": "MASM",
+   "brand": "Masmusculo"
+  },
+  {
+   "id": "IOGE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=IOGE0001",
+   "name": "Super Omega 3",
+   "summary": "Super Omega 3 is a food supplement based on omega 3 fatty-acids with the best quality.",
+   "type": "Softgels",
+   "rda": "Take 1 softgel per day with a glass of water.",
+   "lots": 2,
+   "lot_label": "Lot #: 262675 (Mar 31, 2029)",
+   "lot": "262675",
+   "expiry": "Mar 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Ayolabs%20262675%2036082026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
      "label": 500.0,
-     "measured": 526.0
+     "measured": 521.0
     },
     "dha": {
-     "label": 200.0,
-     "measured": 219.0
+     "label": 250.0,
+     "measured": 281.0
+    },
+    "totox": "10.67",
+    "peroxide": "1.90",
+    "anisidine": "6.87",
+    "acid_value": "0.06",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "2.64"
+   },
+   "brand_id": "IOGE",
+   "brand": "iO.GENIX NUTRITION"
+  },
+  {
+   "id": "NOWC0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
+   "name": "NOW Ultra 97% Omega-3 Fish Oil",
+   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 18,
+   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
+   "lot": "26091667",
+   "expiry": "Jul 15, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
+   "report": {
+    "epa": {
+     "label": 670.0,
+     "measured": 700.0
+    },
+    "dha": {
+     "label": 435.0,
+     "measured": 462.0
     },
     "total_o3": {
-     "label": 750.0,
-     "measured": 862.0
+     "label": 1230.0,
+     "measured": 1246.0
     },
-    "totox": "5.61",
-    "peroxide": "0.07",
-    "anisidine": "5.47",
-    "acid_value": "0.20",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "1.79"
+    "totox": "12.6",
+    "peroxide": "1.4",
+    "anisidine": "9.8",
+    "acid_value": "0.44",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.42"
    },
-   "brand_id": "VNBS",
-   "brand": "Vinabas Formulations SL (IVB Wellness)"
+   "brand_id": "NOWC",
+   "brand": "NOW"
+  },
+  {
+   "id": "NOWC0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
+   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
+   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 1,
+   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
+   "lot": "26011668",
+   "expiry": "Aug 09, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
+   "report": {
+    "epa": {
+     "label": 1005.0,
+     "measured": 1062.0
+    },
+    "totox": "10.3",
+    "peroxide": "3.0",
+    "anisidine": "4.3",
+    "acid_value": "0.10",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.07"
+   },
+   "brand_id": "NOWC",
+   "brand": "NOW"
+  },
+  {
+   "id": "KOBH0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=KOBH0001",
+   "name": "Omega 3",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 2 softgels per day with a meal.",
+   "lots": 4,
+   "lot_label": "Lot #: 2226-9 (Sep 30, 2029)",
+   "lot": "2226",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Kobho%20Labs%202226.9%2054922026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 720.0,
+     "measured": 736.0
+    },
+    "dha": {
+     "label": 480.0,
+     "measured": 521.0
+    },
+    "total_o3": {
+     "label": 1300.0,
+     "measured": 1433.0
+    },
+    "totox": "13.78",
+    "peroxide": "2.43",
+    "anisidine": "8.92",
+    "acid_value": "0.16",
+    "mercury": "<0.05",
+    "lead": "<0.02",
+    "pcbs": "23"
+   },
+   "brand_id": "KOBH",
+   "brand": "Kobho Labs"
   },
   {
    "id": "ESIS0001",
@@ -1552,6 +1752,42 @@
    },
    "brand_id": "ESIS",
    "brand": "ESI srl"
+  },
+  {
+   "id": "O3SG0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
+   "name": "OMEGA 3 FISH OIL",
+   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
+   "type": "Capsules",
+   "rda": "2",
+   "lots": 4,
+   "lot_label": "Lot #: A4803 (Sep 30, 2029)",
+   "lot": "A4803",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20A4803%2048392026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 350.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 251.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 685.0
+    },
+    "totox": "15.47",
+    "peroxide": "3.23",
+    "anisidine": "9.01",
+    "acid_value": "0.35",
+    "mercury": "<0.0111",
+    "lead": "<0.0059",
+    "pcbs": "2.700105"
+   },
+   "brand_id": "WEIN",
+   "brand": "Weider Nutrition"
   },
   {
    "id": "SANO0006",
@@ -1844,6 +2080,204 @@
    "brand": "Norsan GmbH"
   },
   {
+   "id": "NANU0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0001",
+   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
+   "summary": "",
+   "type": "Softgels",
+   "rda": "Take two Softgels daily with main meals or as professionally directed.",
+   "lots": 0,
+   "brand_id": "NANU",
+   "brand": "Natural Nutrition"
+  },
+  {
+   "id": "NANU0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0002",
+   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
+   "summary": "",
+   "type": "Softgels",
+   "rda": "Take two Softgels daily with main meals or as professionally directed.",
+   "lots": 0,
+   "brand_id": "NANU",
+   "brand": "Natural Nutrition"
+  },
+  {
+   "id": "LFPR0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
+   "name": "OMEGA PRO",
+   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
+   "type": "Softgels",
+   "rda": "3 softgels daily.",
+   "lots": 23,
+   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
+   "lot": "26",
+   "expiry": "Dec 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 360.0,
+     "measured": 385.0
+    },
+    "dha": {
+     "label": 240.0,
+     "measured": 275.0
+    },
+    "totox": "11.32",
+    "peroxide": "2.27",
+    "anisidine": "6.78",
+    "acid_value": "0.12",
+    "mercury": "<0.0124",
+    "lead": "0.0096",
+    "pcbs": "0.105"
+   },
+   "brand_id": "LFPR",
+   "brand": "LIFE PRO NUTRITION"
+  },
+  {
+   "id": "VNBS0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=VNBS0002",
+   "name": "Omega 3 rico en DHA",
+   "summary": "DHA-rich Omega 3 is formulated to aid in brain health, vision, and male fertility. It is composed of Omegatex® 0076TG and 8000TG fish oils that come exclusively from body oils of wild fish, specifically anchovies, sardines and mackerel from the Pacific, Atlantic or Western Indian Oceans. Omegatex® 0076TG and 8000TG fish oils meet the demanding standards of the international organization GOED and a",
+   "type": "Capsules",
+   "rda": "Take 1 capsule a day.",
+   "lots": 4,
+   "lot_label": "Lot #: 1326.4 (Sep 30, 2029)",
+   "lot": "1326.4",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Vinabas%20Formulations%20SL%20%28IVB%20Wellness%29%201326.4%2049002026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 121.05,
+     "measured": 148.0
+    },
+    "dha": {
+     "label": 800.0,
+     "measured": 804.0
+    },
+    "total_o3": {
+     "label": 948.35,
+     "measured": 1028.0
+    },
+    "totox": "15.79",
+    "peroxide": "0.11",
+    "anisidine": "15.57",
+    "acid_value": "0.22",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "0.739657"
+   },
+   "brand_id": "VNBS",
+   "brand": "Vinabas Formulations SL (IVB Wellness)"
+  },
+  {
+   "id": "VNBS0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=VNBS0001",
+   "name": "Omega rico en EPA",
+   "summary": "EPA-rich omega-3s are formulated to support cardiovascular health , mental well-being , and inflammation control . Thanks to its high concentration of EPA, it's ideal for improving heart health, assisting with mental health conditions like anxiety and depression, and combating chronic inflammation. It is composed of Omegatex® 5020TG fish oil, which comes exclusively from the body oils of wild fish",
+   "type": "Capsules",
+   "rda": "Take 2 capsules a day.",
+   "lots": 4,
+   "lot_label": "Lot #: 1326.3 (Aug 31, 2029)",
+   "lot": "1326.3",
+   "expiry": "Aug 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Vinabas%20Formulations%20SL%20%28IVB%20Wellness%29%201326.3%2044532026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 526.0
+    },
+    "dha": {
+     "label": 200.0,
+     "measured": 219.0
+    },
+    "total_o3": {
+     "label": 750.0,
+     "measured": 862.0
+    },
+    "totox": "5.61",
+    "peroxide": "0.07",
+    "anisidine": "5.47",
+    "acid_value": "0.20",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "1.79"
+   },
+   "brand_id": "VNBS",
+   "brand": "Vinabas Formulations SL (IVB Wellness)"
+  },
+  {
+   "id": "NUTE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
+   "name": "Omega 3 Complex",
+   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
+   "type": "Softgels",
+   "rda": "2 softgels a day with a glass of water.",
+   "lots": 2,
+   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
+   "lot": "3126.5",
+   "expiry": "Oct 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 903.26,
+     "measured": 927.0
+    },
+    "dha": {
+     "label": 353.44,
+     "measured": 359.0
+    },
+    "total_o3": {
+     "label": 1433.4,
+     "measured": 1473.0
+    },
+    "totox": "13.42",
+    "peroxide": "3.64",
+    "anisidine": "6.14",
+    "acid_value": "0.37",
+    "mercury": "<0.05",
+    "lead": "<0.02",
+    "pcbs": "<0.020"
+   },
+   "brand_id": "NUTE",
+   "brand": "Nutralie"
+  },
+  {
+   "id": "GEMA0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=GEMA0001",
+   "name": "Omega 1500 EPA/DHA",
+   "summary": "Food supplement based on anchovy fish oil, a source of omega-3 fatty acids EPA and DHA, enriched with vitamin E, an antioxidant that helps protect cells from oxidative stress.",
+   "type": "Capsules",
+   "rda": "It is recommended to take 2 capsules per day with a glass of water, preferably with a main meal.",
+   "lots": 2,
+   "lot_label": "Lot #: B3058 (Oct 05, 2028)",
+   "lot": "B3058",
+   "expiry": "Oct 05, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Gema%20Herrerias%20S.L.U.%20B3058%2054162026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 1000.0,
+     "measured": 1070.0
+    },
+    "dha": {
+     "label": 500.0,
+     "measured": 612.0
+    },
+    "total_o3": {
+     "label": 1700.0,
+     "measured": 1858.0
+    },
+    "totox": "10.36",
+    "peroxide": "1.83",
+    "anisidine": "6.7",
+    "acid_value": "0.33",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.608"
+   },
+   "brand_id": "GEMA",
+   "brand": "Gema Herrerias S.L.U"
+  },
+  {
    "id": "ZENE0002",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0002",
    "name": "Zenement Omega-3",
@@ -1914,6 +2348,180 @@
    },
    "brand_id": "ZENE",
    "brand": "Zenement"
+  },
+  {
+   "id": "ESSN0004",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0004",
+   "name": "CoQ10 + Omega-3 TG",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "2 capsules daily.",
+   "lots": 4,
+   "lot_label": "Lot #: 1000029546 (Nov 30, 2027)",
+   "lot": "1000029546",
+   "expiry": "Nov 30, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000029546%20Report%20Rev02.pdf",
+   "report": {
+    "epa": {
+     "label": 139.0,
+     "measured": 148.0
+    },
+    "dha": {
+     "label": 93.0,
+     "measured": 100.0
+    },
+    "totox": "5.2",
+    "peroxide": "0.9",
+    "anisidine": "3.4",
+    "acid_value": "1.45",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "0.155"
+   },
+   "brand_id": "ESSN",
+   "brand": "Essential Nutrition"
+  },
+  {
+   "id": "ESSN0005",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0005",
+   "name": "DHA Super Concentrated 1000mg",
+   "summary": "Essential Nutrition’s DHA Super Concentrated 100mg DHA is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
+   "type": "Capsules",
+   "rda": "3 capsules per day.",
+   "lots": 3,
+   "lot_label": "Lot #: P250121 DHA-10 (Jun 30, 2027)",
+   "lot": "P250121 DHA",
+   "expiry": "Jun 30, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%20P250121%20DHA-10%2045542025%20Report%20Rev1.pdf",
+   "report": {
+    "epa": {
+     "label": 150.0,
+     "measured": 184.0
+    },
+    "dha": {
+     "label": 500.0,
+     "measured": 517.0
+    },
+    "totox": "5.64",
+    "peroxide": "1.42",
+    "anisidine": "2.80",
+    "acid_value": "0.98",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "0.857",
+    "dioxins": "0.144",
+    "dl_pcbs": "0.0112"
+   },
+   "brand_id": "ESSN",
+   "brand": "Essential Nutrition"
+  },
+  {
+   "id": "ESSN0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0001",
+   "name": "Super Omega 3 TG",
+   "summary": "Essential Nutrition’s Super Omega 3 is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
+   "type": "Capsules",
+   "rda": "Take 2 to 3 capsules per day with main meals, or as directed by a physician or nutritionist.",
+   "lots": 5,
+   "lot_label": "Lot #: 1000030018 (Feb 29, 2028)",
+   "lot": "1000030018",
+   "expiry": "Feb 29, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000030018%2018742026%20Report%20%281%29.pdf",
+   "report": {
+    "epa": {
+     "label": 360.0,
+     "measured": 387.0
+    },
+    "dha": {
+     "label": 240.0,
+     "measured": 261.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 784.0
+    },
+    "totox": "8.76",
+    "peroxide": "2.15",
+    "anisidine": "4.46",
+    "acid_value": "0.47",
+    "mercury": "<0.0123",
+    "lead": "0.0097",
+    "pcbs": "0.160"
+   },
+   "brand_id": "ESSN",
+   "brand": "Essential Nutrition"
+  },
+  {
+   "id": "ESSN0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0003",
+   "name": "Super Omega 3 TG 500mg",
+   "summary": "Essential Nutrition’s Super Omega 3 is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
+   "type": "Capsules",
+   "rda": "Take 4 to 6 capsules per day with main meals, or as directed by a physician or nutritionist.",
+   "lots": 8,
+   "lot_label": "Lot #: 1000030395 T46A14I251 (Apr 30, 2028)",
+   "lot": "1000030395 T46A14I251",
+   "expiry": "Apr 30, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000030395%20T46A14I251%2042132026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 180.0,
+     "measured": 199.0
+    },
+    "dha": {
+     "label": 120.0,
+     "measured": 135.0
+    },
+    "total_o3": {
+     "label": 325.0,
+     "measured": 387.0
+    },
+    "totox": "8.76",
+    "peroxide": "2.74",
+    "anisidine": "3.28",
+    "acid_value": "0.17",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "0.279"
+   },
+   "brand_id": "ESSN",
+   "brand": "Essential Nutrition"
+  },
+  {
+   "id": "ESSN0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0002",
+   "name": "Super Omega-3 TG 1g Comfort",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 2 to 3 capsules per day with main meals, or as directed by a physician or nutritionist.",
+   "lots": 4,
+   "lot_label": "Lot #: 1000031458 0029809052 (Jul 31, 2028)",
+   "lot": "1000031458 0029809052",
+   "expiry": "Jul 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000031458%200029809052%2057562026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 360.0,
+     "measured": 404.0
+    },
+    "dha": {
+     "label": 240.0,
+     "measured": 274.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 810.0
+    },
+    "totox": "11.29",
+    "peroxide": "3.20",
+    "anisidine": "4.89",
+    "acid_value": "1.92",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.789"
+   },
+   "brand_id": "ESSN",
+   "brand": "Essential Nutrition"
   },
   {
    "id": "PURO0001",
@@ -2134,168 +2742,6 @@
    "brand": "Puro Omega"
   },
   {
-   "id": "LEXT0003",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0003",
-   "name": "Omega-3 Fish Oil Gummy Bites",
-   "summary": "",
-   "type": "Gummies",
-   "rda": "Take one (1) gummy bite daily or as recommended by a healthcare practitioner.",
-   "lots": 1,
-   "lot_label": "Lot #: 44006213 (Feb 29, 2028)",
-   "lot": "44006213",
-   "expiry": "Feb 29, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%2044006213%2042152026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 300.0,
-     "measured": 330.0
-    },
-    "dha": {
-     "label": 225.0,
-     "measured": 248.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 656.0
-    },
-    "totox": "1.50",
-    "peroxide": "0.06",
-    "anisidine": "1.38",
-    "acid_value": "0.15",
-    "mercury": "<0.0112",
-    "lead": "<0.0060",
-    "pcbs": "0.0621"
-   },
-   "brand_id": "LEXT",
-   "brand": "Life Extension"
-  },
-  {
-   "id": "LEXT0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0002",
-   "name": "Super Omega-3 EPA/DHA",
-   "summary": "Life Extension Super Omega-3 is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA, as well as polyphen-oil TM olive fruit extract and sesame seed lignin extract.",
-   "type": "Softgels",
-   "rda": "Take two softgels twice daily with meals or as recommended by a healthcare practitioner",
-   "lots": 96,
-   "lot_label": "Lot #: C2601083 (Oct 31, 2028)",
-   "lot": "C2601083",
-   "expiry": "Oct 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%20C2601083%2056832026%20Product%20Approval%20Report%20%281%29.pdf",
-   "report": {
-    "epa": {
-     "label": 700.0,
-     "measured": 817.0
-    },
-    "dha": {
-     "label": 500.0,
-     "measured": 575.0
-    },
-    "totox": "8.9",
-    "peroxide": "2.95",
-    "anisidine": "3",
-    "acid_value": "1.73",
-    "mercury": "<0.0121",
-    "lead": "<0.0064",
-    "pcbs": "1.620537"
-   },
-   "brand_id": "LEXT",
-   "brand": "Life Extension"
-  },
-  {
-   "id": "NSPO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPO0001",
-   "name": "Omega 3 Double Plus",
-   "summary": "Omega3 Double Plus is a clean and naturally concentrated fish oil, containing 56% EPA and 23% DHA Fatty Acids.",
-   "type": "Softgels",
-   "rda": "Serving size: 1 to 4 softgels per day.",
-   "lots": 13,
-   "lot_label": "Lot #: D287V (Jun 30, 2029)",
-   "lot": "D287V",
-   "expiry": "Jun 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D287V%2035782026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 530.0,
-     "measured": 593.0
-    },
-    "dha": {
-     "label": 210.0,
-     "measured": 264.0
-    },
-    "total_o3": {
-     "label": 840.0,
-     "measured": 957.0
-    },
-    "totox": "11.01",
-    "peroxide": "0.52",
-    "anisidine": "9.97",
-    "acid_value": "0.52",
-    "mercury": "<0.0123",
-    "lead": "<0.0065",
-    "pcbs": "1.10"
-   },
-   "brand_id": "NSPO",
-   "brand": "Namedsport srl"
-  },
-  {
-   "id": "O3SG0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
-   "name": "OMEGA 3 FISH OIL",
-   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
-   "type": "Capsules",
-   "rda": "2",
-   "lots": 4,
-   "lot_label": "Lot #: A4803 (Sep 30, 2029)",
-   "lot": "A4803",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20A4803%2048392026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 350.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 251.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 685.0
-    },
-    "totox": "15.47",
-    "peroxide": "3.23",
-    "anisidine": "9.01",
-    "acid_value": "0.35",
-    "mercury": "<0.0111",
-    "lead": "<0.0059",
-    "pcbs": "2.700105"
-   },
-   "brand_id": "WEIN",
-   "brand": "Weider Nutrition"
-  },
-  {
-   "id": "NANU0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0001",
-   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
-   "summary": "",
-   "type": "Softgels",
-   "rda": "Take two Softgels daily with main meals or as professionally directed.",
-   "lots": 0,
-   "brand_id": "NANU",
-   "brand": "Natural Nutrition"
-  },
-  {
-   "id": "NANU0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0002",
-   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
-   "summary": "",
-   "type": "Softgels",
-   "rda": "Take two Softgels daily with main meals or as professionally directed.",
-   "lots": 0,
-   "brand_id": "NANU",
-   "brand": "Natural Nutrition"
-  },
-  {
    "id": "HSNS0002",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0002",
    "name": "Premium Omega-3 TG 1000mg",
@@ -2364,250 +2810,40 @@
    "brand": "HSN - Harrison Sport Nutrition S.L."
   },
   {
-   "id": "NUTE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
-   "name": "Omega 3 Complex",
-   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
+   "id": "NSPO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPO0001",
+   "name": "Omega 3 Double Plus",
+   "summary": "Omega3 Double Plus is a clean and naturally concentrated fish oil, containing 56% EPA and 23% DHA Fatty Acids.",
    "type": "Softgels",
-   "rda": "2 softgels a day with a glass of water.",
-   "lots": 2,
-   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
-   "lot": "3126.5",
-   "expiry": "Oct 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
+   "rda": "Serving size: 1 to 4 softgels per day.",
+   "lots": 13,
+   "lot_label": "Lot #: D287V (Jun 30, 2029)",
+   "lot": "D287V",
+   "expiry": "Jun 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D287V%2035782026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
-     "label": 903.26,
-     "measured": 927.0
+     "label": 530.0,
+     "measured": 593.0
     },
     "dha": {
-     "label": 353.44,
-     "measured": 359.0
+     "label": 210.0,
+     "measured": 264.0
     },
     "total_o3": {
-     "label": 1433.4,
-     "measured": 1473.0
+     "label": 840.0,
+     "measured": 957.0
     },
-    "totox": "13.42",
-    "peroxide": "3.64",
-    "anisidine": "6.14",
-    "acid_value": "0.37",
-    "mercury": "<0.05",
-    "lead": "<0.02",
-    "pcbs": "<0.020"
-   },
-   "brand_id": "NUTE",
-   "brand": "Nutralie"
-  },
-  {
-   "id": "KOBH0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=KOBH0001",
-   "name": "Omega 3",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 2 softgels per day with a meal.",
-   "lots": 4,
-   "lot_label": "Lot #: 2226-9 (Sep 30, 2029)",
-   "lot": "2226",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Kobho%20Labs%202226.9%2054922026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 720.0,
-     "measured": 736.0
-    },
-    "dha": {
-     "label": 480.0,
-     "measured": 521.0
-    },
-    "total_o3": {
-     "label": 1300.0,
-     "measured": 1433.0
-    },
-    "totox": "13.78",
-    "peroxide": "2.43",
-    "anisidine": "8.92",
-    "acid_value": "0.16",
-    "mercury": "<0.05",
-    "lead": "<0.02",
-    "pcbs": "23"
-   },
-   "brand_id": "KOBH",
-   "brand": "Kobho Labs"
-  },
-  {
-   "id": "ESSN0004",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0004",
-   "name": "CoQ10 + Omega-3 TG",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "2 capsules daily.",
-   "lots": 4,
-   "lot_label": "Lot #: 1000029546 (Nov 30, 2027)",
-   "lot": "1000029546",
-   "expiry": "Nov 30, 2027",
-   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000029546%20Report%20Rev02.pdf",
-   "report": {
-    "epa": {
-     "label": 139.0,
-     "measured": 148.0
-    },
-    "dha": {
-     "label": 93.0,
-     "measured": 100.0
-    },
-    "totox": "5.2",
-    "peroxide": "0.9",
-    "anisidine": "3.4",
-    "acid_value": "1.45",
+    "totox": "11.01",
+    "peroxide": "0.52",
+    "anisidine": "9.97",
+    "acid_value": "0.52",
     "mercury": "<0.0123",
-    "lead": "<0.0066",
-    "pcbs": "0.155"
+    "lead": "<0.0065",
+    "pcbs": "1.10"
    },
-   "brand_id": "ESSN",
-   "brand": "Essential Nutrition"
-  },
-  {
-   "id": "ESSN0005",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0005",
-   "name": "DHA Super Concentrated 1000mg",
-   "summary": "Essential Nutrition’s DHA Super Concentrated 100mg DHA is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
-   "type": "Capsules",
-   "rda": "3 capsules per day.",
-   "lots": 3,
-   "lot_label": "Lot #: P250121 DHA-10 (Jun 30, 2027)",
-   "lot": "P250121 DHA",
-   "expiry": "Jun 30, 2027",
-   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%20P250121%20DHA-10%2045542025%20Report%20Rev1.pdf",
-   "report": {
-    "epa": {
-     "label": 150.0,
-     "measured": 184.0
-    },
-    "dha": {
-     "label": 500.0,
-     "measured": 517.0
-    },
-    "totox": "5.64",
-    "peroxide": "1.42",
-    "anisidine": "2.80",
-    "acid_value": "0.98",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "0.857",
-    "dioxins": "0.144",
-    "dl_pcbs": "0.0112"
-   },
-   "brand_id": "ESSN",
-   "brand": "Essential Nutrition"
-  },
-  {
-   "id": "ESSN0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0001",
-   "name": "Super Omega 3 TG",
-   "summary": "Essential Nutrition’s Super Omega 3 is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
-   "type": "Capsules",
-   "rda": "Take 2 to 3 capsules per day with main meals, or as directed by a physician or nutritionist.",
-   "lots": 5,
-   "lot_label": "Lot #: 1000030018 (Feb 29, 2028)",
-   "lot": "1000030018",
-   "expiry": "Feb 29, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000030018%2018742026%20Report%20%281%29.pdf",
-   "report": {
-    "epa": {
-     "label": 360.0,
-     "measured": 387.0
-    },
-    "dha": {
-     "label": 240.0,
-     "measured": 261.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 784.0
-    },
-    "totox": "8.76",
-    "peroxide": "2.15",
-    "anisidine": "4.46",
-    "acid_value": "0.47",
-    "mercury": "<0.0123",
-    "lead": "0.0097",
-    "pcbs": "0.160"
-   },
-   "brand_id": "ESSN",
-   "brand": "Essential Nutrition"
-  },
-  {
-   "id": "ESSN0003",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0003",
-   "name": "Super Omega 3 TG 500mg",
-   "summary": "Essential Nutrition’s Super Omega 3 is a clean and highly concentrated source of fish oil, containing purified omega-3 fatty acids EPA and DHA.",
-   "type": "Capsules",
-   "rda": "Take 4 to 6 capsules per day with main meals, or as directed by a physician or nutritionist.",
-   "lots": 8,
-   "lot_label": "Lot #: 1000030395 T46A14I251 (Apr 30, 2028)",
-   "lot": "1000030395 T46A14I251",
-   "expiry": "Apr 30, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000030395%20T46A14I251%2042132026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 180.0,
-     "measured": 199.0
-    },
-    "dha": {
-     "label": 120.0,
-     "measured": 135.0
-    },
-    "total_o3": {
-     "label": 325.0,
-     "measured": 387.0
-    },
-    "totox": "8.76",
-    "peroxide": "2.74",
-    "anisidine": "3.28",
-    "acid_value": "0.17",
-    "mercury": "<0.0123",
-    "lead": "<0.0066",
-    "pcbs": "0.279"
-   },
-   "brand_id": "ESSN",
-   "brand": "Essential Nutrition"
-  },
-  {
-   "id": "ESSN0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESSN0002",
-   "name": "Super Omega-3 TG 1g Comfort",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 2 to 3 capsules per day with main meals, or as directed by a physician or nutritionist.",
-   "lots": 4,
-   "lot_label": "Lot #: 1000031458 0029809052 (Jul 31, 2028)",
-   "lot": "1000031458 0029809052",
-   "expiry": "Jul 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Essential%20Nutrition%201000031458%200029809052%2057562026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 360.0,
-     "measured": 404.0
-    },
-    "dha": {
-     "label": 240.0,
-     "measured": 274.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 810.0
-    },
-    "totox": "11.29",
-    "peroxide": "3.20",
-    "anisidine": "4.89",
-    "acid_value": "1.92",
-    "mercury": "<0.0120",
-    "lead": "<0.0064",
-    "pcbs": "0.789"
-   },
-   "brand_id": "ESSN",
-   "brand": "Essential Nutrition"
+   "brand_id": "NSPO",
+   "brand": "Namedsport srl"
   },
   {
    "id": "PUOR0001",
@@ -2682,70 +2918,6 @@
    "brand": "Puori, Inc"
   },
   {
-   "id": "NOWC0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
-   "name": "NOW Ultra 97% Omega-3 Fish Oil",
-   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
-   "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
-   "lots": 18,
-   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
-   "lot": "26091667",
-   "expiry": "Jul 15, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
-   "report": {
-    "epa": {
-     "label": 670.0,
-     "measured": 700.0
-    },
-    "dha": {
-     "label": 435.0,
-     "measured": 462.0
-    },
-    "total_o3": {
-     "label": 1230.0,
-     "measured": 1246.0
-    },
-    "totox": "12.6",
-    "peroxide": "1.4",
-    "anisidine": "9.8",
-    "acid_value": "0.44",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.42"
-   },
-   "brand_id": "NOWC",
-   "brand": "NOW"
-  },
-  {
-   "id": "NOWC0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
-   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
-   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
-   "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
-   "lots": 1,
-   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
-   "lot": "26011668",
-   "expiry": "Aug 09, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
-   "report": {
-    "epa": {
-     "label": 1005.0,
-     "measured": 1062.0
-    },
-    "totox": "10.3",
-    "peroxide": "3.0",
-    "anisidine": "4.3",
-    "acid_value": "0.10",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.07"
-   },
-   "brand_id": "NOWC",
-   "brand": "NOW"
-  },
-  {
    "id": "PRMO0001",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=PRMO0001",
    "name": "OmegaRX3® 1200",
@@ -2776,38 +2948,6 @@
    },
    "brand_id": "PRMO",
    "brand": "PromoPharma SPA"
-  },
-  {
-   "id": "LFPR0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
-   "name": "OMEGA PRO",
-   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
-   "type": "Softgels",
-   "rda": "3 softgels daily.",
-   "lots": 23,
-   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
-   "lot": "26",
-   "expiry": "Dec 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 360.0,
-     "measured": 385.0
-    },
-    "dha": {
-     "label": 240.0,
-     "measured": 275.0
-    },
-    "totox": "11.32",
-    "peroxide": "2.27",
-    "anisidine": "6.78",
-    "acid_value": "0.12",
-    "mercury": "<0.0124",
-    "lead": "0.0096",
-    "pcbs": "0.105"
-   },
-   "brand_id": "LFPR",
-   "brand": "LIFE PRO NUTRITION"
   }
  ]
 }
