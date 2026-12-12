@@ -113,3 +113,12 @@ jobs:
         env:
           NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
         run: curl -fsS -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
+      - name: Deploy NutriGram
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          NUTRIGRAM_BUILD_HOOK: ${{ secrets.NUTRIGRAM_BUILD_HOOK }}
+        run: |
+          if [ -n "$NUTRIGRAM_BUILD_HOOK" ]; then
+            sha=$(git rev-parse HEAD)
+            curl -fsS -X POST -H 'Content-Type: application/json' -d "{\"omega_data_commit\":\"$sha\"}" "$NUTRIGRAM_BUILD_HOOK"
+          fi
