@@ -66,7 +66,8 @@ class Http:
                 except Exception as e:  # network errors, TLS resets
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
                     self.last[host] = time.monotonic()
-                    time.sleep(2 * (attempt + 1))
+                    if attempt < retries:
+                        time.sleep(2 * (attempt + 1))
                     continue
                 self.last[host] = time.monotonic()
             status = r.status_code
@@ -78,21 +79,24 @@ class Http:
                     pass
             if status == 404 and allow_404:
                 return None
-            if status in (403, 429, 503) or (
-                status == 202 and not body.strip()
-            ):
+            if status in (403, 429):
+                self.stats[host]["blocked"] += 1
+                raise Blocked(f"HTTP {status} {url}")
+            if status == 503 or (status == 202 and not body.strip()):
                 self.stats[host]["blocked"] += 1
                 err = Blocked(f"HTTP {status} {url}")
-                backoff = 5 * (attempt + 1)
-                if status in (429, 503):
-                    ra = (r.headers.get("retry-after") or r.headers.get("Retry-After") or "").strip()
-                    if ra.isdigit():
-                        backoff = max(1, min(60, int(ra)))
-                time.sleep(backoff)
+                if attempt < retries:
+                    backoff = 5 * (attempt + 1)
+                    if status == 503:
+                        ra = (r.headers.get("retry-after") or r.headers.get("Retry-After") or "").strip()
+                        if ra.isdigit():
+                            backoff = max(1, min(60, int(ra)))
+                    time.sleep(backoff)
                 continue
             if status >= 500:
                 err = FetchError(f"HTTP {status} {url}")
-                time.sleep(3 * (attempt + 1))
+                if attempt < retries:
+                    time.sleep(3 * (attempt + 1))
                 continue
             if status != 200:
                 self.stats[host]["error"] += 1
@@ -106,7 +110,8 @@ class Http:
             if len(text) < 30000 and BLOCK_MARKERS.search(text):
                 self.stats[host]["blocked"] += 1
                 err = Blocked(f"challenge page {url}")
-                time.sleep(5 * (attempt + 1))
+                if attempt < retries:
+                    time.sleep(5 * (attempt + 1))
                 continue
             self.stats[host]["ok"] += 1
             return text
