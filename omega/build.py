@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .adapters import is_excluded
 from .composition import certs_of, form_of, kind_of, pack_from_text, pack_size, resolve, totox_claim
 from .ifos import ALIASES
 from .ifos import norm as brand_norm
@@ -316,6 +317,25 @@ def propagate(products):
     return n
 
 
+def is_excluded_offer(o):
+    return o.get("unit") == "gummy" or is_excluded(o.get("name"), o.get("url"))
+
+
+def is_excluded_product(g):
+    """Drop non-comparable formats (gummies, blends, pets, co-actives) even on carried-over data."""
+    if g.get("kind") == "blend":
+        return True
+    comp = g.get("comp") or {}
+    if comp.get("unit") == "gummy":
+        return True
+    if is_excluded(g.get("name")):
+        return True
+    offers = g.get("offers") or []
+    if offers and all(is_excluded_offer(o) for o in offers):
+        return True
+    return False
+
+
 def carry_over(products, report, max_age_days=7):
     """Keep last-known offers for sources that failed this run (marked by their old fetched_at)."""
     prev_path = ROOT / "data" / "latest.json"
@@ -329,11 +349,15 @@ def carry_over(products, report, max_age_days=7):
     by_id = {g["id"]: g for g in products}
     carried = Counter()
     for g in prev.get("products", []):
+        if is_excluded_product(g):
+            continue
         keep = []
         for o in g.get("offers", []):
             if o.get("source") not in failed or not o.get("fetched_at"):
                 continue
             if datetime.fromisoformat(o["fetched_at"]).timestamp() < cutoff:
+                continue
+            if is_excluded_offer(o):
                 continue
             keep.append(o)
         if not keep:
@@ -496,7 +520,9 @@ def export_site(out):
     """Slim, comparable-only copy for the static site, one row per product family."""
     rows = []
     for g in out["products"]:
-        offers = [o for o in g["offers"] if o.get("eur_per_g")]
+        if is_excluded_product(g):
+            continue
+        offers = [o for o in g["offers"] if o.get("eur_per_g") and not is_excluded_offer(o)]
         if not offers:
             continue
         if not g["comp"]:
