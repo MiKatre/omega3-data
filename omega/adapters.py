@@ -20,8 +20,12 @@ NOT_MARINE = re.compile(
     r"espino amarillo|sacha inchi|nigelle|n[ée]gra|courge|calabaza|cannabis|chanvre|c[áa]ñamo|"
     r"cam[ée]line|camelina)\b|"
     r"\b(perros?|gatos?|chiens?|chats?|mascotas?|pets?|dogs?|cats?|v[ée]t[ée]rinaire|veterinari[ao]|"
-    r"caballos?|chevaux)\b|shampoo|champ[uú]|cr[eè]me|crema|s[ée]rum|lotion|gel douche|savon|"
-    r"pienso|croquettes|t-shirt|shaker|libro|book|test kit|index test",
+    r"caballos?|chevaux)\b|shampoo|champ[uú]|cr[eè]me|crema|\bs[ée]rum\b|lotion|gel douche|savon|"
+    r"pienso|croquettes|t-shirt|shaker|libro|book|test kit|index test|"
+    r"\b(gominolas?|gumm(?:y|ies)|gommes?|jelly|masticables?|chewables?|chews?)\b|"
+    r"(?:3[\s\-/,&]*6[\s\-/,&]*(?:y[\s\-]*)?9\b|3[\s\-/,&]*7[\s\-/,&]*9\b|\b3\s*&\s*6\b|"
+    r"om[eé]ga[\s\-_]*3[\s\-_]*(?:&|et|y|-)\s*6\b|om[eé]ga[\s\-_]*3[\s\-_]*tg[\s\-_]*om[eé]ga[\s\-_]*6\b|\b369\b)|"
+    r"\b(?:co[- ]?)?q[- ]?10\b|levure[\s\-]+de[\s\-]+riz[\s\-]+rouge|astaxanth?in[ae]?",
     re.I,
 )
 
@@ -49,8 +53,9 @@ def is_candidate(*texts):
     return bool(MARINE.search(blob))
 
 
-def is_excluded(name):
-    return bool(NOT_MARINE.search(name or ""))
+def is_excluded(*texts):
+    blob = " ".join(t or "" for t in texts)
+    return bool(NOT_MARINE.search(blob))
 
 
 # ---------------------------------------------------------------- Shopify
@@ -69,7 +74,7 @@ def shopify(src, http, log):
             tags = tags if isinstance(tags, list) else [tags]
             body = strip_html(p.get("body_html"))
             head = " ".join([p["title"], p.get("product_type") or "", " ".join(tags), p["handle"]])
-            if not is_candidate(head) or is_excluded(p["title"]):
+            if not is_candidate(head) or is_excluded(p["title"], p["handle"]):
                 continue
             url = f"{base}/products/{p['handle']}"
             for v in p.get("variants", []):
@@ -121,7 +126,7 @@ def woo(src, http, log):
             short = strip_html(p.get("short_description"))
             body = strip_html((p.get("short_description") or "") + " \n " + (p.get("description") or ""))
             cats = " ".join(c.get("name", "") for c in p.get("categories", []))
-            if not is_candidate(name, cats, p.get("slug"), short) or is_excluded(name):
+            if not is_candidate(name, cats, p.get("slug"), short) or is_excluded(name, p.get("slug"), p.get("permalink")):
                 continue
             brand = (p.get("brands") or [{}])[0].get("name") if p.get("brands") else None
             default_image = (p.get("images") or [{}])[0].get("src")
@@ -205,7 +210,7 @@ def algolia(src, http, log):
         head = " ".join([name, h.get("slug") or "", " ".join(h.get("ingredients") or []),
                          " ".join(h.get("active_ingredients") or [])])
         if h.get("type") not in (None, "product") or h.get("bundle") or not is_candidate(head) \
-                or is_excluded(name) or re.match(r"(?i)pack\b", name):
+                or is_excluded(name, h.get("slug"), h.get("url")) or re.match(r"(?i)pack\b", name):
             continue
         for v in h.get("variants") or []:
             if v.get("enabled") is False:
@@ -279,7 +284,7 @@ def sitemap_urls(src, http, log, fetch_xml=None):
 def page_offers(src, url, html):
     rec = parse_product(html, url)
     name = rec.get("name") or rec.get("h1") or ""
-    if is_excluded(name):
+    if is_excluded(name, url):
         return []
     text = " \n ".join(x for x in [rec.get("description") or "", rec.get("text") or ""] if x)
     out = []

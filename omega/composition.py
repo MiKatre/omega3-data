@@ -385,7 +385,7 @@ KINDS = [
     ("algae", r"\balga|\balgue|algas\b|algal|schizochytrium|microalg|vegan|v[ée]g[ée]tal|vegetal"),
     ("cod_liver", r"foie de morue|h[ií]gado de bacalao|cod liver|lebertran|morue"),
     ("calamari", r"calamar|squid"),
-    ("blend", r"3[\s\-/]*6[\s\-/]*9|om[eé]ga[\s\-]*3[\s\-]*6"),
+    ("blend", r"3[\s\-/,&]*6[\s\-/,&]*(?:y[\s\-]*)?9\b|3[\s\-/,&]*7[\s\-/,&]*9\b|om[eé]ga[\s\-]*3[\s\-]*(?:&|et|y|-|\s)\s*6\b|\b369\b"),
 ]
 
 

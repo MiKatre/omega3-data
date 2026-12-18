@@ -18,7 +18,6 @@
     {"match": {"source": "norsan", "url": "/omega-3-vegano-capsulas/"}, "pack": {"count": 80, "unit": "capsule"}, "kind": "algae",
      "composition": {"epa": 129.25, "dha": 246, "unit": "capsule", "snippet": "IFOS label: 517 mg EPA + 984 mg DHA per 4 capsules"}},
     {"match": {"source": "norsan", "url": "-set/"}, "exclude": true},
-    {"match": {"source": "norsan", "url": "-jelly/"}, "exclude": true},
     {"match": {"source": "norsan", "url": "/omega-3-alga/"}, "exclude": true},
 
     {"match": {"source": "hsn", "url": "/omega-3-vegano-aceite-de-algas-1000mg"}, "kind": "algae",
