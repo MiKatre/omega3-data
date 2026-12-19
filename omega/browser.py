@@ -2,8 +2,9 @@
 
 import random
 import time
+from urllib.parse import urlsplit
 
-from .http import BLOCK_MARKERS, Blocked
+from .http import BLOCK_MARKERS, Blocked, FetchError
 
 INIT = """
 Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
@@ -26,6 +27,8 @@ class Browser:
         self.context = None
         self.page = None
         self.count = 0
+        self._origins = set()
+        self._canonical = {}
 
     def __enter__(self):
         from playwright.sync_api import sync_playwright
@@ -59,6 +62,8 @@ class Browser:
             else route.continue_(),
         )
         self.page = self.context.new_page()
+        self._origins.clear()
+        self._canonical.clear()
 
     def __exit__(self, *exc):
         try:
@@ -102,16 +107,29 @@ class Browser:
         return None
 
     def get_raw(self, url):
-        """Raw response body (sitemaps, JSON) fetched with the browser's cookies and fingerprint."""
-        resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        if resp is None:
-            return None
-        if resp.status in (403, 429):
-            self.page.wait_for_timeout(6000)
-            resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        if resp is None or resp.status != 200:
-            raise Blocked(f"browser HTTP {resp.status if resp else 0} {url}")
-        return resp.text()
+        """Raw response body (sitemaps, JSON) fetched in-page with the browser's cookies."""
+        origin = "{0.scheme}://{0.netloc}".format(urlsplit(url))
+        if origin not in self._origins:
+            self.get(origin + "/")
+            self._origins.add(origin)
+            landed = self.page.evaluate("location.origin")
+            if landed and landed != "null" and landed != origin:
+                self._canonical[origin] = landed
+        target_origin = self._canonical.get(origin, origin)
+        if target_origin != origin:
+            url = target_origin + url[len(origin):]
+        if self.page.evaluate("location.origin") != target_origin:
+            self.get(target_origin + "/")
+        self.count += 1
+        status, body = self.page.evaluate(
+            "async u => { const r = await fetch(u, {credentials: 'include'}); return [r.status, await r.text()] }",
+            url,
+        )
+        if status in (401, 403, 429):
+            raise Blocked(f"browser HTTP {status} {url}")
+        if status >= 400:
+            raise FetchError(f"browser HTTP {status} {url}")
+        return body
 
     def evaluate(self, js):
         return self.page.evaluate(js)
