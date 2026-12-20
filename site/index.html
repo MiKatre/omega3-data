@@ -124,6 +124,7 @@ tr.detail > td { background: var(--bg); font-size: 0.85rem; }
         <button type="button" data-v="all" aria-pressed="true">All</button>
         <button type="button" data-v="ES" aria-pressed="false">Spain</button>
         <button type="button" data-v="FR" aria-pressed="false">France</button>
+        <button type="button" data-v="EU" aria-pressed="false">EU</button>
       </div>
     </div>
     <label class="ctl" for="f-kind">Type
@@ -190,6 +191,7 @@ tr.detail > td { background: var(--bg); font-size: 0.85rem; }
 
 <script>
 const KIND = { fish: "Fish", krill: "Krill", algae: "Algae", cod_liver: "Cod liver", blend: "3-6-9", calamari: "Calamari" };
+const marketName = c => c === "ES" ? "Spain" : c === "FR" ? "France" : c === "EU" ? "EU" : (c || "");
 const eur = n => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const fmt = (n, d = 0) => n.toLocaleString("es-ES", { maximumFractionDigits: d });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -228,7 +230,7 @@ function totoxCell(p) {
 
 function detail(p) {
   const offers = `<div><div class="dh">Shops (${p.offers.length})</div><table class="offers"><tbody>${p.offers.map(o => `
-      <tr><td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.shop)}</a> · ${o.country === "ES" ? "Spain" : "France"}</td>
+      <tr><td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.shop)}</a> · ${esc(marketName(o.country))}</td>
       <td class="num">${eur(o.price)}</td><td class="num">${fmt(o.count)} ${unitWord(o.unit, o.count)}</td>
       <td class="num ${o === p.best ? "best" : ""}">${eur(o.eur_per_g)}/g</td><td class="sub">${o.available === false ? "out of stock" : ""}</td></tr>`).join("")}</tbody></table></div>`;
   let lab = "";
@@ -280,7 +282,7 @@ function render() {
     return `<tr class="main">
       <td><div class="prod">
         <span class="name">${r.brand && !r.name.toLowerCase().includes(r.brand.toLowerCase()) ? `<span class="brand">${esc(r.brand)}</span> ` : ""}${esc(r.name)}<span class="tag">${KIND[r.kind] || r.kind}</span>${r.form ? `<span class="tag">${esc(r.form)}</span>` : ""}</span>
-        <span class="shop"><a href="${esc(r.best.url)}" target="_blank" rel="noopener">${esc(r.best.shop)}</a> · ${r.best.country === "ES" ? "Spain" : "France"}${shops > 1 ? ` · ${shops} shops` : ""}</span>
+        <span class="shop"><a href="${esc(r.best.url)}" target="_blank" rel="noopener">${esc(r.best.shop)}</a> · ${esc(marketName(r.best.country))}${shops > 1 ? ` · ${shops} shops` : ""}</span>
       </div></td>
       <td class="num">${eur(r.best.price)}<span class="sub">${fmt(r.best.count)} ${unitWord(r.best.unit, r.best.count)}</span></td>
       <td class="num">${fmt(r.total)} mg<span class="sub">${r.epa != null ? `${fmt(r.epa)} EPA · ${fmt(r.dha)} DHA` : "EPA+DHA"}</span></td>
