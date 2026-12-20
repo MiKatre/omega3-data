@@ -11,6 +11,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -22,9 +23,10 @@ BASE = "https://certifications.nutrasource.ca"
 FILES = "https://andi.nutrasource.ca/files/"
 
 LEGAL = re.compile(
-    r"\b(inc|ltd|llc|gmbh|s\.?l\.?u?|s\.?a\.?|sas|sarl|b\.?v\.?|co|corp|corporation|company|limited|"
-    r"pty|ag|as|a/s|ab|oy|srl|spa|kft|laboratories|laboratorios|laboratoires|labs?|formulations|"
-    r"products|health|international|group|nutrition|nutraceuticals?)\b\.?",
+    r"\b(inc|ltd|ltda|llc|gmbh|s\.?l\.?u?|s\.?a\.?(?:u|s|r\.?l)?|sas|sarl|b\.?v|co|corp|corporation|"
+    r"company|limited|pty|pvt|ag|a\.?s|a/s|ab|oy|s\.?r\.?l|s\.?p\.?a|sp\.?\s*z\s*o\.?\s*o|kft|"
+    r"laboratories|laboratorios|laboratoires|labs?|formulations|products|health|international|"
+    r"group|nutrition|nutraceuticals?)\b\.?",
     re.I,
 )
 # Retail brand names that differ from the registry's company names.
@@ -37,12 +39,26 @@ ALIASES = {
     "norsan": "SANO",
     "puro omega": "PURO",
     "gema herrerias": "GEMA",
+    "gh": "GEMA",
+    "gh gema herrerias": "GEMA",
+    "enerzona": "ENRV",
+    "nua": "NUAB",
+}
+# Generic single-word tokens that must not trigger prefix matching across brands.
+PREFIX_STOP = {
+    "omega", "natural", "nature", "super", "ultra", "extra", "premium", "double", "triple",
+    "golden", "pharma", "health", "nutri", "vitamin", "vitamins", "marine", "nordic", "total",
+    "daily", "active", "global", "organic", "vegan", "krill", "algae", "pure", "clean", "smart",
+    "green", "black", "white", "royal", "first", "prime", "micro", "macro", "multi", "laboratorio",
+    "laboratoires", "laboratorios", "brand", "default", "generic",
 }
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[™®]", "", s or "")
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\(.*?\)", " ", s)
+    s = LEGAL.sub(" ", s)
     s = re.sub(r"[^a-z0-9&+ ]", " ", s)
     s = LEGAL.sub(" ", s)
     return re.sub(r"\s+", " ", s).strip()
@@ -59,10 +75,23 @@ def all_brands(http):
         for b in lst:
             if b.get("HasIfos") or b.get("HasIkos") or b.get("HasIAOS"):
                 out.append({"id": b["BrandId"], "name": b["Name"].strip(), "norm": norm(b["Name"]),
-                            "ifos": b.get("HasIfos"), "ikos": b.get("HasIkos"),
-                            "iaos": b.get("HasIAOS")})
+                            "ifos": bool(b.get("HasIfos")), "ikos": bool(b.get("HasIkos")),
+                            "iaos": bool(b.get("HasIAOS"))})
         page += 1
     return out
+
+
+def brand_matches(n, bn):
+    """Guarded symmetric token-prefix matching between normalized offer and registry brand names."""
+    if not n or not bn or len(n) < 3 or len(bn) < 3:
+        return False
+    if n == bn:
+        return True
+    if (" " in bn or (len(bn) >= 5 and bn not in PREFIX_STOP)) and n.startswith(bn + " "):
+        return True
+    if len(n) >= 5 and n not in PREFIX_STOP and bn.startswith(n + " "):
+        return True
+    return False
 
 
 def match_brands(brands, offer_brands):
@@ -70,16 +99,16 @@ def match_brands(brands, offer_brands):
     hits = {}
     for raw in offer_brands:
         n = norm(raw)
-        if not n or len(n) < 3:
+        if not n:
             continue
         if n in ALIASES and ALIASES[n] in by_id:
             hits[ALIASES[n]] = by_id[ALIASES[n]]
             continue
+        if len(n) < 3:
+            continue
         for b in brands:
-            bn = b["norm"]
-            if not bn or len(bn) < 3:
-                continue
-            if n == bn or (" " in bn and n.startswith(bn + " ")):
+            bn = b.get("norm") or norm(b["name"])
+            if brand_matches(n, bn):
                 hits[b["id"]] = b
     return list(hits.values())
 
@@ -153,7 +182,14 @@ def brand_products(http, bid):
     return list(dict.fromkeys(re.findall(r"product\?id=(\w+)", page)))
 
 
-def offer_brands():
+def _add_name_candidates(names, text):
+    words = re.findall(r"[\w'&+.-]+", text or "")
+    for k in (1, 2, 3):
+        if len(words) >= k:
+            names.add(" ".join(words[:k]))
+
+
+def offer_brands(max_age_days=7):
     names = set()
     for p in (ROOT / ".cache" / "raw").glob("*.jsonl"):
         for line in p.open():
@@ -161,11 +197,41 @@ def offer_brands():
             for k in ("brand", "shop"):
                 if o.get(k):
                     names.add(o[k])
-            words = re.findall(r"[\w'&+.-]+", o.get("product_name") or "")
-            for k in (1, 2, 3):
-                if len(words) >= k:
-                    names.add(" ".join(words[:k]))
+            _add_name_candidates(names, o.get("product_name"))
+    latest_path = ROOT / "data" / "latest.json"
+    if latest_path.exists():
+        cutoff = datetime.now(timezone.utc).timestamp() - max_age_days * 86400
+        latest = json.loads(latest_path.read_text())
+        for g in latest.get("products", []):
+            recent = []
+            for o in g.get("offers", []):
+                fetched_at = o.get("fetched_at")
+                if not fetched_at:
+                    continue
+                try:
+                    ts = datetime.fromisoformat(fetched_at).timestamp()
+                except ValueError:
+                    continue
+                if ts >= cutoff:
+                    recent.append(o)
+            if not recent:
+                continue
+            if g.get("brand"):
+                names.add(g["brand"])
+            _add_name_candidates(names, g.get("name"))
+            for o in recent:
+                if o.get("shop"):
+                    names.add(o["shop"])
+                _add_name_candidates(names, o.get("name"))
     return names
+
+
+def _with_program_flags(rec, brand):
+    out = dict(rec)
+    out["ifos"] = bool(brand.get("ifos"))
+    out["ikos"] = bool(brand.get("ikos"))
+    out["iaos"] = bool(brand.get("iaos"))
+    return out
 
 
 def main(argv=None):
@@ -181,15 +247,22 @@ def main(argv=None):
         chosen = match_brands(brands, offer_brands())
     print(f"expanding {len(chosen)}: {', '.join(b['name'] for b in chosen)}", flush=True)
     previous = {}
+    previous_by_brand = defaultdict(list)
     out_path = ROOT / "data" / "ifos.json"
     if out_path.exists():
-        previous = {p["id"]: p for p in json.loads(out_path.read_text()).get("products", [])}
+        prev_products = json.loads(out_path.read_text()).get("products", [])
+        previous = {p["id"]: p for p in prev_products}
+        for p in prev_products:
+            if p.get("brand_id"):
+                previous_by_brand[p["brand_id"]].append(p)
     products = []
     for b in chosen:
         try:
             pids = brand_products(http, b["id"])
         except Exception as e:
             print(f"{b['id']}: {e}", flush=True)
+            for prev_rec in previous_by_brand.get(b["id"], []):
+                products.append(_with_program_flags(prev_rec, b))
             continue
         for pid in pids:
             try:
@@ -197,16 +270,17 @@ def main(argv=None):
             except Exception as e:
                 print(f"{pid}: {e}", flush=True)
                 if pid in previous:
-                    products.append(previous[pid])
+                    products.append(_with_program_flags(previous[pid], b))
                 continue
             rec["brand_id"], rec["brand"] = b["id"], b["name"]
+            rec = _with_program_flags(rec, b)
             products.append(rec)
             r = rec.get("report") or {}
             print(f"{pid} {rec.get('name')!s:40.40} lots={rec['lots']} totox={r.get('totox')}",
                   flush=True)
     out = {
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "brands": [{k: b[k] for k in ("id", "name")} for b in brands],
+        "brands": [{k: b[k] for k in ("id", "name", "ifos", "ikos", "iaos")} for b in brands],
         "products": products,
     }
     out_path.parent.mkdir(exist_ok=True)
