@@ -11,6 +11,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from .composition import certs_of, form_of, kind_of, pack_from_text, pack_size, resolve, totox_claim
 from .ifos import ALIASES
@@ -89,14 +90,29 @@ def apply_override(o, rules):
     return None
 
 
+def canonical_url(u):
+    if not u:
+        return ""
+    p = urlsplit(u.strip())
+    path = p.path.rstrip("/") or "/"
+    return urlunsplit((p.scheme.lower(), p.netloc.lower(), path, p.query, ""))
+
+
+def _url_slug(url):
+    if not url:
+        return None
+    path = unquote(urlsplit(url).path)
+    return re.sub(r"[/_\-]+", " ", path).strip() or None
+
+
 def offer_record(raw, rules):
     name = clean_name(raw.get("product_name") or raw.get("h1"))
-    variant = raw.get("variant_name")
+    variant = clean_name(raw.get("variant_name")) if raw.get("variant_name") else None
     if variant and re.fullmatch(r"(default title|\d+ ?(x|unidad|ud)?)", variant, re.I):
         variant = None
     full = f"{name} {variant}" if variant and variant.lower() not in name.lower() else name
     text = raw.get("text") or ""
-    pack = pack_size(variant, name, raw.get("h1"))
+    pack = pack_size(variant, name, raw.get("h1"), _url_slug(raw.get("url")))
     if not pack:
         m = re.search(
             r"(?:contenido|contenu|contenance|contient|contains|formato|format|presentaci[oó]n|"
@@ -132,9 +148,13 @@ def offer_record(raw, rules):
 def product_key(o):
     if o["gtin"]:
         return "g" + o["gtin"]
-    n = re.sub(r"\b\d+\s*(?:c[áa]psulas?|capsules?|caps|perlas?|softgels?|g[ée]lules?|ml|uds?)\b",
+    n = re.sub(r"\b\d+\s*(?:c[áàa]psulas?|capsules?|caps|c[áàa]ps|perlas?|softgels?|g[ée]lules?|ml|uds?)\b",
                "", o["base_name"], flags=re.I)
     count = int(o["pack"]["count"]) if o["pack"] else 0
+    if not brand_key({"brand": o.get("brand"), "name": o["base_name"]}):
+        tail = slug(urlsplit(o.get("url") or "").path.rstrip("/").split("/")[-1])
+        if tail:
+            return f"n{slug(o['source'])}:{tail}:{count}"
     return f"n{slug(o['source'])}:{slug(n)}:{count}"
 
 
@@ -282,14 +302,18 @@ def propagate(products):
     known = defaultdict(list)
     for g in products:
         c = g["comp"]
-        if c and c["confidence"] in ("high", "medium", "override") and "matched" not in c["method"]:
-            known[(brand_key(g), g["kind"], c["unit"])].append((name_tokens(g["name"], g["brand"]), c, g))
+        bk = brand_key(g)
+        if bk and c and c["confidence"] in ("high", "medium", "override") and "matched" not in c["method"]:
+            known[(bk, g["kind"], c["unit"])].append((name_tokens(g["name"], g["brand"]), c, g))
     n = 0
     for g in products:
         if g["comp"] and g["comp"]["confidence"] != "low":
             continue
+        bk = brand_key(g)
+        if not bk:
+            continue
         unit = (g.get("pack") or {}).get("unit") or "capsule"
-        cands = known.get((brand_key(g), g["kind"], unit), [])
+        cands = known.get((bk, g["kind"], unit), [])
         mine = name_tokens(g["name"], g["brand"])
         if not mine or not cands:
             continue
@@ -355,12 +379,41 @@ def carry_over(products, report, max_age_days=7):
     return carried
 
 
+def _offer_dedup_rank(o):
+    pk = o.get("pack")
+    c = o.get("comp")
+    price = o.get("price")
+    count = pk["count"] if pk and pk.get("count") else None
+    unit_price = (price / count) if (price and count) else float("inf")
+    return (
+        o.get("available") is False,
+        pk is None,
+        price is None,
+        -CONF_RANK.get(c.get("confidence") if c else None, 0),
+        unit_price,
+    )
+
+
+def dedup_offers_by_url(offers):
+    """Keep one offer per canonical URL, preferring in-stock, complete, lower-unit-price offers."""
+    best = {}
+    for o in offers:
+        cu = canonical_url(o.get("url"))
+        if not cu:
+            best[id(o)] = o
+            continue
+        cur = best.get(cu)
+        if cur is None or _offer_dedup_rank(o) < _offer_dedup_rank(cur):
+            best[cu] = o
+    return list(best.values())
+
+
 def main():
     rules = load_overrides().get("rules", [])
     raws = []
     for p in sorted(RAW.glob("*.jsonl")):
         raws += [json.loads(line) for line in p.open()]
-    offers = [o for o in (offer_record(r, rules) for r in raws) if o]
+    offers = dedup_offers_by_url([o for o in (offer_record(r, rules) for r in raws) if o])
     groups = defaultdict(list)
     for o in offers:
         groups[product_key(o)].append(o)
@@ -462,7 +515,7 @@ def main():
 
 PACK_WORDS = re.compile(
     r"[\s,\-–]*(?:\(|\b)(?:pack\s+(?:de\s+)?)?(?:\d+\s*[x×]\s*)?\d+(?:\s*\+\s*\d+)?\s*"
-    r"(?:c[áa]psulas?(?:\s+blandas)?|capsules?|caps|g[ée]lules?|perlas?|p[ée]rolas?|softgels?|"
+    r"(?:c[áàa]psulas?(?:\s+blandas)?|capsules?|c[áàa]ps|g[ée]lules?|perlas?|p[ée]rolas?|softgels?|"
     r"comprimidos?|comprim[ée]s?|gominolas?|gummies|ml|uds?|unidades)\b\.?\)?(?:\s+(?:offertes?|gratis))?",
     re.I,
 )
@@ -476,19 +529,37 @@ def strip_pack(name):
 BRAND_ALIASES = {"essential": "hsn", "vitaminalia": "hsn", "gh": "gema", "zentrum": "ynsadiet",
                  "arkogelules": "arkopharma", "mollers": "moller", "moller-s": "moller", "now": "now",
                  "nature": "naturessential", "natural": "naturalhealth"}
+GENERIC_BRAND_WORDS = NAME_STOP | {
+    "krill", "dha", "epa", "alga", "algas", "algue", "algues", "algal",
+    "cod", "liver", "foie", "morue", "higado", "bacalao",
+    "gummies", "gominolas", "gommes", "comprimidos", "comprimes", "tablets",
+    "ultra", "super", "extra", "premium", "original", "natural", "pure", "puro", "bio", "organic",
+    "vegan", "vegano", "vegana", "vegetal", "vegetale",
+    "prenatal", "postnatal", "children", "kids", "junior", "baby", "babys", "enfant", "enfants",
+    "comprar", "compra", "acheter", "achat", "concentrado", "concentre", "liquid", "liquido", "liquide",
+    "antartic", "antarctic", "antartico", "marine", "marino", "marin",
+    "sirop", "jarabe", "gotas", "gouttes", "drops", "www", "http", "https",
+}
 
 
 def brand_key(g):
-    b = g.get("brand") or ""
+    b = (g.get("brand") or "").strip()
     if not b or b.lower() in ("default", "generic"):
-        b = g["name"].split()[0] if g["name"] else ""
+        first = g["name"].split()[0] if g.get("name") else ""
+        k = slug(first).replace("-s-", "s-").split("-")[0]
+        if not k or k in GENERIC_BRAND_WORDS:
+            return ""
+        return BRAND_ALIASES.get(k, k)
     k = slug(b).replace("-s-", "s-").split("-")[0]
     return BRAND_ALIASES.get(k, k)
 
 
 def family_key(g):
     c = g["comp"]
-    return (brand_key(g), g["kind"], c["unit"], round(c["total"] / 5) * 5,
+    bk = brand_key(g)
+    if not bk:
+        return ("", g["id"])
+    return (bk, g["kind"], c["unit"], round(c["total"] / 5) * 5,
             round((c["epa"] or 0) / 10) * 10)
 
 
@@ -530,12 +601,27 @@ def export_site(out):
         best_comp = min((it[0] for it in items), key=lambda g: rank.get(g["comp"]["confidence"], 3))
         c = best_comp["comp"]
         ifos = next((it[0]["ifos"] for it in items if it[0]["ifos"]), None)
-        offers = []
+        floor = 0.03 if c["confidence"] == "override" else 0.12
+        by_url = {}
         for g, offs in items:
             for o in offs:
-                offers.append({k: o[k] for k in ("shop", "country", "url", "price", "count", "unit",
-                                                  "eur_per_g", "available", "fetched_at")})
-        offers.sort(key=lambda o: o["eur_per_g"])
+                row = {k: o[k] for k in ("shop", "country", "url", "price", "count", "unit",
+                                         "eur_per_g", "available", "fetched_at")}
+                if row.get("price") and row.get("count") and c.get("total"):
+                    grams = row["count"] * c["total"] / 1000
+                    eur_per_g = round(row["price"] / grams, 4) if grams else None
+                    if not eur_per_g or not floor <= eur_per_g <= 15:
+                        continue
+                    row["eur_per_g"] = eur_per_g
+                cu = canonical_url(row.get("url"))
+                cur = by_url.get(cu) if cu else None
+                key_new = (row.get("available") is False, row["eur_per_g"])
+                key_cur = (cur.get("available") is False, cur["eur_per_g"]) if cur else None
+                if cur is None or key_new < key_cur:
+                    by_url[cu or id(row)] = row
+        offers = sorted(by_url.values(), key=lambda o: o["eur_per_g"])
+        if not offers:
+            continue
         names = Counter(strip_pack(it[0]["name"]) for it in items)
         site_rows.append({
             "id": lead["id"], "name": min(names, key=lambda n: (len(n) > 70, -names[n], len(n))),

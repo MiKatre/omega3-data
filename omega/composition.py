@@ -5,12 +5,13 @@ Labels say "per capsule", "par dose (4 capsules)", "por 2 perlas", "10 ml", perc
 reviewer can check it and the site can hide guesses.
 """
 
+import html as htmllib
 import re
 from collections import Counter
 
 NUM = r"\d{1,2}(?:[ .  ]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?"
 UNIT_WORDS = (
-    r"c[áa]psulas?(?:\s+blandas)?|capsules?|caps\b|c[áa]ps\b|g[ée]lules?|perlas?|perles?|softgels?|"
+    r"c[áàa]psulas?(?:\s+blandas)?|capsules?|caps\b|c[áàa]ps\b|g[ée]lules?|perlas?|perles?|softgels?|"
     r"comprim[ée]s?|comprimidos?|tabletas?|tablets?|gominolas?|gummies|gommes?|kapseln|kapsel|"
     r"licaps|vcaps|vegicaps|unidades|unit[ée]s|sticks?|sobres?|viales?|ampollas?|cuillères?|"
     r"cucharaditas?|cucharadas?|cuill[eè]res?\s+[àa]\s+caf[ée]"
@@ -87,10 +88,23 @@ def daily_dose(text):
 
 # ------------------------------------------------------------------ pack size
 PACK_RE = re.compile(
-    rf"(?:(\d{{1,2}})\s*[x×]\s*)?(\d{{2,4}})(?:\s*\+\s*(\d{{1,3}}))?\s*({UNIT_WORDS})",
+    rf"(?:(?<![a-zA-Z0-9])(?<!om[eé]ga )(?<!om[eé]ga-)(?<!om[eé]ga)(\d{{1,2}})\s*[x×]\s*)?"
+    rf"(\d{{2,4}})(?:\s*\+\s*(\d{{1,3}}))?\s*({UNIT_WORDS})",
     re.I,
 )
-ML_RE = re.compile(r"(?:(\d{1,2})\s*[x×]\s*)?(\d{2,4}(?:[.,]\d+)?)\s*ml\b", re.I)
+ML_RE = re.compile(
+    r"(?:(?<![a-zA-Z0-9])(?<!om[eé]ga )(?<!om[eé]ga-)(?<!om[eé]ga)(\d{1,2})\s*[x×]\s*)?"
+    r"(\d{2,4}(?:[.,]\d+)?)\s*ml\b",
+    re.I,
+)
+OMEGA_NUM_PREFIX = re.compile(
+    r"(?:om[eé]ga[\s-]*(?:3(?:\s*(?:et|y|and|&|[,/-])\s*6)?(?:\s*(?:et|y|and|&|[,/-])\s*)?)?|(?<![a-z0-9])om)$",
+    re.I,
+)
+OMEGA_SERIES_RE = re.compile(
+    r"\b(?:om[eé]ga[\s-]*3(?:[\s,/-]*(?:et|y|and|&)?[\s,/-]*[679])*|om3)\b",
+    re.I,
+)
 MULTI_RE = re.compile(
     r"(?:pack|lote?|lot|duplo|tr[ií]plo|bundle)\s*(?:de\s*)?(\d)\b|\b(\d)\s*(?:flacons|botes|frascos|"
     r"bo[iî]tes|envases|unidades|uds|packs)\b|\b[x×]\s*(\d)\b|\b(\d)\s*[x×]\b|(?:duplo)",
@@ -103,10 +117,14 @@ def pack_size(*names):
     for name in names:
         if not name:
             continue
-        n = name.replace(" ", " ")
+        n = re.sub(r"\s+", " ", htmllib.unescape(name).replace(" ", " "))
         best = None
         for m in PACK_RE.finditer(n):
+            if m.group(2) == "369" and re.search(r"om[eé]ga[\s-]*$", n[:m.start(2)], re.I):
+                continue
             mult = int(m.group(1) or 1)
+            if m.group(1) and OMEGA_NUM_PREFIX.search(n[:m.start(1)]):
+                mult = 1
             count = int(m.group(2)) + int(m.group(3) or 0)
             word = m.group(4)
             if 5 <= count <= 2000:
@@ -116,6 +134,8 @@ def pack_size(*names):
             m = ML_RE.search(n)
             if m and 10 <= num(m.group(2)) <= 2000:
                 mult = int(m.group(1) or 1)
+                if m.group(1) and OMEGA_NUM_PREFIX.search(n[:m.start(1)]):
+                    mult = 1
                 best = {"count": num(m.group(2)) * mult, "unit": "ml", "multi": mult}
         if best:
             bonus = re.search(rf"\+\s*(\d{{1,3}})\s*(?:{UNIT_WORDS})?\s*(?:offert|gratis|gratuit|free|de\s+regalo|"
@@ -123,7 +143,7 @@ def pack_size(*names):
             if bonus and best["unit"] != "ml":
                 best["count"] += int(bonus.group(1))
             if best["multi"] == 1:
-                mm = MULTI_RE.search(n)
+                mm = MULTI_RE.search(OMEGA_SERIES_RE.sub(" ", n))
                 if mm:
                     k = next((int(g) for g in mm.groups() if g), 2 if "duplo" in mm.group(0).lower()
                              else 1)
@@ -563,8 +583,8 @@ def dha_only(name, text, pack_unit):
             "confidence": "medium", "method": "DHA only", "snippet": m.group(0), "daily_dose": None}
 
 
-COMMON_PACKS = {30, 40, 45, 50, 60, 70, 80, 90, 100, 112, 120, 150, 160, 180, 200, 220, 240, 250, 270,
-                300, 360, 400, 500, 600}
+COMMON_PACKS = {15, 20, 30, 40, 45, 48, 50, 60, 70, 80, 90, 100, 112, 120, 150, 160, 180, 200, 220,
+                240, 250, 270, 300, 360, 400, 500, 600}
 
 
 def pack_from_text(text, variant=None):

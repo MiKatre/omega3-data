@@ -121,3 +121,64 @@ def test_http_caps_retry_after_and_raises_blocked(monkeypatch):
     with pytest.raises(Blocked):
         h.get("https://shop.test/products.json", retries=1)
     assert sleeps == [60, 60]
+
+
+def _product_group_html(h1, variants):
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "ProductGroup",
+        "name": "ARKOPHARMA Arkogélules Oméga 3",
+        "brand": {"@type": "Brand", "name": "Arkopharma"},
+        "hasVariant": [
+            {
+                "@type": "Product",
+                "name": v["name"],
+                "gtin13": v["gtin"],
+                "offers": {
+                    "@type": "Offer",
+                    "url": v["url"],
+                    "price": v["price"],
+                    "priceCurrency": "EUR",
+                    "availability": "https://schema.org/InStock",
+                },
+            }
+            for v in variants
+        ],
+    }
+    return f"""<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head>
+    <body><h1>{h1}</h1><p>Pour 4 capsules : EPA 400 mg, DHA 250 mg.</p></body></html>"""
+
+
+def test_sitemap_deduplicates_product_group_siblings_preferring_canonical_page():
+    u60 = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Boite-60-capsules/p/4/502/10273/"
+    u180 = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Boite-180-capsules/p/4/502/10164/"
+    ulot = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Lot-180-et-60/p/4/502/108632/"
+    variants = [
+        {"name": "Boîte 60 capsules", "gtin": "3578835503975", "url": u60, "price": "6.15"},
+        {"name": "Boîte 180 capsules", "gtin": "3578835503976", "url": u180, "price": "16.17"},
+        {"name": "Lot de 2", "gtin": "3578835503977", "url": ulot, "price": "16.17"},
+    ]
+    pages = {
+        u60: _product_group_html("Arkogélules Oméga 3 Boîte de 60 capsules", variants),
+        u180: _product_group_html("Arkogélules Oméga 3 Boîte de 180 capsules", variants),
+        # ulot is NOT in the sitemap: should still be emitted once as fallback without wrong h1.
+    }
+    sitemap_xml = f"<urlset><url><loc>{u60}</loc></url><url><loc>{u180}</loc></url></urlset>"
+    src = {
+        "id": "parapharmacie-et-medicament",
+        "base": "https://www.parapharmacie-et-medicament.com",
+        "sitemaps": ["https://www.parapharmacie-et-medicament.com/sitemap.xml"],
+    }
+
+    offers = list(adapters.sitemap(
+        src, None, lambda *a: None,
+        fetch_page=lambda u: pages.get(u),
+        fetch_xml=lambda u: sitemap_xml,
+    ))
+    by_url = {o["url"]: o for o in offers}
+    assert len(offers) == 3
+    assert set(by_url) == {u60, u180, ulot}
+    assert by_url[u60]["h1"] == "Arkogélules Oméga 3 Boîte de 60 capsules"
+    assert by_url[u180]["h1"] == "Arkogélules Oméga 3 Boîte de 180 capsules"
+    assert by_url[ulot]["h1"] is None
+
