@@ -316,26 +316,86 @@ def propagate(products):
     return n
 
 
-def carry_over(products, report, max_age_days=7):
-    """Keep last-known offers for sources that failed this run (marked by their old fetched_at)."""
+def load_catalog_flags():
+    p = ROOT / "catalog.json"
+    if not p.exists():
+        return {}
+    return {s["id"]: s for s in json.loads(p.read_text()).get("sources", [])}
+
+
+def carry_over(products, report, max_age_days=7, sources_cfg=None):
+    """Keep last-known offers for sources that failed, were partial, or dropped >40%."""
     prev_path = ROOT / "data" / "latest.json"
     if not prev_path.exists():
         return {}
-    failed = {s["id"] for s in report.get("sources", []) if s.get("offers", 0) == 0}
-    if not failed:
-        return {}
     prev = json.loads(prev_path.read_text())
+    prev_counts = Counter(
+        o["source"]
+        for g in prev.get("products", [])
+        for o in g.get("offers", [])
+        if o.get("source")
+    )
+    cur_counts = Counter(
+        o["source"]
+        for g in products
+        for o in g.get("offers", [])
+        if o.get("source")
+    )
+    if sources_cfg is None:
+        sources_cfg = load_catalog_flags()
+
+    carry_sources = set()
+    for s in report.get("sources", []):
+        sid = s["id"]
+        cur_n = cur_counts.get(sid, 0)
+        rep_offers = s.get("offers", cur_n)
+        allow_drop = bool(sources_cfg.get(sid, {}).get("allow_drop"))
+        prev_n = prev_counts.get(sid, 0)
+        is_zero = rep_offers == 0 or cur_n == 0
+        is_partial = s.get("status") == "partial"
+        is_drop = not allow_drop and prev_n > 0 and cur_n * 10 < prev_n * 6
+        if is_zero or is_partial or is_drop:
+            carry_sources.add(sid)
+            if is_drop and not is_zero and s.get("status") == "ok":
+                s["status"] = "partial"
+                s["partial"] = f"offer drop {prev_n}->{cur_n}"
+    if not carry_sources:
+        return {}
+
     cutoff = datetime.now(timezone.utc).timestamp() - max_age_days * 86400
-    by_id = {g["id"]: g for g in products}
-    carried = Counter()
+    prev_by_source = Counter()
+    prev_entries = []
     for g in prev.get("products", []):
         keep = []
         for o in g.get("offers", []):
-            if o.get("source") not in failed or not o.get("fetched_at"):
+            if o.get("source") not in carry_sources or not o.get("fetched_at"):
                 continue
             if datetime.fromisoformat(o["fetched_at"]).timestamp() < cutoff:
                 continue
             keep.append(o)
+        if keep:
+            prev_by_source.update(o["source"] for o in keep)
+            prev_entries.append((g, keep))
+
+    active_carry = {
+        sid for sid in carry_sources
+        if prev_by_source.get(sid, 0) > 0 and prev_by_source[sid] >= cur_counts.get(sid, 0)
+    }
+    if not active_carry:
+        return {}
+
+    kept_products = []
+    for g in products:
+        remaining = [o for o in g.get("offers", []) if o.get("source") not in active_carry]
+        if remaining:
+            g["offers"] = remaining
+            kept_products.append(g)
+    products[:] = kept_products
+
+    by_id = {g["id"]: g for g in products}
+    carried = Counter()
+    for g, keep in prev_entries:
+        keep = [o for o in keep if o.get("source") in active_carry]
         if not keep:
             continue
         carried.update(o["source"] for o in keep)

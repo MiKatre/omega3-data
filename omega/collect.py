@@ -70,7 +70,15 @@ def run_source(src, http, cache, browser=None):
         cached = cache.get(url)
         if cached is not None:
             return cached
-        if streak["blocked"] >= 4 or streak["errors"] >= 8:
+        if streak["blocked"] >= 4:
+            if not stats.get("partial"):
+                stats["partial"] = f"blocked streak ({streak['blocked']})"
+                log(f"{src['id']}: aborting after {streak['blocked']} consecutive blocks")
+            return None
+        if streak["errors"] >= 8:
+            if not stats.get("partial"):
+                stats["partial"] = f"error streak ({streak['errors']})"
+                log(f"{src['id']}: aborting after {streak['errors']} consecutive errors")
             return None
         if time.time() - t0 > budget:
             if not stats.get("partial"):
@@ -87,11 +95,17 @@ def run_source(src, http, cache, browser=None):
             stats["blocked"] += 1
             streak["blocked"] += 1
             log(f"{src['id']}: blocked {e}")
+            if streak["blocked"] >= 4 and not stats.get("partial"):
+                stats["partial"] = f"blocked streak ({streak['blocked']})"
+                log(f"{src['id']}: aborting after {streak['blocked']} consecutive blocks")
             return None
         except Exception as e:
             stats["errors"] += 1
             streak["errors"] += 1
             log(f"{src['id']}: error {type(e).__name__} {str(e)[:120]}")
+            if streak["errors"] >= 8 and not stats.get("partial"):
+                stats["partial"] = f"error streak ({streak['errors']})"
+                log(f"{src['id']}: aborting after {streak['errors']} consecutive errors")
             return None
         if html:
             stats["pages"] += 1
@@ -161,11 +175,19 @@ def run_source(src, http, cache, browser=None):
         stats["status"] = "blocked: product pages"  # offers kept; the browser step retries
     if stats["status"] == "ok" and not offers:
         stats["status"] = "empty" if not stats["blocked"] else "blocked"
+    if stats["status"] == "ok" and stats.get("partial"):
+        stats["status"] = "partial"
     stats["offers"] = len(offers)
     stats["seconds"] = round(time.time() - t0)
     RAW.mkdir(parents=True, exist_ok=True)
-    if offers or not (RAW / f"{src['id']}.jsonl").exists():
-        with open(RAW / f"{src['id']}.jsonl", "w") as f:
+    raw_path = RAW / f"{src['id']}.jsonl"
+    prior_count = 0
+    if raw_path.exists():
+        with open(raw_path) as f:
+            prior_count = sum(1 for line in f if line.strip())
+    keep_prior_raw = stats["status"] == "partial" and prior_count > len(offers)
+    if not keep_prior_raw and (offers or not raw_path.exists()):
+        with open(raw_path, "w") as f:
             for o in offers:
                 f.write(json.dumps(o, ensure_ascii=False) + "\n")
     log(f"{src['id']}: {stats}")
