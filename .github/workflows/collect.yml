@@ -43,7 +43,6 @@ jobs:
         run: uv run ruff check . && uv run pytest -q
 
       - name: Collect (HTTP sources)
-        continue-on-error: true
         timeout-minutes: 30
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -55,12 +54,11 @@ jobs:
           fi
 
       - name: Install Chromium
-        if: github.event_name == 'schedule' || github.event.inputs.browser == 'true'
+        if: success() && (github.event_name == 'schedule' || github.event.inputs.browser == 'true')
         run: uv run playwright install --with-deps chromium
 
       - name: Collect (browser sources)
-        if: github.event_name == 'schedule' || github.event.inputs.browser == 'true'
-        continue-on-error: true
+        if: success() && (github.event_name == 'schedule' || github.event.inputs.browser == 'true')
         timeout-minutes: 45
         env:
           ONLY: ${{ github.event.inputs.only }}
@@ -72,7 +70,6 @@ jobs:
           fi
 
       - name: IFOS lab reports
-        continue-on-error: true
         run: uv run python -m omega.ifos
 
       - name: Build
@@ -95,7 +92,7 @@ jobs:
 
       - name: Commit data
         id: commit
-        if: github.event_name == 'schedule' || github.event.inputs.commit == 'true'
+        if: success() && (github.event_name == 'schedule' || github.event.inputs.commit == 'true')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -109,12 +106,12 @@ jobs:
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Deploy website
-        if: steps.commit.outputs.pushed == 'true'
+        if: success() && steps.commit.outputs.pushed == 'true'
         env:
           NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
         run: curl -fsS -X POST -d '{}' "$NETLIFY_BUILD_HOOK"
       - name: Deploy NutriGram
-        if: steps.commit.outputs.pushed == 'true'
+        if: success() && steps.commit.outputs.pushed == 'true'
         env:
           NUTRIGRAM_BUILD_HOOK: ${{ secrets.NUTRIGRAM_BUILD_HOOK }}
         run: |

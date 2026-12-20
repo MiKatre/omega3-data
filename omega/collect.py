@@ -172,6 +172,69 @@ def run_source(src, http, cache, browser=None):
     return stats
 
 
+DEFAULT_MIN_OK_RATIO = 0.5
+DEFAULT_MIN_OK_OFFERS = 1
+
+
+def _env_int(name):
+    val = os.environ.get(name, "").strip()
+    return int(val) if val else None
+
+
+def _env_float(name):
+    val = os.environ.get(name, "").strip()
+    return float(val) if val else None
+
+
+def check_health(
+    sources,
+    *,
+    partial=False,
+    browser_only=False,
+    min_sources=None,
+    min_ratio=None,
+    min_offers=None,
+):
+    """Evaluate collector run health against configured thresholds.
+
+    Returns (healthy, message). Partial runs (--only) skip full-catalog ratio/count gates so
+    targeted debugging does not fail full-catalog thresholds.
+    """
+    total = len(sources)
+    ok = sum(1 for s in sources if s.get("offers", 0) > 0)
+    total_offers = sum(s.get("offers", 0) for s in sources)
+    summary = f"{ok}/{total} sources with offers, {total_offers} offers"
+
+    if total == 0:
+        if partial or browser_only:
+            return True, f"no sources selected ({summary})"
+        return False, f"no sources ran ({summary})"
+
+    if partial:
+        if ok > 0:
+            return True, summary
+        return False, f"partial run yielded 0 sources with offers ({summary})"
+
+    eff_ratio = min_ratio
+    if eff_ratio is None and not browser_only:
+        eff_ratio = DEFAULT_MIN_OK_RATIO
+    eff_offers = DEFAULT_MIN_OK_OFFERS if min_offers is None else min_offers
+
+    reasons = []
+    if ok == 0:
+        reasons.append("0 sources returned offers")
+    if min_sources is not None and ok < min_sources:
+        reasons.append(f"ok sources {ok} < min {min_sources}")
+    if eff_ratio is not None and (ok / total) < eff_ratio:
+        reasons.append(f"ok ratio {ok / total:.2f} < min {eff_ratio:.2f}")
+    if eff_offers is not None and total_offers < eff_offers:
+        reasons.append(f"offers {total_offers} < min {eff_offers}")
+
+    if reasons:
+        return False, f"health check failed ({'; '.join(reasons)}; {summary})"
+    return True, summary
+
+
 def main(argv=None):
     # If a request ever hangs past the per-request timeout, dump every thread's stack once.
     faulthandler.dump_traceback_later(1500, exit=False)
@@ -182,6 +245,9 @@ def main(argv=None):
     ap.add_argument("--browser-only", action="store_true")
     ap.add_argument("--cache-age", type=int, default=int(os.environ.get("OMEGA_CACHE_AGE", "0")))
     ap.add_argument("--workers", type=int, default=24)
+    ap.add_argument("--min-ok-sources", type=int, default=_env_int("OMEGA_MIN_OK_SOURCES"))
+    ap.add_argument("--min-ok-ratio", type=float, default=_env_float("OMEGA_MIN_OK_RATIO"))
+    ap.add_argument("--min-ok-offers", type=int, default=_env_int("OMEGA_MIN_OK_OFFERS"))
     args = ap.parse_args(argv)
 
     catalog = json.loads((ROOT / "catalog.json").read_text())["sources"]
@@ -248,10 +314,16 @@ def main(argv=None):
                 write_report()
 
     write_report(finished=True)
-    ok = sum(1 for s in report["sources"] if s["offers"])
-    log(f"done: {ok}/{len(report['sources'])} sources with offers, "
-        f"{sum(s['offers'] for s in report['sources'])} offers")
-    return 0 if ok else 1
+    healthy, message = check_health(
+        report["sources"],
+        partial=bool(args.only),
+        browser_only=args.browser_only,
+        min_sources=args.min_ok_sources,
+        min_ratio=args.min_ok_ratio,
+        min_offers=args.min_ok_offers,
+    )
+    log(f"done: {message}")
+    return 0 if healthy else 1
 
 
 if __name__ == "__main__":
