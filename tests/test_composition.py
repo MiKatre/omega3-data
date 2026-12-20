@@ -1,6 +1,6 @@
 import pytest
 
-from omega.composition import pack_size, resolve
+from omega.composition import daily_dose, kind_of, pack_size, resolve
 
 CAP = {"count": 120, "unit": "capsule", "multi": 1}
 
@@ -86,3 +86,54 @@ def test_pair_beats_combined_label():
             "(1000 mg): EPA (ácido eicosapentaenoico, 350mg), DHA (acido docosahexaenoico, 250mg).")
     c = resolve("H4U Omega 3 Concentrado 30 cápsulas", None, text, CAP)
     assert (c["epa"], c["dha"]) == (350, 250)
+
+
+@pytest.mark.parametrize("name,expected", [
+    ("Omega 3 60 cápsulas", "fish"),
+    ("Oméga 3 60 gélules", "fish"),
+    ("Omega-3 690mg", "fish"),
+    ("Arkopharma Arkogélules Oméga 3 60caps", "fish"),
+    ("Omega 3-6-9 1000mg 120 Perlas", "blend"),
+    ("Omega 3679 60 cápsulas", "blend"),
+    ("Omega 3/6/9 90 Caps", "blend"),
+    ("Omega 3-6 60 Capsules", "blend"),
+])
+def test_kind_of_blend_boundaries(name, expected):
+    assert kind_of(name) == expected
+
+
+@pytest.mark.parametrize("name,text,epa,dha,per", [
+    ("Physalis Omega 3 Forte EPA + DHA 60 caps",
+     "Por cada tres cápsulas aporta 540 mg de EPA y 360 mg de DHA.",
+     180, 120, 3.0),
+    ("Fish Oil Omega 3 120 perlas",
+     "Información nutricional Por dos perlas: 1200 mg Omega 3, 200 mg ácido Eicosapentaenoico "
+     "y 100 mg ácido Docosahexaenoico.",
+     100, 50, 2.0),
+    ("Pharma Nord Active Complex Omega 3 180comp",
+     "Cada dos cápsulas aportan 180 mg de EPA y 120 mg de DHA.",
+     90, 60, 2.0),
+    ("Natural Elements Omega 3 Premium Vegano 60 VegCaps",
+     "Cada dosis diaria de dos cápsulas aporta 1.300 mg de omega-3, incluyendo 800 mg de DHA "
+     "y 400 mg de EPA en forma de triglicéridos.",
+     200, 400, 2.0),
+    ("Möller's omega-3 Double - 112 capsules",
+     "La composition de Möller's omega-3 Double - 112 capsules Contenu dans une dose quotidienne "
+     "de deux capsules Acide gras oméga-3 640 mg - dont DHA 250 mg - dont EPA 280 mg",
+     140, 125, 2.0),
+    ("English Omega 3",
+     "Per daily dose of three softgels: 900 mg EPA and 600 mg DHA.",
+     300, 200, 3.0),
+])
+def test_spelled_out_dose_counts(name, text, epa, dha, per):
+    c = resolve(name, None, text, CAP)
+    assert c, "no reading"
+    assert (c["epa"], c["dha"], c["per_label"], c["confidence"]) == (epa, dha, per, "high")
+
+
+def test_daily_dose_ignores_pack_count_digits_and_reads_words():
+    assert daily_dose("Möller's omega-3 Double - 112 capsules Contenu dans une dose quotidienne") is None
+    assert daily_dose("Tomar dos cápsulas al día con comida.") == (2.0, "capsule")
+    assert daily_dose("Prendre trois gélules par jour.") == (3.0, "capsule")
+    assert daily_dose("Take two softgels daily.") == (2.0, "capsule")
+

@@ -95,7 +95,43 @@ def shopify(src, http, log):
 def _woo_price(prices):
     pr = prices or {}
     minor = 10 ** int(pr.get("currency_minor_unit", 2))
-    return (int(pr["price"]) / minor if pr.get("price") else None), pr.get("currency_code", "EUR")
+    currency = pr.get("currency_code", "EUR")
+    cands = [pr.get("price"), pr.get("regular_price")]
+    prange = pr.get("price_range")
+    if isinstance(prange, dict):
+        cands.extend([prange.get("min_amount"), prange.get("max_amount")])
+    for raw in cands:
+        if raw in (None, ""):
+            continue
+        try:
+            val = int(raw) / minor
+        except (TypeError, ValueError):
+            continue
+        if val > 0:
+            return val, currency
+    return None, currency
+
+
+def _woo_attributes_text(attrs):
+    parts = []
+    for a in attrs or []:
+        if not isinstance(a, dict):
+            continue
+        name = htmllib.unescape(str(a.get("name") or "")).strip()
+        vals = []
+        for t in a.get("terms") or []:
+            if isinstance(t, dict) and t.get("name"):
+                vals.append(htmllib.unescape(str(t["name"])).strip())
+            elif isinstance(t, str) and t.strip():
+                vals.append(htmllib.unescape(t).strip())
+        if a.get("value"):
+            vals.append(htmllib.unescape(str(a["value"])).strip())
+        for opt in a.get("options") or []:
+            if opt:
+                vals.append(htmllib.unescape(str(opt)).strip())
+        if vals:
+            parts.append(f"{name}: {', '.join(vals)}" if name else ", ".join(vals))
+    return " \n ".join(parts)
 
 
 def _woo_variant_name(raw_variation):
@@ -119,7 +155,10 @@ def woo(src, http, log):
         for p in products:
             name = htmllib.unescape(p["name"])
             short = strip_html(p.get("short_description"))
+            attrs_text = _woo_attributes_text(p.get("attributes"))
             body = strip_html((p.get("short_description") or "") + " \n " + (p.get("description") or ""))
+            if attrs_text:
+                body = (body + " \n " + attrs_text).strip()
             cats = " ".join(c.get("name", "") for c in p.get("categories", []))
             if not is_candidate(name, cats, p.get("slug"), short) or is_excluded(name):
                 continue
@@ -137,6 +176,8 @@ def woo(src, http, log):
             if variations:
                 for v in variations:
                     price, currency = _woo_price(v.get("prices"))
+                    v_attrs = _woo_attributes_text(v.get("attributes"))
+                    v_body = (body + " \n " + v_attrs).strip() if v_attrs else body
                     yield {
                         "url": v.get("permalink") or p.get("permalink"),
                         "product_name": name,
@@ -148,7 +189,7 @@ def woo(src, http, log):
                         "currency": currency,
                         "available": v.get("is_in_stock"),
                         "image": (v.get("images") or [{}])[0].get("src") or default_image,
-                        "text": body,
+                        "text": v_body,
                         "_needs_page": True,
                     }
             else:

@@ -153,6 +153,8 @@ def run_source(src, http, cache, browser=None):
             if extra:
                 o["gtin"] = o.get("gtin") or extra[0].get("gtin")
                 o["brand"] = o.get("brand") or extra[0].get("brand")
+                if not o.get("price") and extra[0].get("price") and extra[0]["price"] > 0:
+                    o["price"] = extra[0]["price"]
                 o["text"] = (o.get("text") or "") + " \n " + (extra[0].get("text") or "")
         if src.get("algolia", {}).get("pages") and saved:
             PAGE_TEXT.mkdir(parents=True, exist_ok=True)

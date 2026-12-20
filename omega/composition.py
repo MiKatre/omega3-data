@@ -60,14 +60,38 @@ def unit_kind(word):
     return "capsule"
 
 
+NUM_WORDS = {
+    # Spanish
+    "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
+    "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
+    # French
+    "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5,
+    "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+    # English
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+}
+WORD_NUM_RE = r"\b(?:" + "|".join(sorted(NUM_WORDS, key=len, reverse=True)) + r")\b"
+COUNT_1_2 = rf"(?:(?<!\d)\d{{1,2}}(?:[.,]5)?(?!\d)|{WORD_NUM_RE})"
+COUNT_INT_1_2 = rf"(?:(?<!\d)\d{{1,2}}(?!\d)|{WORD_NUM_RE})"
+COUNT_1_3 = rf"(?:(?<!\d)\d{{1,3}}(?:[.,]5)?(?!\d)|{WORD_NUM_RE})"
+
+
+def count_num(s):
+    key = (s or "").strip().lower()
+    if key in NUM_WORDS:
+        return float(NUM_WORDS[key])
+    return num(s)
+
+
 DAILY_RE = re.compile(
-    rf"(\d{{1,2}}(?:[.,]5)?)(?:\s*(?:[àa]|-|o|ou|or|to)\s*(\d{{1,2}}))?\s*({UNIT_WORDS}|ml\b)[^.\n]{{0,40}}?"
+    rf"({COUNT_1_2})(?:\s*(?:[àa]|-|o|ou|or|to)\s*({COUNT_INT_1_2}))?\s*({UNIT_WORDS}|ml\b)[^.\n]{{0,40}}?"
     rf"(?:al\s+d[ií]a|diari[ao]s?|par\s+jour|/\s*jour|por\s+d[ií]a|per\s+day|a\s+day|daily|quotidien|"
     rf"journali[eè]re?s?)|"
     rf"(?:tomar|prendre|take|consommer|ingerir|avaler|dosis\s+diaria|dose\s+journali[eè]re|"
     rf"posolog[ií]a|posologie|modo\s+de\s+empleo|conseils?\s+d['’]utilisation|utilisation|"
-    rf"recommended\s+dose|dosage\s+recommand[ée])\s*:?\s*(?:de\s+)?(\d{{1,2}}(?:[.,]5)?)"
-    rf"(?:\s*(?:[àa]|-|o|ou|to)\s*(\d{{1,2}}))?\s*({UNIT_WORDS}|ml\b)",
+    rf"recommended\s+dose|dosage\s+recommand[ée])\s*:?\s*(?:de\s+)?({COUNT_1_2})"
+    rf"(?:\s*(?:[àa]|-|o|ou|to)\s*({COUNT_INT_1_2}))?\s*({UNIT_WORDS}|ml\b)",
     re.I,
 )
 
@@ -77,7 +101,7 @@ def daily_dose(text):
         n = m.group(2) or m.group(1) if m.group(1) else (m.group(5) or m.group(4))
         w = m.group(3) or m.group(6)
         try:
-            v = num(n)
+            v = count_num(n)
         except (TypeError, ValueError):
             continue
         if 0.5 <= v <= 12:
@@ -149,8 +173,8 @@ TOKEN_RE = re.compile(
     rf"(?:pescado|krill|h[ií]gado\s+de\s+bacalao|algas?)|fish\s+oil|krill\s+oil|algal\s+oil|"
     rf"phospholipides?|fosfol[ií]pidos?|vitamin[ea]\s+[ADE]\d?|astaxant\w+|colina|choline)"
     rf"|(?P<BASIS>(?:\bpor\b|\bpar\b|\bpour\b|\bper\b|\bpara\b|\bpro\b|\bcada\b|\bchaque\b|"
-    rf"\beach\b|\bdans\b|teneur\s+pour|composici[oó]n\s+por|apport\s+pour)\s*(?:\w+\s+){{0,2}}?"
-    rf"\(?\s*(?P<bn>\d{{1,3}}(?:[.,]5)?)?\s*(?P<bw>{UNIT_WORDS}|ml\b|g\b|gr\b|mililitros?|"
+    rf"\beach\b|\bdans\b|teneur\s+pour|composici[oó]n\s+por|apport\s+pour)\s*(?:(?!{WORD_NUM_RE})\w+\s+){{0,2}}?"
+    rf"\(?\s*(?P<bn>{COUNT_1_3})?\s*(?P<bw>{UNIT_WORDS}|ml\b|g\b|gr\b|mililitros?|"
     rf"dose|dosis|portion|raci[oó]n|serving|toma|jour|d[ií]a|day))"
     rf"|(?P<AMT>(?P<an>{AMT_NUM})\s*(?P<au>mg|%|g\b|µg|mcg|ui\b|iu\b))",
     re.I,
@@ -176,7 +200,7 @@ def tokens(text):
                 continue
             t["u"] = m.group("au").lower()
         elif kind == "BASIS":
-            t["n"] = num(m.group("bn")) if m.group("bn") else None
+            t["n"] = count_num(m.group("bn")) if m.group("bn") else None
             t["w"] = m.group("bw").lower()
             t["raw"] = m.group(0)
         out.append(t)
@@ -190,13 +214,13 @@ def _basis_of(text, toks, i, amount_tok):
         tail = text[amount_tok["e"]:amount_tok["e"] + 90]
         m = re.match(rf"[^\d\n.;]{{0,60}}?\b(?:par|por|per|pour)\s+(?:dose|dosis|toma|portion|raci[oó]n|serving)"
                      rf"(?:\s+(?:journali[eè]re|diaria|quotidienne|recommand[ée]e|recomendada|daily))?\s*"
-                     rf"[(:]?\s*(?:de\s+)?(\d{{1,2}})\s*({UNIT_WORDS}|ml\b)", tail, re.I)
+                     rf"[(:]?\s*(?:(?:de|of)\s+)?({COUNT_INT_1_2})\s*({UNIT_WORDS}|ml\b)", tail, re.I)
         if m:
-            return num(m.group(1)), unit_kind(m.group(2)), m.group(0), "high"
-        m = re.match(rf"[^\d\n.;]{{0,30}}?\b(?:par|por|per|pour|cada|each|chaque)\s+(?:(\d{{1,2}})\s*)?"
+            return count_num(m.group(1)), unit_kind(m.group(2)), m.group(0), "high"
+        m = re.match(rf"[^\d\n.;]{{0,30}}?\b(?:par|por|per|pour|cada|each|chaque)\s+(?:({COUNT_INT_1_2})\s*)?"
                      rf"({UNIT_WORDS}|ml\b)", tail, re.I)
         if m:
-            return (num(m.group(1)) if m.group(1) else 1.0), unit_kind(m.group(2)), m.group(0), "high"
+            return (count_num(m.group(1)) if m.group(1) else 1.0), unit_kind(m.group(2)), m.group(0), "high"
     limit = toks[i]["s"] - 320
     for j in range(i - 1, -1, -1):
         t = toks[j]
@@ -210,10 +234,13 @@ def _basis_of(text, toks, i, amount_tok):
         if re.match(r"dose|dosis|portion|raci|serving|toma|jour|d[ií]a|day", w):
             # "pour 4 capsules" often follows "par dose": keep looking only a little further.
             nxt = text[t["e"]:t["e"] + 40]
-            m = re.match(rf"\s*(?:journali[eè]re|diaria|quotidienne)?\s*:?\s*\(?\s*(\d{{1,2}})\s*({UNIT_WORDS}|ml\b)",
-                         nxt, re.I)
+            m = re.match(
+                rf"\s*(?:journali[eè]re|diaria|quotidienne|daily|recommand[ée]e|recomendada)?\s*:?\s*\(?\s*"
+                rf"(?:(?:de|of)\s+)?({COUNT_INT_1_2})\s*({UNIT_WORDS}|ml\b)",
+                nxt, re.I,
+            )
             if m:
-                return num(m.group(1)), unit_kind(m.group(2)), t["raw"] + m.group(0), "high"
+                return count_num(m.group(1)), unit_kind(m.group(2)), t["raw"] + m.group(0), "high"
             return None, None, t["raw"], "daily"
         if w.startswith("ml") or w.startswith("milil"):
             n = t["n"] or 1.0
@@ -223,10 +250,10 @@ def _basis_of(text, toks, i, amount_tok):
         return (t["n"] or 1.0), unit_kind(w), t["raw"], "high"
     # "(2 cápsulas)" headers without a preposition.
     window = text[max(0, toks[i]["s"] - 200):toks[i]["s"]]
-    ms = list(re.finditer(rf"\(\s*(\d{{1,2}})\s*({UNIT_WORDS}|ml\b)\s*\)", window, re.I))
+    ms = list(re.finditer(rf"\(\s*({COUNT_INT_1_2})\s*({UNIT_WORDS}|ml\b)\s*\)", window, re.I))
     if ms:
         m = ms[-1]
-        return num(m.group(1)), unit_kind(m.group(2)), m.group(0), "high"
+        return count_num(m.group(1)), unit_kind(m.group(2)), m.group(0), "high"
     if re.search(r"dosis\s+diaria|dose\s+journali|daily\s+dose|al\s+d[ií]a|par\s+jour|por\s+d[ií]a|"
                  r"apport\s+quotidien|cantidad\s+diaria|ingesta\s+diaria|dose\s+quotidienne",
                  window[-160:], re.I):
@@ -385,7 +412,7 @@ KINDS = [
     ("algae", r"\balga|\balgue|algas\b|algal|schizochytrium|microalg|vegan|v[ée]g[ée]tal|vegetal"),
     ("cod_liver", r"foie de morue|h[ií]gado de bacalao|cod liver|lebertran|morue"),
     ("calamari", r"calamar|squid"),
-    ("blend", r"3[\s\-/]*6[\s\-/]*9|om[eé]ga[\s\-]*3[\s\-]*6"),
+    ("blend", r"(?<!\d)3[\s\-/]*6(?:[\s\-/]*7)?[\s\-/]*9(?!\d)|om[eé]ga[\s\-]*3[\s\-/]*6(?!\d)"),
 ]
 
 
