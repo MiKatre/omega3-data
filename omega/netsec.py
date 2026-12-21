@@ -163,8 +163,13 @@ def validate_url(
     if allowed_hosts is not None and not host_matches(url, allowed_hosts):
         raise UnsafeURLError(f"Host {host!r} outside allowed domain boundary for {url}")
 
-    # Direct IP literal check before DNS resolution (including legacy octal/hex/short IPv4).
+    # Direct IP literal check before DNS resolution (normalize IDNA first to block Unicode-dot octal IPv4).
     clean_host = host.split("%", 1)[0]
+    if not clean_host.isascii():
+        try:
+            clean_host = clean_host.encode("idna").decode("ascii").rstrip(".")
+        except UnicodeError as e:
+            raise UnsafeURLError(f"Invalid IDNA host {host!r} in {url}") from e
     try:
         ip = ipaddress.ip_address(clean_host)
     except ValueError:

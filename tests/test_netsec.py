@@ -21,6 +21,9 @@ def _public_dns(host, port, type=0):
     [
         "http://127.0.0.1/admin",
         "http://0177.0.0.1/admin",
+        "http://0177\u30020\u30020\u30021/admin",
+        "http://012\u30020\u30020\u30021/admin",
+        "http://0177\uff0e0\uff0e0\uff0e1/admin",
         "http://012.0.0.1/admin",
         "http://0x7f000001/admin",
         "http://2130706433/admin",
@@ -319,9 +322,9 @@ def test_browser_route_guard_and_navigation_validation(monkeypatch):
     blob_route.continue_.assert_called_once()
     blob_route.abort.assert_not_called()
 
-    # get_raw refuses opaque/unsafe redirects returned by manual fetch
+    # get_raw validates the final response URL returned by fetch
     br._origins.add("https://shop.test")
-    br.page.evaluate.side_effect = ["https://shop.test", [302, "", "http://127.0.0.1/secret"]]
+    br.page.evaluate.side_effect = ["https://shop.test", [200, "secret", "http://127.0.0.1/secret"]]
     with pytest.raises(UnsafeURLError):
         br.get_raw("https://shop.test/sitemap.xml")
 

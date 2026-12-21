@@ -6,9 +6,9 @@ import random
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
-from .http import BLOCK_MARKERS, MAX_REDIRECTS, REDIRECT_STATUSES, Blocked, FetchError
+from .http import BLOCK_MARKERS, Blocked, FetchError
 from .netsec import UnsafeURLError, validate_url
 
 INIT = """
@@ -26,12 +26,9 @@ DEFAULT_MAX_TABS = 3
 DEFAULT_READY_TIMEOUT_MS = 2500
 EXPLICIT_SELECTOR_TIMEOUT_MS = 8000
 
-_MANUAL_FETCH_JS = (
-    "async u => { const r = await fetch(u, {credentials: 'include', redirect: 'manual'}); "
-    "if (r.type === 'opaqueredirect') return [302, '', '']; "
-    "const loc = r.headers ? (r.headers.get('location') || '') : ''; "
-    "if (r.status >= 300 && r.status < 400) return [r.status, '', loc]; "
-    "return [r.status, await r.text(), '']; }"
+_FETCH_JS = (
+    "async u => { const r = await fetch(u, {credentials: 'include'}); "
+    "return [r.status, await r.text(), r.url || '']; }"
 )
 
 
@@ -55,9 +52,9 @@ def _resolve_chromium_executable(pw):
 
 
 def _validate_landed(resp, page):
-    landed_url = getattr(resp, "url", None) or getattr(page, "url", None)
-    if isinstance(landed_url, str) and landed_url and landed_url != "about:blank":
-        validate_url(landed_url)
+    for candidate in (getattr(resp, "url", None), getattr(page, "url", None)):
+        if isinstance(candidate, str) and candidate and candidate != "about:blank":
+            validate_url(candidate)
 
 
 class Browser:
@@ -444,27 +441,16 @@ class Browser:
                     validate_url(url)
                     if await page.evaluate("location.origin") != target_origin:
                         await self._aget_on_page(page, target_origin + "/")
-                    current_url = url
-                    status, body = 0, ""
-                    for hop in range(MAX_REDIRECTS + 1):
-                        await self._apace_raw()
-                        self.count += 1
-                        res = await page.evaluate(_MANUAL_FETCH_JS, current_url)
-                        if len(res) == 2:
-                            status, body = res
-                            loc = ""
-                        else:
-                            status, body, loc = res
-                        if status in REDIRECT_STATUSES:
-                            if not loc:
-                                raise UnsafeURLError(f"browser blocked opaque/empty redirect from {current_url}")
-                            if hop >= MAX_REDIRECTS:
-                                raise FetchError(f"Too many redirects (>{MAX_REDIRECTS}) {url}")
-                            next_url = urljoin(current_url, loc.strip())
-                            validate_url(next_url)
-                            current_url = next_url
-                            continue
-                        break
+                    await self._apace_raw()
+                    self.count += 1
+                    res = await page.evaluate(_FETCH_JS, url)
+                    if len(res) == 2:
+                        status, body = res
+                        final_url = ""
+                    else:
+                        status, body, final_url = res
+                    if isinstance(final_url, str) and final_url:
+                        validate_url(final_url)
             finally:
                 self._checkin_tab(gen, page)
             if status in (401, 403, 429) or (status == 202 and not body.strip()):
@@ -507,27 +493,16 @@ class Browser:
             validate_url(url)
             if self.page.evaluate("location.origin") != target_origin:
                 self.get(target_origin + "/")
-            current_url = url
-            status, body = 0, ""
-            for hop in range(MAX_REDIRECTS + 1):
-                self._pace_raw()
-                self.count += 1
-                res = self.page.evaluate(_MANUAL_FETCH_JS, current_url)
-                if len(res) == 2:
-                    status, body = res
-                    loc = ""
-                else:
-                    status, body, loc = res
-                if status in REDIRECT_STATUSES:
-                    if not loc:
-                        raise UnsafeURLError(f"browser blocked opaque/empty redirect from {current_url}")
-                    if hop >= MAX_REDIRECTS:
-                        raise FetchError(f"Too many redirects (>{MAX_REDIRECTS}) {url}")
-                    next_url = urljoin(current_url, loc.strip())
-                    validate_url(next_url)
-                    current_url = next_url
-                    continue
-                break
+            self._pace_raw()
+            self.count += 1
+            res = self.page.evaluate(_FETCH_JS, url)
+            if len(res) == 2:
+                status, body = res
+                final_url = ""
+            else:
+                status, body, final_url = res
+            if isinstance(final_url, str) and final_url:
+                validate_url(final_url)
         if status in (401, 403, 429) or (status == 202 and not body.strip()):
             raise Blocked(f"browser HTTP {status} {url}")
         if status >= 400:
