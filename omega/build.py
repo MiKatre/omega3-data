@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 from .adapters import canonical_url, is_excluded
 from .composition import certs_of, form_of, kind_of, pack_from_text, pack_size, resolve, totox_claim
-from .ifos import ALIASES
+from .ifos import ALIASES, brand_matches
 from .ifos import norm as brand_norm
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -170,26 +170,62 @@ def ifos_index(path):
     if not path.exists():
         return {}, {}
     data = json.loads(path.read_text())
+    brand_meta = {b["id"]: b for b in data.get("brands", [])}
     by_brand = defaultdict(list)
     for p in data.get("products", []):
         if p.get("report"):
-            by_brand[p["brand_id"]].append(p)
+            rec = dict(p)
+            bm = brand_meta.get(rec.get("brand_id")) or {}
+            for flag in ("ifos", "ikos", "iaos"):
+                if flag not in rec and flag in bm:
+                    rec[flag] = bool(bm[flag])
+            by_brand[rec["brand_id"]].append(rec)
     brands = {b["id"]: brand_norm(b["name"]) for b in data.get("brands", [])}
     return by_brand, brands
 
 
+RDA_WORDS = {
+    "one": 1.0, "two": 2.0, "three": 3.0, "four": 4.0, "five": 5.0,
+    "six": 6.0, "seven": 7.0, "eight": 8.0, "nine": 9.0, "ten": 10.0,
+}
+RDA_NUM = r"(?:\d+(?:[.,]\d+)?|" + "|".join(RDA_WORDS) + r")"
+RDA_ADJ = (
+    r"(?:(?:mini|small|large|soft|liquid|chewable|vegan|vegetarian|enteric(?:-coated)?|"
+    r"easy-to-swallow|gelatin|concentrated|daily|lemon|citrus|orange|flavored)\s+){0,2}"
+)
+RDA_RE = re.compile(
+    rf"(?<![\d.,/])\b(?P<lo>{RDA_NUM})\b\s*(?:\([^)]*\)\s*)?"
+    rf"(?:(?:-|–|—|\bto\b|\ba\b|\bà\b)\s*(?P<hi>{RDA_NUM})\b\s*(?:\([^)]*\)\s*)?)?"
+    rf"{RDA_ADJ}"
+    rf"(?P<unit>softgels?|capsules?|caps?|pearls?|tablets?|gumm(?:y|ies)|ml|teaspoons?|tsp|tablespoons?|tbsp)\b",
+    re.I,
+)
+
+
+def _parse_rda_num(tok):
+    low = tok.lower().replace(",", ".")
+    return RDA_WORDS[low] if low in RDA_WORDS else float(low)
+
+
 def rda_count(rda):
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(softgel|capsule|cap|pearl|tablet|gumm|ml|teaspoon|tablespoon)",
-                  rda or "", re.I)
+    cleaned = re.sub(r"\bomega[- ]*3\b", " ", rda or "", flags=re.I)
+    m = RDA_RE.search(cleaned)
     if not m:
-        return None, None
-    n = float(m.group(1))
-    w = m.group(2).lower()
-    if w == "teaspoon":
-        return 5.0, "ml"
-    if w == "tablespoon":
-        return 10.0, "ml"
-    return n, ("ml" if w == "ml" else "capsule")
+        return None, None, None
+    lo = _parse_rda_num(m.group("lo"))
+    hi = _parse_rda_num(m.group("hi")) if m.group("hi") else lo
+    if hi < lo:
+        lo, hi = hi, lo
+    if lo <= 0:
+        return None, None, None
+    w = m.group("unit").lower()
+    if w in ("teaspoon", "teaspoons", "tsp"):
+        return lo * 5.0, hi * 5.0, "ml"
+    if w in ("tablespoon", "tablespoons", "tbsp"):
+        return lo * 10.0, hi * 10.0, "ml"
+    if w.startswith("gumm"):
+        return lo, hi, "gummy"
+    return lo, hi, ("ml" if w == "ml" else "capsule")
 
 
 def tokens(s):
@@ -199,62 +235,108 @@ def tokens(s):
     return {t for t in re.findall(r"[a-z0-9]+", s) if t not in stop and len(t) > 1}
 
 
+def _program_kind_ok(kind, p):
+    pname = (p.get("name") or "").lower() + " " + (p.get("summary") or "").lower()
+    has_ifos, has_ikos, has_iaos = p.get("ifos"), p.get("ikos"), p.get("iaos")
+    has_flags = any(v is not None for v in (has_ifos, has_ikos, has_iaos))
+    ikos_only = has_flags and bool(has_ikos) and not has_ifos and not has_iaos
+    iaos_only = has_flags and bool(has_iaos) and not has_ifos and not has_ikos
+    if kind == "krill":
+        if has_flags and has_ikos is False:
+            return False
+        return "krill" in pname or ikos_only
+    if kind == "blend":
+        if has_flags and has_ifos is False and (has_ikos or has_iaos):
+            return False
+        return bool(re.search(r"3-6-9|omega 3-6|omega-6", pname))
+    if kind == "algae":
+        if has_flags and has_iaos is False and has_ikos:
+            return False
+        if ikos_only or "krill" in pname:
+            return False
+        return bool(re.search(r"alga|vegan|schizo", pname)) or iaos_only
+    if kind in ("fish", "cod_liver"):
+        if has_flags and has_ifos is False and (has_ikos or has_iaos):
+            return False
+        return not re.search(r"krill|alga|vegan|schizo", pname)
+    return True
+
+
+def _dose_fits(rep, comp, k):
+    has_epa, has_dha = "epa" in rep, "dha" in rep
+    comp_epa = comp.get("epa") or 0
+    comp_dha = comp.get("dha") or 0
+    if has_epa and has_dha:
+        pe, pd = rep["epa"]["label"] / k, rep["dha"]["label"] / k
+        return (
+            abs(pe - comp_epa) <= max(6, 0.06 * comp_epa)
+            and abs(pd - comp_dha) <= max(6, 0.06 * comp_dha)
+        )
+    if has_epa:
+        if comp_epa <= 0 or comp_dha > max(30, 0.05 * comp_epa):
+            return False
+        pe = rep["epa"]["label"] / k
+        return abs(pe - comp_epa) <= max(6, 0.06 * comp_epa)
+    if has_dha:
+        if comp_dha <= 0 or comp_epa > max(30, 0.05 * comp_dha):
+            return False
+        pd = rep["dha"]["label"] / k
+        return abs(pd - comp_dha) <= max(6, 0.06 * comp_dha)
+    return False
+
+
 def match_ifos(group, by_brand, brand_names):
     """Pick the registry product whose label EPA/DHA per daily dose matches this product."""
     comp = group["comp"]
-    if not comp or comp.get("epa") is None:
+    if not comp or (comp.get("epa") is None and comp.get("dha") is None):
         return None
     cands = set()
     for o in group["offers"]:
         for b in brand_candidates(o):
             n = brand_norm(b)
+            if not n:
+                continue
             if n in ALIASES:
                 cands.add(ALIASES[n])
+                continue
             for bid, bn in brand_names.items():
-                if bn and len(bn) >= 3 and (n == bn or (" " in bn and n.startswith(bn + " "))):
+                if brand_matches(n, bn):
                     cands.add(bid)
     best = None
     for bid in cands:
         for p in by_brand.get(bid, []):
             rep = p["report"]
-            if "epa" not in rep or "dha" not in rep:
+            if "epa" not in rep and "dha" not in rep:
                 continue
-            n, unit = rda_count(p.get("rda"))
+            if (p.get("type") or "").lower() == "gummies" and comp["unit"] != "gummy":
+                continue
+            lo, _hi, unit = rda_count(p.get("rda"))
             if unit and unit != comp["unit"]:
                 continue
-            le, ld = rep["epa"]["label"], rep["dha"]["label"]
-            fits = []
-            # The report states its own daily dose; only fall back to guessing when it does not.
-            # Labels are per daily dose or per single unit.
-            for k in (sorted({n, 1.0}) if n else [1, 2, 3, 4, 5, 6, 8, 10]):
-                pe, pd = le / k, ld / k
-                if abs(pe - comp["epa"]) <= max(6, 0.06 * comp["epa"]) and abs(pd - comp["dha"]) <= max(
-                    6, 0.06 * comp["dha"]
-                ):
-                    fits.append(k)
+            if lo is not None:
+                # Labels are per single unit or per lower-bound daily serving; never range upper bound.
+                divisors = sorted({1.0, lo})
+            else:
+                divisors = [1.0, 5.0, 8.0, 10.0] if comp["unit"] == "ml" else [1.0, 2.0, 3.0]
+            fits = [k for k in divisors if _dose_fits(rep, comp, k)]
             if not fits:
+                continue
+            if not _program_kind_ok(group["kind"], p):
                 continue
             nt = tokens(p.get("name"))
             gt = tokens(group["name"])
             sim = len(nt & gt) / max(1, len(nt | gt))
-            pname = (p.get("name") or "").lower() + " " + (p.get("summary") or "").lower()
-            if group["kind"] == "krill" and "krill" not in pname:
-                continue
-            if group["kind"] == "blend" and not re.search(r"3-6-9|omega 3-6|omega-6", pname):
-                continue
-            if group["kind"] == "algae" and not re.search(r"alga|vegan|schizo", pname):
-                continue
-            if group["kind"] in ("fish", "cod_liver") and re.search(r"krill|alga|vegan", pname):
-                continue
             if p.get("name") and sim == 0 and len(by_brand.get(bid, [])) > 1:
                 continue
             pn = name_tokens(p.get("name"), p.get("brand"))
             gn = name_tokens(group["name"], group.get("brand"))
             if p.get("name") and (pn ^ gn) & DISTINCT - {"1000", "500", "2000", "3000", "700", "1200", "1500"}:
                 continue
-            score = 1 + sim + (0.5 if n in fits else 0)
+            k = fits[0]
+            preferred = {1.0, lo} if lo is not None else {1.0}
+            score = 1 + sim + (0.5 if k in preferred else 0) + (0.1 if k == 1.0 else 0)
             if best is None or score > best[0]:
-                best = (score, p, fits[0])
+                best = (score, p, k)
     if not best:
         return None
     p, k = best[1], best[2]
@@ -263,10 +345,39 @@ def match_ifos(group, by_brand, brand_names):
         "id": p["id"], "name": p.get("name"), "brand": p.get("brand"), "page": p["page"],
         "report_url": p.get("report_url"), "lot": p.get("lot"), "expiry": p.get("expiry"),
         "lots": p.get("lots"), "dose_units": k,
-        "label": [rep["epa"]["label"], rep["dha"]["label"]],
-        "measured": [rep["epa"]["measured"], rep["dha"]["measured"]],
+        "label": [rep["epa"]["label"] if "epa" in rep else 0, rep["dha"]["label"] if "dha" in rep else 0],
+        "measured": [rep["epa"]["measured"] if "epa" in rep else 0, rep["dha"]["measured"] if "dha" in rep else 0],
         **{f: rep.get(f) for f in ("totox", "peroxide", "anisidine", "mercury", "pcbs", "dioxins")},
     }
+
+
+def prune_conflicting_ifos(products):
+    """Drop conflicting multi-scale attachments of the same IFOS report across products."""
+    by_report = defaultdict(list)
+    for g in products:
+        ifos = g.get("ifos")
+        if ifos and ifos.get("id"):
+            by_report[ifos["id"]].append(g)
+    pruned = 0
+    for groups in by_report.values():
+        by_scale = defaultdict(list)
+        for g in groups:
+            by_scale[g["ifos"].get("dose_units")].append(g)
+        if len(by_scale) <= 1:
+            continue
+
+        def _scale_rank(item):
+            k, gs = item
+            ranks = [CONF_RANK.get((g.get("comp") or {}).get("confidence"), 0) for g in gs]
+            comparable = sum(1 for r in ranks if r >= 2)
+            return (-max(ranks), -comparable, -len(gs), k if k is not None else float("inf"))
+
+        keep_scale = min(by_scale.items(), key=_scale_rank)[0]
+        for g in groups:
+            if g["ifos"].get("dose_units") != keep_scale:
+                g["ifos"] = None
+                pruned += 1
+    return pruned
 
 
 NAME_STOP = {"omega", "omega3", "3", "aceite", "huile", "oil", "de", "del", "la", "le", "les", "el", "con",
@@ -279,7 +390,7 @@ DISTINCT = {"ultra", "premium", "forte", "plus", "double", "dobbel", "doble", "t
             "max", "mega", "concentrado", "concentrated", "concentre", "concentree", "dha", "epa", "kids",
             "ninos", "nino", "enfants", "enfant", "junior", "child", "children", "vegan", "vegano", "vegana",
             "vegetal", "vegetale", "krill", "higado", "foie", "morue", "bacalao", "cod", "liver", "6", "9",
-            "d3", "k2", "cardio", "cerveau", "vision", "embarazo", "prenatal", "grossesse", "gummies",
+            "d3", "k2", "cardio", "cerveau", "vision", "embarazo", "prenatal", "grossesse", "gummies", "gummy",
             "gominolas", "gommes", "liquido", "liquide", "liquid", "msc", "1000", "500", "2000", "3000",
             "700", "1200", "1500", "infantil", "memoire", "memoria", "joint", "articulaciones", "q10"}
 
@@ -595,6 +706,7 @@ def main():
                     merged[src["id"]] = src
     report = {"sources": list(merged.values())}
     carried = carry_over(products, report)
+    prune_conflicting_ifos(products)
     products.sort(key=lambda g: (g["best_eur_per_g"] is None, g["best_eur_per_g"] or 0))
     stats["products"] = len(products)
     stats["with_comp"] = sum(1 for g in products if g.get("comp"))

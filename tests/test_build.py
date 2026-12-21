@@ -378,3 +378,122 @@ def test_carry_over_catches_midstream_error_with_partial_offers(tmp_path, monkey
     products = _shop_products("shopx", 7, now, prefix="part-")
     report = {"sources": [{"id": "shopx", "status": "error: TimeoutError: page 2", "offers": 7}]}
     assert build.carry_over(products, report) == {"shopx": 10}
+
+
+def test_rda_count_parses_adjectives_words_and_ranges():
+    assert build.rda_count("Take 2 mini softgels daily with food") == (2.0, 2.0, "capsule")
+    assert build.rda_count("Take two softgels twice daily with meals") == (2.0, 2.0, "capsule")
+    assert build.rda_count("1-5 capsules daily") == (1.0, 5.0, "capsule")
+    assert build.rda_count("Serving size: 1 to 4 softgels per day.") == (1.0, 4.0, "capsule")
+    assert build.rda_count("Take 1-2 softgels per day with meals") == (1.0, 2.0, "capsule")
+    assert build.rda_count("Take one (1) gummy bite daily") == (1.0, 1.0, "gummy")
+    assert build.rda_count("Take 0-2 capsules daily") == (None, None, None)
+    assert build.rda_count("Omega-3 capsules: take 2 capsules daily") == (2.0, 2.0, "capsule")
+    assert build.rda_count("Take 1/2 teaspoon daily") == (None, None, None)
+    assert build.rda_count("Take 1,5 ml daily") == (1.5, 1.5, "ml")
+    assert build.rda_count("Take 5 ml (1 teaspoon) daily") == (5.0, 5.0, "ml")
+    assert build.rda_count("For adults: 1 tsp (5 ml) daily") == (5.0, 5.0, "ml")
+    assert build.rda_count("1-2 teaspoons daily") == (5.0, 10.0, "ml")
+    assert build.rda_count("2") == (None, None, None)
+
+
+def _ifos_group(name, brand, comp, kind="fish", shop=None):
+    return {
+        "id": "g1", "name": name, "brand": brand, "kind": kind, "comp": comp,
+        "offers": [{"brand": brand, "base_name": name, "shop": shop or (brand or "Shop")}],
+    }
+
+
+def test_match_ifos_single_acid_range_rejection_and_program_flags():
+    by_brand = {
+        "PURO": [{
+            "id": "PURO0006", "brand_id": "PURO", "brand": "Puro Omega", "name": "PURO EPA",
+            "page": "https://example.test/PURO0006", "rda": "2 softgels a day.", "lots": 2,
+            "ifos": True, "ikos": False, "iaos": False,
+            "report": {"epa": {"label": 800.0, "measured": 837.0}, "totox": "8.25"},
+        }],
+        "NOWC": [{
+            "id": "NOWC0002", "brand_id": "NOWC", "brand": "NOW", "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
+            "page": "https://example.test/NOWC0002", "rda": "Take 2 mini softgels daily with food", "lots": 1,
+            "ifos": True, "ikos": False, "iaos": False,
+            "report": {"epa": {"label": 1005.0, "measured": 1062.0}, "totox": "9.10"},
+        }],
+        "NUAB": [{
+            "id": "NUAB0001", "brand_id": "NUAB", "brand": "Nua Biological Innovations, S.L.", "name": "NuaDHA 1000",
+            "page": "https://example.test/NUAB0001", "rda": "1 pearl daily", "lots": 1,
+            "ifos": True, "ikos": False, "iaos": False,
+            "report": {"dha": {"label": 1000.0, "measured": 1040.0}, "totox": "6.5"},
+        }],
+        "ESIS": [{
+            "id": "ESIS0001", "brand_id": "ESIS", "brand": "ESI srl", "name": "OMEGA 3 Extra Pure",
+            "page": "https://example.test/ESIS0001", "rda": "1-5 capsules daily", "lots": 3,
+            "ifos": True, "ikos": False, "iaos": False,
+            "report": {"epa": {"label": 430.0, "measured": 430.0}, "dha": {"label": 215.0, "measured": 219.0}},
+        }],
+        "KRIL": [{
+            "id": "KRIL0001", "brand_id": "KRIL", "brand": "KrillCo", "name": "Super Oil",
+            "page": "https://example.test/KRIL0001", "rda": "2 softgels daily", "lots": 1,
+            "ifos": False, "ikos": True, "iaos": False,
+            "report": {"epa": {"label": 120.0, "measured": 125.0}, "dha": {"label": 60.0, "measured": 62.0}},
+        }],
+    }
+    brand_names = {"PURO": "puro omega", "NOWC": "now", "NUAB": "nua biological innovations", "ESIS": "esi", "KRIL": "krillco"}
+
+    res_puro = build.match_ifos(
+        _ifos_group("Comprar Puro EPA: Omega 3 Alta Concentración", None,
+                    {"epa": 800.0, "dha": 25.0, "total": 825.0, "unit": "capsule"}, shop="Puro Omega"),
+        by_brand, brand_names,
+    )
+    assert res_puro["id"] == "PURO0006" and res_puro["label"] == [800.0, 0]
+
+    res_now = build.match_ifos(
+        _ifos_group("NOW Ultra EPA 1005 mg 60 Softgels", "NOW",
+                    {"epa": 502.5, "dha": 0.0, "total": 502.5, "unit": "capsule"}),
+        by_brand, brand_names,
+    )
+    assert res_now["id"] == "NOWC0002" and res_now["dose_units"] == 2.0
+
+    # Mixed EPA+DHA must not match an EPA-only report
+    assert build.match_ifos(
+        _ifos_group("Puro Omega Puro EPA", "Puro Omega",
+                    {"epa": 800.0, "dha": 250.0, "total": 1050.0, "unit": "capsule"}),
+        by_brand, brand_names,
+    ) is None
+
+    res_dha = build.match_ifos(
+        _ifos_group("NuaDHA 1000 30 Perlas", "Nua",
+                    {"epa": None, "dha": 1000.0, "total": 1000.0, "unit": "capsule"}),
+        by_brand, brand_names,
+    )
+    assert res_dha["id"] == "NUAB0001" and res_dha["label"] == [0, 1000.0]
+
+    # Misparsed 5x row rejected; legitimate single-capsule row matched
+    assert build.match_ifos(
+        _ifos_group("Esi Omega 3 Extra Pure 120 Perlas", "ESI",
+                    {"epa": 86.0, "dha": 40.0, "total": 126.0, "unit": "capsule"}),
+        by_brand, brand_names,
+    ) is None
+    assert build.match_ifos(
+        _ifos_group("ESI Omega 3 Extra 120 Perlas", "ESI",
+                    {"epa": 430.0, "dha": 216.0, "total": 646.0, "unit": "capsule"}),
+        by_brand, brand_names,
+    )["dose_units"] == 1.0
+
+    # IKOS-only brand matches krill and rejects fish
+    assert build.match_ifos(
+        _ifos_group("KrillCo Super Oil", "KrillCo",
+                    {"epa": 60.0, "dha": 30.0, "total": 90.0, "unit": "capsule"}, kind="krill"),
+        by_brand, brand_names,
+    )["id"] == "KRIL0001"
+    assert build.match_ifos(
+        _ifos_group("KrillCo Super Oil", "KrillCo",
+                    {"epa": 60.0, "dha": 30.0, "total": 90.0, "unit": "capsule"}, kind="fish"),
+        by_brand, brand_names,
+    ) is None
+
+    # Multi-scale conflict pruning prefers higher composition confidence over low-confidence misparses
+    p1 = {"id": "p1", "comp": {"confidence": "high"}, "ifos": {"id": "GEMA0001", "dose_units": 2.0}}
+    p2 = {"id": "p2", "comp": {"confidence": "low"}, "ifos": {"id": "GEMA0001", "dose_units": 1.0}}
+    p3 = {"id": "p3", "comp": {"confidence": "low"}, "ifos": {"id": "GEMA0001", "dose_units": 1.0}}
+    assert build.prune_conflicting_ifos([p1, p2, p3]) == 2
+    assert p1["ifos"] is not None and p2["ifos"] is None and p3["ifos"] is None
