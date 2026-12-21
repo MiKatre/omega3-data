@@ -1,5 +1,6 @@
 """Source adapters. Each yields raw offer dicts: shop fields, price, pack text and composition text."""
 
+import concurrent.futures as cf
 import html as htmllib
 import json
 import re
@@ -43,6 +44,41 @@ SITEMAP_KW = re.compile(
     r"ultra-omega|omega-forte|super-omega|mega-omega|aceite-de-higado",
     re.I,
 )
+
+
+DEFAULT_IN_SOURCE_WORKERS = 4
+
+
+def _in_source_workers(src, default=DEFAULT_IN_SOURCE_WORKERS):
+    if not isinstance(src, dict):
+        return max(1, int(default))
+    val = src.get("in_source_workers", src.get("max_concurrency", default))
+    return max(1, int(val))
+
+
+def fetch_batch(items, fetch_fn, *, workers=DEFAULT_IN_SOURCE_WORKERS, wave_size=None, stop_check=None):
+    """Fetch items in bounded parallel waves, returning [(item, result), ...] in input order."""
+    items = list(items)
+    if not items:
+        return []
+    workers = max(1, int(workers))
+    if workers == 1 or len(items) == 1:
+        out = []
+        for item in items:
+            if stop_check and stop_check():
+                break
+            out.append((item, fetch_fn(item)))
+        return out
+    wave = max(workers, int(wave_size)) if wave_size else workers
+    out = []
+    with cf.ThreadPoolExecutor(max_workers=min(workers, len(items))) as ex:
+        for i in range(0, len(items), wave):
+            if stop_check and stop_check():
+                break
+            chunk = items[i : i + wave]
+            results = list(ex.map(fetch_fn, chunk))
+            out.extend(zip(chunk, results))
+    return out
 
 
 def strip_html(s):
@@ -158,6 +194,7 @@ def _woo_variant_name(raw_variation):
 
 def woo(src, http, log):
     base = src["base"].rstrip("/")
+    workers = _in_source_workers(src)
     page = 1
     while page <= 30:
         raw = http.get(f"{base}/wp-json/wc/store/v1/products?per_page=100&page={page}",
@@ -167,6 +204,8 @@ def woo(src, http, log):
         products = json.loads(raw)
         if not products:
             break
+        candidates = []
+        var_ids = []
         for p in products:
             name = htmllib.unescape(p["name"])
             short = strip_html(p.get("short_description"))
@@ -176,17 +215,26 @@ def woo(src, http, log):
             cats = " ".join(c.get("name", "") for c in p.get("categories", []))
             if not is_candidate(name, cats, p.get("slug"), short) or is_excluded(name, p.get("slug"), p.get("permalink")):
                 continue
+            p_vids = [v["id"] for v in (p.get("variations") or []) if v.get("id")]
+            var_ids.extend(p_vids)
+            candidates.append((p, name, base_body, body, p_vids))
+        unique_vids = list(dict.fromkeys(var_ids))
+        var_by_id = {}
+        if unique_vids:
+            def _fetch_var(vid):
+                return http.get(
+                    f"{base}/wp-json/wc/store/v1/products/{vid}",
+                    accept="application/json",
+                    allow_404=True,
+                )
+
+            for vid, vraw in fetch_batch(unique_vids, _fetch_var, workers=workers, wave_size=workers):
+                if vraw:
+                    var_by_id[vid] = json.loads(vraw)
+        for p, name, base_body, body, p_vids in candidates:
             brand = (p.get("brands") or [{}])[0].get("name") if p.get("brands") else None
             default_image = (p.get("images") or [{}])[0].get("src")
-            variations = []
-            for v in p.get("variations") or []:
-                vid = v.get("id")
-                if not vid:
-                    continue
-                vraw = http.get(f"{base}/wp-json/wc/store/v1/products/{vid}",
-                                accept="application/json", allow_404=True)
-                if vraw:
-                    variations.append(json.loads(vraw))
+            variations = [var_by_id[vid] for vid in p_vids if vid in var_by_id]
             if variations:
                 for v in variations:
                     price, currency = _woo_price(v.get("prices"))
@@ -297,34 +345,47 @@ def sitemap_urls(src, http, log, fetch_xml=None):
         maps = re.findall(r"(?im)^sitemap:\s*(\S+)", rb) or [src["base"].rstrip("/") + "/sitemap.xml"]
     seen, queue, urls, blocked = set(), list(dict.fromkeys(maps)), [], []
     include = re.compile(src["include"]) if src.get("include") else None
-    while queue and len(seen) < src.get("max_sitemaps", 80):
-        m = queue.pop(0)
-        if m in seen:
-            continue
-        seen.add(m)
+    max_sitemaps = src.get("max_sitemaps", 80)
+    workers = _in_source_workers(src)
+    sub = src.get("sitemap_filter")
+
+    def _fetch_one(m):
         try:
-            x = get_xml(m)
+            return get_xml(m), None
         except Exception as e:
-            log(f"{src['id']}: sitemap {m} failed: {e}")
-            if isinstance(e, Blocked):
-                blocked.append(e)
-            continue
-        locs = [htmllib.unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", x or "")]
-        if "<sitemapindex" in (x or ""):
-            locs.sort(key=lambda u: 0 if re.search(r"product|produit|producto|article", u, re.I) else 1)
-            sub = src.get("sitemap_filter")
-            queue.extend(
-                u for u in locs
-                if not re.search(r"image|blog|post|categor|page-sitemap|cms|brand|marque|video", u, re.I)
-                and (not sub or re.search(sub, u))
-            )
-        else:
-            for u in locs:
-                if SITEMAP_KW.search(u) and not SITEMAP_SKIP.search(u):
-                    if include and not include.search(u):
-                        continue
-                    if urlsplit(u).netloc.split(":")[0].endswith(host.replace("www.", "")):
-                        urls.append(u)
+            return None, e
+
+    while queue and len(seen) < max_sitemaps:
+        batch = []
+        while queue and len(seen) < max_sitemaps and len(batch) < workers:
+            m = queue.pop(0)
+            if m in seen:
+                continue
+            seen.add(m)
+            batch.append(m)
+        if not batch:
+            break
+        for m, (x, err) in fetch_batch(batch, _fetch_one, workers=workers, wave_size=workers):
+            if err is not None:
+                log(f"{src['id']}: sitemap {m} failed: {err}")
+                if isinstance(err, Blocked):
+                    blocked.append(err)
+                continue
+            locs = [htmllib.unescape(u) for u in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", x or "")]
+            if "<sitemapindex" in (x or ""):
+                locs.sort(key=lambda u: 0 if re.search(r"product|produit|producto|article", u, re.I) else 1)
+                queue.extend(
+                    u for u in locs
+                    if not re.search(r"image|blog|post|categor|page-sitemap|cms|brand|marque|video", u, re.I)
+                    and (not sub or re.search(sub, u))
+                )
+            else:
+                for u in locs:
+                    if SITEMAP_KW.search(u) and not SITEMAP_SKIP.search(u):
+                        if include and not include.search(u):
+                            continue
+                        if urlsplit(u).netloc.split(":")[0].endswith(host.replace("www.", "")):
+                            urls.append(u)
     if not urls and blocked:
         # Every sitemap was refused: report the source as blocked so it is retried in Chromium.
         raise blocked[0]
@@ -386,10 +447,12 @@ def page_offers(src, url, html):
 
 
 def _crawl_pages(src, page_urls, fetch_page):
-    """Fetch product pages and emit each variant URL once, preferring its own canonical page."""
+    """Fetch product pages in bounded parallel waves and emit each variant URL once,
+    preferring its own canonical page, in deterministic URL order."""
+    workers = _in_source_workers(src)
+    stop_check = getattr(fetch_page, "should_stop", None)
     by_url = {}
-    for u in page_urls:
-        html = fetch_page(u)
+    for u, html in fetch_batch(page_urls, fetch_page, workers=workers, wave_size=workers, stop_check=stop_check):
         if html is None:
             continue
         page_canon = canonical_url(u)
@@ -419,9 +482,10 @@ def sitemap(src, http, log, fetch_page, fetch_xml=None):
 
 def listing(src, http, log, fetch_page):
     """Category/search listing pages -> product links -> product pages."""
+    workers = _in_source_workers(src)
+    stop_check = getattr(fetch_page, "should_stop", None)
     links = []
-    for lst in src["listings"]:
-        html = fetch_page(lst)
+    for lst, html in fetch_batch(src["listings"], fetch_page, workers=workers, wave_size=workers, stop_check=stop_check):
         if not html:
             continue
         for h in re.findall(r'href="([^"#]+)"', html):
