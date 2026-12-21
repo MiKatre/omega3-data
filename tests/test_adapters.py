@@ -8,7 +8,7 @@ import pytest
 from omega import adapters, collect
 from omega.browser import Browser
 from omega.composition import pack_size
-from omega.http import Blocked, FetchError, Http
+from omega.http import Blocked, FetchError, Http, ResponseTooLarge
 from omega.page import parse_product
 
 
@@ -652,3 +652,75 @@ def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
     offers = list(adapters.urls({"id": "shop", "urls": [u_apex]}, None, lambda *a: None, fetch_page=lambda u: html))
     assert len(offers) == 2
     assert {o["price"] for o in offers} == {10.0, 25.0}
+
+
+def test_http_rejects_oversized_responses_mock_and_live():
+    import gzip
+    import http.server
+
+    class BigSession:
+        def __init__(self, payload, headers=None):
+            self.payload = payload
+            self.headers = headers or {}
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            return SimpleNamespace(status_code=200, content=self.payload, headers=self.headers, encoding="utf-8")
+
+    # Mocked session: Content-Length, raw body, and gzip-decompressed body limits (no retries)
+    s_cl = BigSession(b"small", headers={"Content-Length": "4096"})
+    h_cl = _make_http(s_cl)
+    h_cl.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_cl.get("https://shop.test/cl", retries=2)
+    assert s_cl.calls == 1
+
+    s_raw = BigSession(b"a" * 512)
+    h_raw = _make_http(s_raw)
+    h_raw.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_raw.get("https://shop.test/raw", retries=2)
+    assert s_raw.calls == 1
+
+    gz_bomb = gzip.compress(b"z" * 4096)
+    assert len(gz_bomb) < 256
+    s_gz = BigSession(gz_bomb)
+    h_gz = _make_http(s_gz)
+    h_gz.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_gz.get("https://shop.test/gz", retries=2)
+    assert s_gz.calls == 1
+
+    # Live local HTTP server testing real curl_cffi streaming enforcement
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/small":
+                payload = b"hello omega"
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            elif self.path == "/big":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"x" * 2048)
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        h_live = Http(delay=0, max_bytes=256)
+        assert h_live.get(f"{base}/small") == "hello omega"
+        with pytest.raises(ResponseTooLarge):
+            h_live.get(f"{base}/big")
+        assert len(h_live.get(f"{base}/big", max_bytes=4096)) == 2048
+    finally:
+        srv.shutdown()
+        srv.server_close()
+

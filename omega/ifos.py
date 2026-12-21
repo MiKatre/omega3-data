@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+from selectolax.parser import HTMLParser
+
 from .http import Http
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -155,20 +157,51 @@ def parse_report(pdf_bytes):
     return out
 
 
+def _extract_product_fields(txt: str) -> dict | None:
+    i = txt.find("Blog ")
+    if i == -1:
+        return None
+    rest = txt[i + len("Blog "):]
+    name, sep, rest = rest.partition(" Product Summary")
+    if not sep:
+        return None
+    summary, sep, rest = rest.partition("Product Type: ")
+    if not sep:
+        return None
+    ptype, sep, rest = rest.partition(" Recommended Daily Allowance: ")
+    if not sep:
+        return None
+    end_positions = [pos for marker in (" Website", " Testing Results") if (pos := rest.find(marker)) != -1]
+    if not end_positions:
+        return None
+    rda = rest[: min(end_positions)]
+    return {
+        "name": name.strip(),
+        "summary": summary.strip()[:400],
+        "type": ptype.strip(),
+        "rda": rda.strip(),
+    }
+
+
 def product(http, pid):
-    page = htmllib.unescape(http.get(f"{BASE}/certified-products/product?id={pid}"))
-    body = re.sub(r"<style.*?</style>|<script.*?</script>", "", page[page.find("<body"):], flags=re.S)
-    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+    raw_page = http.get(f"{BASE}/certified-products/product?id={pid}")
+    tree = HTMLParser(raw_page)
+    for node in tree.css("style, script"):
+        node.decompose()
+    body = tree.body or tree.root
+    txt = re.sub(r"\s+", " ", htmllib.unescape(body.text(separator=" ") if body else "")).strip()
     rec = {"id": pid, "page": f"{BASE}/certified-products/product?id={pid}"}
-    m = re.search(r"Blog (.*?) Product Summary\s*(.*?)\s*Product Type: (.*?) Recommended Daily Allowance: "
-                  r"(.*?) (?:Website|Testing Results)", txt)
-    if m:
-        rec.update(name=m.group(1).strip(), summary=m.group(2).strip()[:400],
-                   type=m.group(3).strip(), rda=m.group(4).strip())
+    fields = _extract_product_fields(txt)
+    if fields:
+        rec.update(fields)
     else:
-        h = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
-        rec["name"] = re.sub(r"<[^>]+>|\s+", " ", h.group(1)).strip() if h else None
-    lots = re.findall(r'<option value="([^"]+\.pdf)"\s*>([^<]*)', page)
+        h1 = tree.css_first("h1")
+        rec["name"] = re.sub(r"\s+", " ", htmllib.unescape(h1.text(separator=" "))).strip() if h1 else None
+    lots = [
+        (val, htmllib.unescape(opt.text()))
+        for opt in tree.css("option")
+        if (val := opt.attributes.get("value")) and val.endswith(".pdf")
+    ]
     rec["lots"] = len(lots)
     if lots:
         f, label = lots[0]

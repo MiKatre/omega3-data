@@ -186,3 +186,77 @@ def test_main_writes_program_flags_and_retains_carried_over_and_failed_brands(tm
     by_pid = {p["id"]: p for p in out["products"]}
     assert by_pid["GEMA0001"]["ifos"] is True and by_pid["GEMA0001"]["ikos"] is False
     assert by_pid["KRIL0001"]["ikos"] is True and by_pid["KRIL0001"]["ifos"] is False
+
+
+def test_product_parses_html_strips_scripts_styles_and_extracts_lots(monkeypatch):
+    page = """<!doctype html><html><head>
+    <style>body { display: block; } /* Blog Fake Product Summary Fake */</style>
+    <script>const x = "Product Type: Fake Recommended Daily Allowance: 99 Website";</script>
+    </head><body>
+    <nav>Home Blog</nav>
+    <h1>Omega &amp; Plus 1500</h1>
+    <section>
+      <h2>Product Summary</h2>
+      <p>Concentrated fish oil &amp; vitamin E.</p>
+      <p>Product Type: Softgel</p>
+      <p>Recommended Daily Allowance: 2 softgels</p>
+      <a href="#">Website</a>
+      <select>
+        <option value="">Select lot</option>
+        <option value="IFOS Report 123.pdf">Lot #: L2026A - Batch (08/2028)</option>
+      </select>
+    </section>
+    </body></html>"""
+
+    class FakeHttp:
+        def get(self, url, binary=False):
+            if binary:
+                return b"%PDF-fake"
+            return page
+
+    monkeypatch.setattr(ifos, "parse_report", lambda b: {"totox": "5.2", "stars": 5})
+    rec = ifos.product(FakeHttp(), "TEST0001")
+    assert rec["name"] == "Omega & Plus 1500"
+    assert rec["summary"] == "Concentrated fish oil & vitamin E."
+    assert rec["type"] == "Softgel"
+    assert rec["rda"] == "2 softgels"
+    assert rec["lots"] == 1
+    assert rec["lot"] == "L2026A"
+    assert rec["expiry"] == "08/2028"
+    assert rec["report_url"] == f"{ifos.FILES}IFOS%20Report%20123.pdf"
+    assert rec["report"] == {"totox": "5.2", "stars": 5}
+
+
+def test_product_falls_back_to_h1_and_handles_unclosed_tags_in_linear_time():
+    import time
+
+    class H1Http:
+        def get(self, url, binary=False):
+            return "<html><body><script>ignore()</script><h1>Fallback &amp; Name</h1></body></html>"
+
+    rec = ifos.product(H1Http(), "H1ONLY")
+    assert rec["name"] == "Fallback & Name"
+    assert rec["lots"] == 0
+
+    evil_html = (
+        "<body>"
+        + "<script>" * 5000
+        + "<style>" * 5000
+        + "Blog " * 1000
+        + " Product Summary " * 1000
+        + "Product Type: " * 1000
+        + " Recommended Daily Allowance: " * 1000
+        + "</body>"
+    )
+
+    class EvilHttp:
+        def get(self, url, binary=False):
+            return evil_html
+
+    t0 = time.perf_counter()
+    evil_rec = ifos.product(EvilHttp(), "EVIL0001")
+    elapsed = time.perf_counter() - t0
+    assert evil_rec["id"] == "EVIL0001"
+    assert evil_rec["lots"] == 0
+    assert elapsed < 0.25, f"ifos.product() took too long on adversarial HTML: {elapsed:.3f}s"
+
