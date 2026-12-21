@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import adapters
-from .http import Blocked, Http
+from .http import Blocked, Http, ResponseTooLarge
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
@@ -59,11 +59,35 @@ class PageCache:
         self.path(url).write_bytes(gzip.compress(html.encode("utf-8", "ignore")))
 
 
-def run_source(src, http, cache, browser=None):
+def _page_text_has_data(entry):
+    return isinstance(entry, dict) and any(str(entry.get(k) or "").strip() for k in ("gtin", "brand", "text"))
+
+
+def _page_text_fresh(entry, *, ttl=0, refresh=False, current_time=None):
+    """Return True if a cached data/page_text entry can be reused without fetching HTML."""
+    if not _page_text_has_data(entry) or refresh:
+        return False
+    if not ttl or ttl <= 0:
+        return True
+    ts = entry.get("fetched_at")
+    if not ts:
+        # Legacy entries without fetched_at remain valid hits unless a forced refresh runs.
+        return True
+    try:
+        dt = datetime.fromisoformat(ts)
+    except (TypeError, ValueError):
+        return False
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    now_dt = current_time or datetime.now(timezone.utc)
+    return (now_dt - dt).total_seconds() < ttl
+
+
+def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_text=False):
     t0 = time.time()
     budget = src.get("budget_s", 1500 if browser else 1200)
-    stats = {"id": src["id"], "pages": 0, "blocked": 0, "errors": 0, "offers": 0, "status": "ok",
-             "via": "browser" if browser else "http"}
+    stats = {"id": src["id"], "pages": 0, "page_text_hits": 0, "blocked": 0, "errors": 0,
+             "offers": 0, "status": "ok", "via": "browser" if browser else "http"}
     offers = []
     streak = {"blocked": 0, "errors": 0}
 
@@ -134,7 +158,9 @@ def run_source(src, http, cache, browser=None):
             if browser is not None:
                 def fetch_xml(u):
                     try:
-                        return http.get(u, accept="application/xml,text/xml,*/*")
+                        return adapters._get_xml_http(http, u)
+                    except ResponseTooLarge:
+                        raise
                     except Exception:
                         return browser.get_raw(u)
             gen = adapters.sitemap(src, http, log, fetch_page, fetch_xml)
@@ -164,32 +190,53 @@ def run_source(src, http, cache, browser=None):
         # could reach it (data/page_text/<id>.json, also refreshable from any machine).
         saved_path = PAGE_TEXT / f"{src['id']}.json"
         saved = json.loads(saved_path.read_text()) if saved_path.exists() else {}
+        saved_changed = False
         url_counts = {}
         for o in offers:
             url_counts[o["url"]] = url_counts.get(o["url"], 0) + 1
+        needs_price_urls = {o["url"] for o in offers if not o.get("price") and url_counts[o["url"]] == 1}
         pages = {}
         for o in offers:
-            if o["url"] not in pages:
-                html = fetch_page(o["url"])
-                found = adapters.page_offers(src, o["url"], html) if html else []
-                if found:
-                    saved[o["url"]] = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
-                pages[o["url"]] = (found, [saved[o["url"]]] if o["url"] in saved else [])
-            found, fallback = pages[o["url"]]
+            url = o["url"]
+            if url not in pages:
+                cached_entry = saved.get(url)
+                if url not in needs_price_urls and _page_text_fresh(
+                    cached_entry, ttl=page_text_ttl, refresh=refresh_page_text
+                ):
+                    stats["page_text_hits"] += 1
+                    pages[url] = ([], [cached_entry])
+                else:
+                    html = fetch_page(url)
+                    found = []
+                    if html:
+                        try:
+                            found = adapters.page_offers(src, url, html)
+                        except Exception as e:
+                            stats["errors"] += 1
+                            log(f"{src['id']}: parse error {type(e).__name__} on {url}: {str(e)[:120]}")
+                    if found:
+                        new_entry = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
+                        if _page_text_has_data(new_entry):
+                            new_entry["fetched_at"] = now()
+                            if saved.get(url) != new_entry:
+                                saved[url] = new_entry
+                                saved_changed = True
+                    pages[url] = (found, [saved[url]] if url in saved else [])
+            found, fallback = pages[url]
             extra = found[:1] or fallback
             if extra:
                 o["gtin"] = o.get("gtin") or extra[0].get("gtin")
                 o["brand"] = o.get("brand") or extra[0].get("brand")
                 if (
                     not o.get("price")
-                    and url_counts[o["url"]] == 1
+                    and url_counts[url] == 1
                     and len(found) == 1
                     and found[0].get("price")
                     and found[0]["price"] > 0
                 ):
                     o["price"] = found[0]["price"]
                 o["text"] = (o.get("text") or "") + " \n " + (extra[0].get("text") or "")
-        if src.get("algolia", {}).get("pages") and saved:
+        if saved_changed:
             PAGE_TEXT.mkdir(parents=True, exist_ok=True)
             saved_path.write_text(json.dumps(saved, ensure_ascii=False, indent=0, sort_keys=True))
     if stats["status"] == "ok" and offers and stats["blocked"] and not stats["pages"]:
@@ -299,14 +346,22 @@ def main(argv=None):
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--browser-only", action="store_true")
     ap.add_argument("--cache-age", type=int, default=int(os.environ.get("OMEGA_CACHE_AGE", "0")))
+    ap.add_argument("--page-text-ttl", type=int, default=None)
+    ap.add_argument("--refresh-page-text", action="store_true")
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--min-ok-sources", type=int, default=None)
     ap.add_argument("--min-ok-ratio", type=float, default=None)
     ap.add_argument("--min-ok-offers", type=int, default=None)
     args = ap.parse_args(argv)
+    page_text_ttl = _resolve_threshold(args.page_text_ttl, "OMEGA_PAGE_TEXT_TTL", int, ap, low=0) or 0
     min_sources = _resolve_threshold(args.min_ok_sources, "OMEGA_MIN_OK_SOURCES", int, ap, low=0)
     min_ratio = _resolve_threshold(args.min_ok_ratio, "OMEGA_MIN_OK_RATIO", float, ap, low=0.0, high=1.0)
     min_offers = _resolve_threshold(args.min_ok_offers, "OMEGA_MIN_OK_OFFERS", int, ap, low=0)
+    run_kw = {}
+    if page_text_ttl:
+        run_kw["page_text_ttl"] = page_text_ttl
+    if args.refresh_page_text:
+        run_kw["refresh_page_text"] = True
 
     catalog = json.loads((ROOT / "catalog.json").read_text())["sources"]
     sources = [s for s in catalog if not s.get("disabled")]
@@ -352,12 +407,25 @@ def main(argv=None):
 
         def run_plain(s):
             client = Http(delay=delay, log=log)
-            if s["kind"] == "shopify":
-                with shopify_sem:
-                    pace_shopify_start()
-                    st = run_source(s, client, cache)
-            else:
-                st = run_source(s, client, cache)
+            try:
+                if s["kind"] == "shopify":
+                    with shopify_sem:
+                        pace_shopify_start()
+                        st = run_source(s, client, cache, **run_kw)
+                else:
+                    st = run_source(s, client, cache, **run_kw)
+            except Exception as e:
+                traceback.print_exc()
+                st = {
+                    "id": s["id"],
+                    "pages": 0,
+                    "blocked": 0,
+                    "errors": 1,
+                    "offers": 0,
+                    "status": f"error: {type(e).__name__}: {str(e)[:200]}",
+                    "via": "http",
+                }
+                log(f"{s['id']}: {st}")
             with report_lock:
                 report["sources"].append(st)
             write_report()
@@ -392,7 +460,7 @@ def main(argv=None):
 
         with Browser(log=log) as br:
             for s in via_browser:
-                report["sources"].append(run_source(s, http, cache, browser=br))
+                report["sources"].append(run_source(s, http, cache, browser=br, **run_kw))
                 write_report()
 
     write_report(finished=True)

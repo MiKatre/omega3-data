@@ -254,49 +254,185 @@ def test_main_exits_nonzero_when_below_threshold_and_zero_on_partial(tmp_path, m
         collect.main(["--no-browser", "--min-ok-ratio", "nan"])
 
 
-def test_shopify_sources_run_concurrently_up_to_semaphore_limit(tmp_path, monkeypatch):
-    import threading
+def test_page_text_cache_first_universal_persistence_ttl_and_missing_price_bypass(tmp_path, monkeypatch):
+    import pytest
 
-    limit = 3
+    raw_dir = tmp_path / ".cache" / "raw"
+    page_text_dir = tmp_path / "page_text"
+    page_text_dir.mkdir(parents=True)
+    monkeypatch.setattr(collect, "RAW", raw_dir)
+    monkeypatch.setattr(collect, "PAGE_TEXT", page_text_dir)
+
+    u_priced = "https://shop.test/omega-priced"
+    u_unpriced = "https://shop.test/omega-unpriced"
+    cached = {
+        u_priced: {"brand": "BrandA", "gtin": "111", "text": "EPA 500", "fetched_at": collect.now()},
+        u_unpriced: {"brand": "BrandB", "gtin": "222", "text": "EPA 400", "fetched_at": collect.now()},
+    }
+    cache_path = page_text_dir / "src-woo.json"
+    cache_path.write_text(json.dumps(cached, ensure_ascii=False, indent=0, sort_keys=True))
+
+    monkeypatch.setattr(
+        collect.adapters,
+        "woo",
+        lambda src, http, log: iter([
+            {"url": u_priced, "product_name": "Omega A", "price": 19.99, "text": "feed A"},
+            {"url": u_unpriced, "product_name": "Omega B", "price": None, "text": "feed B"},
+        ]),
+    )
+    monkeypatch.setattr(
+        collect.adapters,
+        "page_offers",
+        lambda src, url, html: [{"gtin": "222", "brand": "BrandB", "text": "EPA 400", "price": 18.5}],
+    )
+
+    class _CountingHttp:
+        def __init__(self):
+            self.calls = []
+
+        def get(self, url):
+            self.calls.append(url)
+            return "<html>ok</html>"
+
+    http = _CountingHttp()
+    src = {"id": "src-woo", "name": "SrcWoo", "country": "ES", "kind": "woo", "base": "https://shop.test"}
+    st = collect.run_source(src, http, _DummyCache())
+    # Priced URL hits cache (0 fetches); unpriced single-variant URL bypasses cache to read live price!
+    assert http.calls == [u_unpriced]
+    assert st["page_text_hits"] == 1
+    assert st["pages"] == 1
+    rows = [json.loads(line) for line in (raw_dir / "src-woo.jsonl").read_text().splitlines()]
+    assert rows[0]["price"] == 19.99 and "EPA 500" in rows[0]["text"]
+    assert rows[1]["price"] == 18.5
+
+    # Expired TTL + Blocked retains prior cached entry
+    stale_cache = {
+        u_priced: {"brand": "OldBrand", "gtin": "111", "text": "Old EPA", "fetched_at": "2020-01-01T00:00:00+00:00"}
+    }
+    (page_text_dir / "src-stale.json").write_text(json.dumps(stale_cache))
+    monkeypatch.setattr(
+        collect.adapters,
+        "woo",
+        lambda src, http, log: iter([{"url": u_priced, "product_name": "Omega A", "price": 19.99, "text": "feed A"}]),
+    )
+
+    class _BlockedHttp:
+        def get(self, url):
+            raise Blocked("HTTP 403")
+
+    st_blk = collect.run_source(
+        {"id": "src-stale", "name": "Stale", "country": "ES", "kind": "woo", "base": "https://shop.test"},
+        _BlockedHttp(),
+        _DummyCache(),
+        page_text_ttl=86400,
+    )
+    assert st_blk["status"] == "blocked: product pages"
+    rows_blk = [json.loads(line) for line in (raw_dir / "src-stale.jsonl").read_text().splitlines()]
+    assert rows_blk[0]["brand"] == "OldBrand"
+
+    # Empty 200 HTML response must not poison page_text cache or overwrite existing good entries
+    monkeypatch.setattr(
+        collect.adapters,
+        "page_offers",
+        lambda src, url, html: [{"gtin": None, "brand": None, "text": ""}],
+    )
+    collect.run_source(
+        {"id": "src-stale", "name": "Stale", "country": "ES", "kind": "woo", "base": "https://shop.test"},
+        _CountingHttp(),
+        _DummyCache(),
+        refresh_page_text=True,
+    )
+    assert json.loads((page_text_dir / "src-stale.json").read_text())[u_priced]["brand"] == "OldBrand"
+
+    with pytest.raises(SystemExit):
+        collect.main(["--no-browser", "--page-text-ttl", "-10"])
+
+
+def test_shopify_concurrency_pacing_and_browser_requeue_filter(tmp_path, monkeypatch):
+    import sys
+    import threading
+    from types import ModuleType
+
     sources = [
         {"id": f"shop-{i}", "name": f"Shop {i}", "country": "FR", "kind": "shopify", "base": f"https://s{i}.test"}
-        for i in range(7)
+        for i in range(6)
     ]
     (tmp_path / "catalog.json").write_text(json.dumps({"sources": sources}))
     monkeypatch.setattr(collect, "ROOT", tmp_path)
     monkeypatch.setattr(collect, "HTML", tmp_path / ".cache" / "html")
-    monkeypatch.setattr(collect, "SHOPIFY_CONCURRENCY", limit)
+    monkeypatch.setattr(collect, "SHOPIFY_CONCURRENCY", 3)
     monkeypatch.setenv("OMEGA_DELAY", "0")
 
     lock = threading.Lock()
-    active = 0
-    max_active = 0
-    barrier = threading.Barrier(limit, timeout=2.0)
-    barrier_reached = False
+    active = max_active = 0
+    barrier = threading.Barrier(3, timeout=2.0)
+    reached = False
 
-    def fake_run_source(src, http, cache, browser=None):
-        nonlocal active, max_active, barrier_reached
+    def fake_run(src, http, cache, browser=None, **kw):
+        nonlocal active, max_active, reached
         with lock:
             active += 1
-            if active > max_active:
-                max_active = active
-            should_wait = not barrier_reached
+            max_active = max(max_active, active)
+            should_wait = not reached
         if should_wait:
             try:
                 barrier.wait()
                 with lock:
-                    barrier_reached = True
+                    reached = True
             except threading.BrokenBarrierError:
                 pass
         with lock:
             active -= 1
         return {"id": src["id"], "offers": 1, "blocked": 0, "status": "ok", "via": "http"}
 
-    monkeypatch.setattr(collect, "run_source", fake_run_source)
-    rc = collect.main(["--no-browser", "--workers", "7"])
-    assert rc == 0
-    assert barrier_reached is True
-    assert max_active == limit
+    monkeypatch.setattr(collect, "run_source", fake_run)
+    assert collect.main(["--no-browser", "--workers", "6"]) == 0
+    assert reached and max_active == 3
+
+    # Browser-only requeue filters out zero-offer HTTP-only feeds (woo/algolia)
+    (tmp_path / "runs").mkdir(exist_ok=True)
+    catalog = {
+        "sources": [
+            {"id": "woo0", "name": "Woo0", "country": "ES", "kind": "woo", "base": "https://w0.test"},
+            {"id": "alg0", "name": "Alg0", "country": "FR", "kind": "algolia", "base": "https://a0.test"},
+            {"id": "woop", "name": "WooP", "country": "ES", "kind": "woo", "base": "https://wp.test"},
+            {"id": "sm", "name": "Site", "country": "FR", "kind": "sitemap", "base": "https://sm.test"},
+            {"id": "sh", "name": "Shop", "country": "FR", "kind": "shopify", "base": "https://sh.test"},
+        ]
+    }
+    (tmp_path / "catalog.json").write_text(json.dumps(catalog))
+    prev_report = {
+        "sources": [
+            {"id": "woo0", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
+            {"id": "alg0", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
+            {"id": "woop", "offers": 5, "pages": 0, "blocked": 4, "status": "blocked: product pages"},
+            {"id": "sm", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
+            {"id": "sh", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 429"},
+        ]
+    }
+    (tmp_path / "runs" / "report.json").write_text(json.dumps(prev_report))
+
+    class DummyBrowser:
+        def __init__(self, log=None):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            pass
+
+    fake_mod = ModuleType("omega.browser")
+    fake_mod.Browser = DummyBrowser
+    monkeypatch.setitem(sys.modules, "omega.browser", fake_mod)
+    ran = []
+    monkeypatch.setattr(
+        collect,
+        "run_source",
+        lambda s, h, c, browser=None, **kw: ran.append(s["id"]) or {"id": s["id"], "offers": 1, "status": "ok"},
+    )
+    assert collect.main(["--browser-only"]) == 0
+    assert ran == ["woop", "sm", "sh"]
 
 
 def test_shopify_start_pacing_does_not_hold_lock_across_sleep(tmp_path, monkeypatch):
@@ -328,64 +464,9 @@ def test_shopify_start_pacing_does_not_hold_lock_across_sleep(tmp_path, monkeypa
     monkeypatch.setattr(
         collect,
         "run_source",
-        lambda src, http, cache, browser=None: {"id": src["id"], "offers": 1, "blocked": 0, "status": "ok"},
+        lambda src, http, cache, browser=None, **kw: {"id": src["id"], "offers": 1, "blocked": 0, "status": "ok"},
     )
 
     rc = collect.main(["--no-browser", "--workers", "3"])
     assert rc == 0
     assert sorted(sleeps) == [1.0, 2.0]
-
-
-def test_browser_only_skips_http_only_zero_offer_feeds(tmp_path, monkeypatch):
-    import sys
-    from types import ModuleType
-
-    (tmp_path / "runs").mkdir()
-    catalog = {
-        "sources": [
-            {"id": "woo-feed-blocked", "name": "Woo0", "country": "ES", "kind": "woo", "base": "https://w0.test"},
-            {"id": "algolia-feed-blocked", "name": "Alg0", "country": "FR", "kind": "algolia", "base": "https://a0.test"},
-            {"id": "woo-pages-blocked", "name": "WooP", "country": "ES", "kind": "woo", "base": "https://wp.test"},
-            {"id": "sitemap-blocked", "name": "Site", "country": "FR", "kind": "sitemap", "base": "https://sm.test"},
-            {"id": "shopify-blocked", "name": "Shop", "country": "FR", "kind": "shopify", "base": "https://sh.test"},
-        ]
-    }
-    (tmp_path / "catalog.json").write_text(json.dumps(catalog))
-    prev_report = {
-        "sources": [
-            {"id": "woo-feed-blocked", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
-            {"id": "algolia-feed-blocked", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
-            {"id": "woo-pages-blocked", "offers": 5, "pages": 0, "blocked": 4, "status": "blocked: product pages"},
-            {"id": "sitemap-blocked", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 403"},
-            {"id": "shopify-blocked", "offers": 0, "pages": 0, "blocked": 1, "status": "blocked: HTTP 429"},
-        ]
-    }
-    (tmp_path / "runs" / "report.json").write_text(json.dumps(prev_report))
-
-    monkeypatch.setattr(collect, "ROOT", tmp_path)
-    monkeypatch.setattr(collect, "HTML", tmp_path / ".cache" / "html")
-
-    class DummyBrowser:
-        def __init__(self, log=None):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc):
-            pass
-
-    fake_mod = ModuleType("omega.browser")
-    fake_mod.Browser = DummyBrowser
-    monkeypatch.setitem(sys.modules, "omega.browser", fake_mod)
-
-    ran = []
-
-    def fake_run_source(src, http, cache, browser=None):
-        ran.append(src["id"])
-        return {"id": src["id"], "offers": 1, "blocked": 0, "status": "ok", "via": "browser"}
-
-    monkeypatch.setattr(collect, "run_source", fake_run_source)
-    rc = collect.main(["--browser-only"])
-    assert rc == 0
-    assert ran == ["woo-pages-blocked", "sitemap-blocked", "shopify-blocked"]
