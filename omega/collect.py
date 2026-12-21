@@ -216,6 +216,8 @@ def run_source(src, http, cache, browser=None):
 
 DEFAULT_MIN_OK_RATIO = 0.5
 DEFAULT_MIN_OK_OFFERS = 1
+SHOPIFY_CONCURRENCY = 4
+BROWSER_FEED_KINDS = frozenset({"shopify", "sitemap", "urls", "listing", "custom"})
 
 
 def _resolve_threshold(cli_val, env_name, parse, ap, *, low=0, high=None):
@@ -330,15 +332,30 @@ def main(argv=None):
             report_path.write_text(json.dumps(report, indent=1))
 
     if not args.browser_only:
-        # Pace Shopify stores serially so all stores do not hit Shopify's shared edge in one burst.
-        shopify_lock = threading.Lock()
+        # Bound concurrent Shopify stores and stagger starts without holding a lock across I/O or sleeps.
+        shopify_sem = threading.Semaphore(SHOPIFY_CONCURRENCY)
+        shopify_pace_lock = threading.Lock()
+        shopify_next_start = None
+
+        def pace_shopify_start():
+            nonlocal shopify_next_start
+            with shopify_pace_lock:
+                now_m = time.monotonic()
+                if shopify_next_start is None or now_m >= shopify_next_start:
+                    wait = 0.0
+                    shopify_next_start = now_m + delay
+                else:
+                    wait = shopify_next_start - now_m
+                    shopify_next_start += delay
+            if wait > 0:
+                time.sleep(wait)
 
         def run_plain(s):
             client = Http(delay=delay, log=log)
             if s["kind"] == "shopify":
-                with shopify_lock:
+                with shopify_sem:
+                    pace_shopify_start()
                     st = run_source(s, client, cache)
-                    time.sleep(delay)
             else:
                 st = run_source(s, client, cache)
             with report_lock:
@@ -350,19 +367,26 @@ def main(argv=None):
             # One client per source: curl sessions are not shared between threads.
             list(ex.map(run_plain, plain))
     if args.browser_only:
-        # Retry in Chromium the plain sources that were blocked in the HTTP phase.
+        # Retry in Chromium plain sources blocked in the HTTP phase that can use the browser
+        # (browser-capable feed adapters, or feed-succeeded sources whose product pages were blocked).
         prev = ROOT / "runs" / "report.json"
         if prev.exists():
-            blocked = {s["id"] for s in json.loads(prev.read_text())["sources"]
-                       if "blocked" in s["status"]
-                       or "blocked" in (s.get("partial") or "")
-                       or (not s["offers"] and s["blocked"])}
-            via_browser += [
+            prev_by_id = {
+                s["id"]: s
+                for s in json.loads(prev.read_text())["sources"]
+                if "blocked" in s["status"]
+                or "blocked" in (s.get("partial") or "")
+                or (not s["offers"] and s["blocked"])
+            }
+            requeued = [
                 dict(s, budget_s=min(s.get("budget_s", 300), 300))
-                for s in plain if s["id"] in blocked
+                for s in plain
+                if s["id"] in prev_by_id
+                and (s["kind"] in BROWSER_FEED_KINDS or prev_by_id[s["id"]].get("offers", 0) > 0)
             ]
-            if blocked:
-                log(f"retrying in browser: {', '.join(sorted(blocked))}")
+            via_browser += requeued
+            if requeued:
+                log(f"retrying in browser: {', '.join(sorted(s['id'] for s in requeued))}")
     if via_browser and not args.no_browser:
         from .browser import Browser
 

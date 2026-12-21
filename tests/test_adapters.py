@@ -146,6 +146,87 @@ def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
     assert sleeps == [3]
 
 
+def test_http_no_trailing_sleep_on_challenge_and_exception(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+
+    class ChallengeSession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            return SimpleNamespace(
+                status_code=200,
+                content=b"<html><title>Just a moment...</title></html>",
+                headers={},
+                encoding="utf-8",
+            )
+
+    sc = ChallengeSession()
+    hc = _make_http(sc)
+    with pytest.raises(Blocked):
+        hc.get("https://shop.test/p", retries=2)
+    assert sc.calls == 3
+    assert sleeps == [5, 10]
+
+    sleeps.clear()
+
+    class FailingSession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            raise ConnectionError("TLS reset")
+
+    sf = FailingSession()
+    hf = _make_http(sf)
+    with pytest.raises(FetchError):
+        hf.get("https://shop.test/p", retries=2)
+    assert sf.calls == 3
+    assert sleeps == [2, 4]
+
+
+def test_http_releases_host_lock_during_exception_backoff(monkeypatch):
+    in_sleep = threading.Event()
+    allow_resume = threading.Event()
+
+    def fake_sleep(seconds):
+        in_sleep.set()
+        assert allow_resume.wait(timeout=2.0), "other request did not proceed while sleeping"
+
+    monkeypatch.setattr("omega.http.time.sleep", fake_sleep)
+
+    class MixedSession:
+        def __init__(self):
+            self.fail_calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            if url.endswith("/fail"):
+                self.fail_calls += 1
+                if self.fail_calls == 1:
+                    raise ConnectionError("transient reset")
+                return SimpleNamespace(status_code=200, content=b"recovered", headers={}, encoding="utf-8")
+            return SimpleNamespace(status_code=200, content=b"ok", headers={}, encoding="utf-8")
+
+    h = _make_http(MixedSession())
+    results = {}
+
+    def worker():
+        results["fail"] = h.get("https://shop.test/fail", retries=1)
+
+    t = threading.Thread(target=worker)
+    t.start()
+    assert in_sleep.wait(timeout=2.0), "worker did not enter exception backoff sleep"
+    # Same host must not be blocked while worker is sleeping in exception backoff.
+    assert h.get("https://shop.test/ok", retries=0) == "ok"
+    allow_resume.set()
+    t.join(timeout=2.0)
+    assert not t.is_alive()
+    assert results["fail"] == "recovered"
+
+
 def test_shopify_uses_fetch_json_callback():
     base = "https://shop.test"
     payload = {

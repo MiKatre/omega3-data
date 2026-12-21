@@ -57,6 +57,7 @@ class Http:
             headers["Accept"] = accept
         err = None
         for attempt in range(retries + 1):
+            r = None
             with lock:
                 wait = self.delay - (time.monotonic() - self.last.get(host, 0))
                 if wait > 0:
@@ -65,11 +66,11 @@ class Http:
                     r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
                 except Exception as e:  # network errors, TLS resets
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
-                    self.last[host] = time.monotonic()
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
-                    continue
                 self.last[host] = time.monotonic()
+            if r is None:
+                if attempt < retries:
+                    time.sleep(2 * (attempt + 1))
+                continue
             status = r.status_code
             body = r.content
             if body[:2] == b"\x1f\x8b":
