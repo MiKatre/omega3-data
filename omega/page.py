@@ -41,7 +41,7 @@ def _num(v):
         return None
     if isinstance(v, (int, float)):
         return float(v)
-    s = str(v).strip().replace(" ", "").replace("€", "").replace("EUR", "").strip()
+    s = str(v).strip().replace("\u00a0", "").replace("\u202f", "").replace("€", "").replace("EUR", "").strip()
     if re.fullmatch(r"\d{1,3}(\.\d{3})*,\d{1,2}", s):
         s = s.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"\d+,\d{1,2}", s):
@@ -50,6 +50,49 @@ def _num(v):
         return float(s)
     except ValueError:
         return None
+
+
+def _pos(v):
+    n = _num(v)
+    return n if n is not None and n > 0 else None
+
+
+SIZE_PROP_RE = re.compile(
+    r"size|pack|format|formato|tama[ñn]o|conten|cantidad|quantit|count|unit|poids|peso|volume|net|cap|perl|g[ée]l",
+    re.I,
+)
+
+
+def _size_hint(node, *, include_description=True):
+    parts = []
+    sz = node.get("size")
+    if isinstance(sz, str) and sz.strip():
+        parts.append(sz.strip())
+    elif isinstance(sz, dict):
+        v = sz.get("name") or f"{sz.get('value') or ''} {sz.get('unitText') or ''}".strip()
+        if v:
+            parts.append(str(v).strip())
+    props = node.get("additionalProperty")
+    if isinstance(props, dict):
+        props = [props]
+    if isinstance(props, list):
+        for prop in props:
+            if not isinstance(prop, dict):
+                continue
+            pname = str(prop.get("name") or "")
+            if not SIZE_PROP_RE.search(pname):
+                continue
+            val = prop.get("value")
+            unit = prop.get("unitText") or ""
+            if val is not None and str(val).strip():
+                text = f"{val} {unit}".strip()
+                if len(text) <= 80:
+                    parts.append(text)
+    if include_description and node.get("description"):
+        desc = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", str(node["description"])))).strip()
+        if desc and len(desc) <= 80:
+            parts.append(desc)
+    return " ".join(dict.fromkeys(parts)) or None
 
 
 def _offers(o):
@@ -62,12 +105,16 @@ def _offers(o):
         if "offers" in x and isinstance(x["offers"], (list, dict)):
             out.extend(_offers(x["offers"]))
             continue
-        price = _num(x.get("price") or x.get("lowPrice"))
+        price = _pos(x.get("price")) or _pos(x.get("lowPrice"))
         if price is None and isinstance(x.get("priceSpecification"), dict):
-            price = _num(x["priceSpecification"].get("price"))
+            price = _pos(x["priceSpecification"].get("price"))
         if price is None and isinstance(x.get("priceSpecification"), list):
             for ps in x["priceSpecification"]:
-                price = price or _num(ps.get("price"))
+                price = price or _pos(ps.get("price"))
+        name = x.get("name")
+        hint = _size_hint(x, include_description=True)
+        if hint and (not name or hint.lower() not in name.lower()):
+            name = f"{name} {hint}".strip() if name else hint
         out.append(
             {
                 "price": price,
@@ -76,11 +123,36 @@ def _offers(o):
                 "availability": str(x.get("availability", "")).split("/")[-1] or None,
                 "sku": x.get("sku"),
                 "gtin": x.get("gtin13") or x.get("gtin") or x.get("gtin14") or x.get("gtin8"),
-                "name": x.get("name"),
+                "name": name,
                 "url": x.get("url"),
             }
         )
     return out
+
+
+def _fallback_price(tree, meta):
+    price = _pos(
+        meta.get("product:price:amount")
+        or meta.get("og:price:amount")
+        or meta.get("price")
+    )
+    if price is not None:
+        return price
+    n = tree.css_first('[itemprop="price"]')
+    if n is not None:
+        price = _pos(n.attributes.get("content") or n.text())
+        if price is not None:
+            return price
+    for sel in (
+        ".summary .price ins .woocommerce-Price-amount",
+        ".summary .price .woocommerce-Price-amount",
+    ):
+        n = tree.css_first(sel)
+        if n is not None:
+            price = _pos(n.text())
+            if price is not None:
+                return price
+    return None
 
 
 def _brand(b):
@@ -134,33 +206,34 @@ def parse_product(html, url):
         main = [p] + [v for v in p.get("hasVariant", []) if isinstance(v, dict)] if isinstance(
             p.get("hasVariant"), list) else [p]
         for node in main:
+            node_hint = _size_hint(node, include_description=(node is not p))
             for off in _offers(node):
-                off["name"] = off.get("name") or node.get("name")
+                base_name = off.get("name") or node.get("name")
+                if node_hint and (not base_name or node_hint.lower() not in base_name.lower()):
+                    base_name = f"{base_name} {node_hint}".strip() if base_name else node_hint
+                off["name"] = base_name
                 off["gtin"] = off.get("gtin") or node.get("gtin13") or node.get("gtin")
                 rec["variants"].append(off)
     if not rec.get("name"):
         rec["name"] = meta.get("og:title") or h1
-    if not rec["variants"]:
-        price = _num(
-            meta.get("product:price:amount")
-            or meta.get("og:price:amount")
-            or meta.get("price")
-        )
-        if price is None:
-            n = tree.css_first('[itemprop="price"]')
-            if n is not None:
-                price = _num(n.attributes.get("content") or n.text())
+    if not rec["variants"] or (len(rec["variants"]) == 1 and rec["variants"][0].get("price") is None):
+        price = _fallback_price(tree, meta)
         if price is not None:
-            # PrestaShop puts the selected combination in the itemprop url fragment.
-            hint = meta.get("url") or ""
-            frag = hint.split("#", 1)[1].replace("_", " ").replace("-", " ") if "#" in hint else None
-            rec["variants"].append(
-                {
-                    "price": price,
-                    "currency": meta.get("product:price:currency") or meta.get("og:price:currency"),
-                    "availability": meta.get("product:availability"),
-                    "name": frag or rec.get("name"),
-                }
-            )
+            currency = meta.get("product:price:currency") or meta.get("og:price:currency")
+            if not rec["variants"]:
+                # PrestaShop puts the selected combination in the itemprop url fragment.
+                hint = meta.get("url") or ""
+                frag = hint.split("#", 1)[1].replace("_", " ").replace("-", " ") if "#" in hint else None
+                rec["variants"].append(
+                    {
+                        "price": price,
+                        "currency": currency,
+                        "availability": meta.get("product:availability"),
+                        "name": frag or rec.get("name"),
+                    }
+                )
+            else:
+                rec["variants"][0]["price"] = price
+                rec["variants"][0]["currency"] = rec["variants"][0].get("currency") or currency
     rec["text"] = clean_text(tree)
     return rec

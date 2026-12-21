@@ -459,10 +459,6 @@ def main():
         g["offers"] = out_offers
         priced = [x["eur_per_g"] for x in out_offers if x.get("eur_per_g")]
         g["best_eur_per_g"] = min(priced) if priced else None
-        stats["products"] += 1
-        stats["with_comp"] += bool(comp)
-        stats["comparable"] += bool(priced)
-        stats["ifos"] += bool(g["ifos"])
         final.append(g)
     products = final
 
@@ -479,11 +475,16 @@ def main():
     report = {"sources": list(merged.values())}
     carried = carry_over(products, report)
     products.sort(key=lambda g: (g["best_eur_per_g"] is None, g["best_eur_per_g"] or 0))
+    stats["products"] = len(products)
+    stats["with_comp"] = sum(1 for g in products if g.get("comp"))
+    stats["comparable"] = sum(1 for g in products if g.get("best_eur_per_g") is not None)
+    stats["ifos"] = sum(1 for g in products if g.get("ifos"))
+    stats["offers"] = sum(len(g["offers"]) for g in products)
     per_source = Counter(o["source"] for o in offers)
     comparable_source = Counter(x["source"] for g in products for x in g["offers"] if x.get("eur_per_g"))
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "stats": dict(stats, offers=len(offers)),
+        "stats": dict(stats),
         "sources": [
             {"id": s["id"], "status": s["status"], "offers": per_source.get(s["id"], 0),
              "comparable": comparable_source.get(s["id"], 0), "carried": carried.get(s["id"], 0)}
@@ -493,8 +494,8 @@ def main():
     }
     (ROOT / "data").mkdir(exist_ok=True)
     (ROOT / "data" / "report.json").write_text(json.dumps(report, indent=1))
-    (ROOT / "data" / "latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
     out["stats"]["site_products"] = export_site(out)
+    (ROOT / "data" / "latest.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(out["stats"]))
     return 0
 
@@ -593,6 +594,7 @@ def export_site(out):
             "ifos": ifos, "offers": offers[:40],
         })
     site_rows.sort(key=lambda r: r["offers"][0]["eur_per_g"])
+    out["stats"]["site_products"] = len(site_rows)
     site = {
         "generated_at": out["generated_at"],
         "stats": out["stats"],

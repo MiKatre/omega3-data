@@ -141,6 +141,9 @@ def run_source(src, http, cache, browser=None):
         # could reach it (data/page_text/<id>.json, also refreshable from any machine).
         saved_path = PAGE_TEXT / f"{src['id']}.json"
         saved = json.loads(saved_path.read_text()) if saved_path.exists() else {}
+        url_counts = {}
+        for o in offers:
+            url_counts[o["url"]] = url_counts.get(o["url"], 0) + 1
         pages = {}
         for o in offers:
             if o["url"] not in pages:
@@ -148,11 +151,20 @@ def run_source(src, http, cache, browser=None):
                 found = adapters.page_offers(src, o["url"], html) if html else []
                 if found:
                     saved[o["url"]] = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
-                pages[o["url"]] = found[:1] or ([saved[o["url"]]] if o["url"] in saved else [])
-            extra = pages[o["url"]]
+                pages[o["url"]] = (found, [saved[o["url"]]] if o["url"] in saved else [])
+            found, fallback = pages[o["url"]]
+            extra = found[:1] or fallback
             if extra:
                 o["gtin"] = o.get("gtin") or extra[0].get("gtin")
                 o["brand"] = o.get("brand") or extra[0].get("brand")
+                if (
+                    not o.get("price")
+                    and url_counts[o["url"]] == 1
+                    and len(found) == 1
+                    and found[0].get("price")
+                    and found[0]["price"] > 0
+                ):
+                    o["price"] = found[0]["price"]
                 o["text"] = (o.get("text") or "") + " \n " + (extra[0].get("text") or "")
         if src.get("algolia", {}).get("pages") and saved:
             PAGE_TEXT.mkdir(parents=True, exist_ok=True)
