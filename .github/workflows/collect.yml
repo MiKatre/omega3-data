@@ -17,6 +17,10 @@ on:
         description: "Commit refreshed data"
         type: boolean
         default: true
+      refresh_page_text:
+        description: "Force-refresh cached product page text"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,12 +50,16 @@ jobs:
         timeout-minutes: 30
         env:
           ONLY: ${{ github.event.inputs.only }}
+          REFRESH_PAGE_TEXT: ${{ github.event.inputs.refresh_page_text }}
         run: |
-          if [ -n "$ONLY" ]; then
-            uv run python -m omega.collect --no-browser --only $ONLY
-          else
-            uv run python -m omega.collect --no-browser
+          args=(--no-browser)
+          if [ "$REFRESH_PAGE_TEXT" = "true" ]; then
+            args+=(--refresh-page-text)
           fi
+          if [ -n "$ONLY" ]; then
+            args+=(--only $ONLY)
+          fi
+          uv run python -m omega.collect "${args[@]}"
 
       - name: Install Chromium
         if: success() && (github.event_name == 'schedule' || github.event.inputs.browser == 'true')
@@ -63,12 +71,16 @@ jobs:
         timeout-minutes: 60
         env:
           ONLY: ${{ github.event.inputs.only }}
+          REFRESH_PAGE_TEXT: ${{ github.event.inputs.refresh_page_text }}
         run: |
-          if [ -n "$ONLY" ]; then
-            uv run python -m omega.collect --browser-only --only $ONLY
-          else
-            uv run python -m omega.collect --browser-only
+          args=(--browser-only)
+          if [ "$REFRESH_PAGE_TEXT" = "true" ]; then
+            args+=(--refresh-page-text)
           fi
+          if [ -n "$ONLY" ]; then
+            args+=(--only $ONLY)
+          fi
+          uv run python -m omega.collect "${args[@]}"
 
       - name: IFOS lab reports
         continue-on-error: true
