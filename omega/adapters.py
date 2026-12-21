@@ -108,19 +108,30 @@ def shopify(src, http, log, fetch_json=None):
 
 # ---------------------------------------------------------------- WooCommerce Store API
 def _woo_price(prices):
-    pr = prices or {}
-    minor = 10 ** int(pr.get("currency_minor_unit", 2))
-    currency = pr.get("currency_code", "EUR")
+    pr = prices if isinstance(prices, dict) else {}
+    currency = pr.get("currency_code") or "EUR"
     cands = [pr.get("price"), pr.get("regular_price")]
     prange = pr.get("price_range")
     if isinstance(prange, dict):
         cands.extend([prange.get("min_amount"), prange.get("max_amount")])
+    if not any(raw not in (None, "") for raw in cands):
+        return None, currency
+    raw_unit = pr.get("currency_minor_unit", 2)
+    if isinstance(raw_unit, (bool, float)):
+        return None, currency
+    try:
+        unit = int(raw_unit)
+    except (TypeError, ValueError):
+        return None, currency
+    if not 0 <= unit <= 6:
+        return None, currency
+    minor = 10**unit
     for raw in cands:
-        if raw in (None, ""):
+        if raw in (None, "") or isinstance(raw, (bool, float)):
             continue
         try:
             val = int(raw) / minor
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         if val > 0:
             return val, currency
