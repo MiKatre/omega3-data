@@ -66,16 +66,30 @@ def run_source(src, http, cache, browser=None):
     offers = []
     streak = {"blocked": 0, "errors": 0}
 
+    enriching = False
+
+    def mark_partial(reason, msg):
+        if enriching:
+            return
+        if not stats.get("partial"):
+            stats["partial"] = reason
+            log(f"{src['id']}: {msg}")
+
     def fetch_page(url):
         cached = cache.get(url)
         if cached is not None:
             return cached
-        if streak["blocked"] >= 4 or streak["errors"] >= 8:
+        if streak["blocked"] >= 4:
+            mark_partial(f"blocked streak ({streak['blocked']})",
+                         f"aborting after {streak['blocked']} consecutive blocks")
+            return None
+        if streak["errors"] >= 8:
+            mark_partial(f"error streak ({streak['errors']})",
+                         f"aborting after {streak['errors']} consecutive errors")
             return None
         if time.time() - t0 > budget:
-            if not stats.get("partial"):
-                stats["partial"] = f"time budget {budget}s reached"
-                log(f"{src['id']}: time budget reached after {stats['pages']} pages")
+            mark_partial(f"time budget {budget}s reached",
+                         f"time budget reached after {stats['pages']} pages")
             return None
         try:
             if browser is not None:
@@ -87,11 +101,17 @@ def run_source(src, http, cache, browser=None):
             stats["blocked"] += 1
             streak["blocked"] += 1
             log(f"{src['id']}: blocked {e}")
+            if streak["blocked"] >= 4:
+                mark_partial(f"blocked streak ({streak['blocked']})",
+                             f"aborting after {streak['blocked']} consecutive blocks")
             return None
         except Exception as e:
             stats["errors"] += 1
             streak["errors"] += 1
             log(f"{src['id']}: error {type(e).__name__} {str(e)[:120]}")
+            if streak["errors"] >= 8:
+                mark_partial(f"error streak ({streak['errors']})",
+                             f"aborting after {streak['errors']} consecutive errors")
             return None
         if html:
             stats["pages"] += 1
@@ -136,6 +156,8 @@ def run_source(src, http, cache, browser=None):
         stats["status"] = f"error: {type(e).__name__}: {str(e)[:200]}"
         traceback.print_exc()
     if offers and (kind in ("woo", "shopify") or src.get("algolia", {}).get("pages")):
+        # Feed offers are already complete; enrichment aborts should not mark the offer list partial.
+        enriching = True
         # Feeds carry short descriptions; composition tables live on the product page.
         # A shop that blocks GitHub's IPs falls back to the page text saved by the last run that
         # could reach it (data/page_text/<id>.json, also refreshable from any machine).
@@ -173,11 +195,18 @@ def run_source(src, http, cache, browser=None):
         stats["status"] = "blocked: product pages"  # offers kept; the browser step retries
     if stats["status"] == "ok" and not offers:
         stats["status"] = "empty" if not stats["blocked"] else "blocked"
+    if stats["status"] == "ok" and stats.get("partial"):
+        stats["status"] = "partial"
     stats["offers"] = len(offers)
     stats["seconds"] = round(time.time() - t0)
     RAW.mkdir(parents=True, exist_ok=True)
-    if offers or not (RAW / f"{src['id']}.jsonl").exists():
-        with open(RAW / f"{src['id']}.jsonl", "w") as f:
+    raw_path = RAW / f"{src['id']}.jsonl"
+    prior_count = sum(1 for line in raw_path.open() if line.strip()) if raw_path.exists() else 0
+    # Only preserve a larger prior raw file during a browser retry in the same run;
+    # multi-day carryover and TTL enforcement belong solely to omega.build.carry_over.
+    keep_prior_raw = browser is not None and prior_count > len(offers)
+    if not keep_prior_raw:
+        with open(raw_path, "w") as f:
             for o in offers:
                 f.write(json.dumps(o, ensure_ascii=False) + "\n")
     log(f"{src['id']}: {stats}")
@@ -244,7 +273,9 @@ def main(argv=None):
         prev = ROOT / "runs" / "report.json"
         if prev.exists():
             blocked = {s["id"] for s in json.loads(prev.read_text())["sources"]
-                       if "blocked" in s["status"] or (not s["offers"] and s["blocked"])}
+                       if "blocked" in s["status"]
+                       or "blocked" in (s.get("partial") or "")
+                       or (not s["offers"] and s["blocked"])}
             via_browser += [
                 dict(s, budget_s=min(s.get("budget_s", 300), 300))
                 for s in plain if s["id"] in blocked

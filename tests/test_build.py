@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from omega import build
 
@@ -11,9 +11,21 @@ def offer(source, **kw):
             "price": 10, "count": 60, "unit": "capsule", "available": True, "fetched_at": None, **kw}
 
 
-def product(comp, offers):
-    return {"id": "g1", "name": "Brand Omega 3", "brand": "Brand", "kind": "fish", "form": None,
-            "certs": [], "gtin": "1", "totox_claim": None, "ifos": None, "comp": comp, "offers": offers}
+def product(comp, offers, pid="g1"):
+    return {"id": pid, "name": f"Brand Omega 3 {pid}" if pid != "g1" else "Brand Omega 3",
+            "brand": "Brand", "kind": "fish", "form": None,
+            "certs": [], "gtin": pid, "totox_claim": None, "ifos": None, "comp": comp, "offers": offers}
+
+
+def _shop_products(source, count, fetched_at, prefix="p"):
+    return [
+        product(
+            COMP,
+            [offer(source, url=f"https://{source}.test/{prefix}{i}", eur_per_g=0.5, fetched_at=fetched_at)],
+            pid=f"{source}-{i}",
+        )
+        for i in range(count)
+    ]
 
 
 def site_input(products):
@@ -226,3 +238,143 @@ def test_export_site_url_price_collision_prefers_slug_count_not_inflated_ghost(t
     assert build.export_site(site_input([p])) == 1
     offers = json.loads((tmp_path / "site" / "data.json").read_text())["products"][0]["offers"]
     assert len(offers) == 1 and offers[0]["count"] == 60
+
+
+def test_carry_over_on_partial_status_replaces_remnant_without_duplicates(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("bulevip", 37, now)}))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    products = _shop_products("bulevip", 3, now, prefix="partial-")
+    report = {"sources": [{"id": "bulevip", "status": "partial", "offers": 3}]}
+
+    carried = build.carry_over(products, report)
+    assert carried == {"bulevip": 37}
+    bulevip_offers = [o for g in products for o in g["offers"] if o["source"] == "bulevip"]
+    assert len(bulevip_offers) == 37
+    assert all("partial-" not in o["url"] for o in bulevip_offers)
+    assert build.export_site(site_input(products)) >= 1
+
+
+def test_carry_over_on_offer_drop_over_40_percent_and_threshold_edges(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    # >40% drop (37 -> 20) carries over and marks source partial
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("bulevip", 37, now)}))
+    products = _shop_products("bulevip", 20, now, prefix="drop-")
+    report = {"sources": [{"id": "bulevip", "status": "ok", "offers": 20}]}
+    assert build.carry_over(products, report) == {"bulevip": 37}
+    assert report["sources"][0]["status"] == "partial"
+    assert "37->20" in report["sources"][0]["partial"]
+
+    # Exact 40% drop (10 -> 6) does not trigger
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("bulevip", 10, now)}))
+    products = _shop_products("bulevip", 6, now, prefix="fresh-")
+    report = {"sources": [{"id": "bulevip", "status": "ok", "offers": 6}]}
+    assert build.carry_over(products, report) == {}
+    assert report["sources"][0]["status"] == "ok"
+
+    # Small shop below DROP_MIN_PREV (2 -> 1) does not falsely trigger partial
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("natesis", 2, now)}))
+    products = _shop_products("natesis", 1, now, prefix="fresh-")
+    report = {"sources": [{"id": "natesis", "status": "ok", "offers": 1}]}
+    assert build.carry_over(products, report) == {}
+    assert report["sources"][0]["status"] == "ok"
+
+
+def test_carry_over_respects_catalog_allow_drop_override(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "catalog.json").write_text(
+        json.dumps({"sources": [{"id": "bulevip", "allow_drop": True}]})
+    )
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("bulevip", 37, now)}))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    products = _shop_products("bulevip", 10, now, prefix="downsized-")
+    report = {"sources": [{"id": "bulevip", "status": "ok", "offers": 10}]}
+
+    assert build.carry_over(products, report) == {}
+    assert report["sources"][0]["status"] == "ok"
+    assert sum(len(g["offers"]) for g in products) == 10
+
+
+def test_carry_over_respects_max_age_days_ttl_without_false_partial(tmp_path, monkeypatch):
+    expired = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat(timespec="seconds")
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("bulevip", 37, expired)}))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    products = _shop_products("bulevip", 10, now, prefix="fresh-")
+    report = {"sources": [{"id": "bulevip", "status": "ok", "offers": 10}]}
+
+    assert build.carry_over(products, report, max_age_days=7) == {}
+    assert report["sources"][0]["status"] == "ok"
+    assert sum(len(g["offers"]) for g in products) == 10
+
+
+def test_carry_over_ignores_excluded_in_drop_count_and_keeps_per_product_kind(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    gummy_comp = {**COMP, "unit": "gummy"}
+    prev = {
+        "products": [
+            *_shop_products("a", 5, now, prefix="ok-"),
+            {**product(gummy_comp, [offer("a", eur_per_g=0.8, unit="gummy", fetched_at=now)], pid="a_g1"),
+             "name": "Omega-3 Gummies 1"},
+            {**product(gummy_comp, [offer("a", eur_per_g=0.8, unit="gummy", fetched_at=now)], pid="a_g2"),
+             "name": "Omega-3 Gummies 2"},
+            {**product(COMP, [offer("a", eur_per_g=0.6, fetched_at=now)], pid="a_b1"),
+             "name": "Solgar Omega 3-6-9", "kind": "blend"},
+            {**product(COMP, [offer("b", eur_per_g=0.5, name="Humble+ Omega 3 60 capsules", fetched_at=now)],
+                       pid="b_false_blend"),
+             "name": "Humble+ Omega-3", "kind": "blend"},
+            {**product(COMP, [offer("b", eur_per_g=0.9, name="Krill Oil 60 caps", fetched_at=now)], pid="b_krill"),
+             "name": "Krill Oil", "kind": "krill"},
+        ]
+    }
+    (tmp_path / "data" / "latest.json").write_text(json.dumps(prev))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    products = _shop_products("a", 5, now, prefix="ok-")
+    report = {"sources": [{"id": "a", "status": "ok", "offers": 5}, {"id": "b", "status": "empty", "offers": 0}]}
+
+    assert build.carry_over(products, report) == {"b": 2}
+    assert report["sources"][0]["status"] == "ok"
+    kinds = {p["id"]: p["kind"] for p in products}
+    assert kinds["b_false_blend"] == "fish"
+    assert kinds["b_krill"] == "krill"
+
+
+def test_carry_over_does_not_freeze_routine_time_budget_jitter_but_catches_severe_budget_drop(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("greenweez", 28, now)}))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    # Same count or slight jitter (28 -> 27) on routine time-budget hit keeps fresh offers
+    products = _shop_products("greenweez", 27, now, prefix="fresh-")
+    report = {"sources": [{"id": "greenweez", "status": "partial", "partial": "time budget 480s reached", "offers": 27}]}
+    assert build.carry_over(products, report) == {}
+    assert all("fresh-" in o["url"] for g in products for o in g["offers"])
+
+    # Severe budget drop (28 -> 10) carries over
+    products = _shop_products("greenweez", 10, now, prefix="short-")
+    report = {"sources": [{"id": "greenweez", "status": "partial", "partial": "time budget 480s reached", "offers": 10}]}
+    assert build.carry_over(products, report) == {"greenweez": 28}
+
+
+def test_carry_over_catches_midstream_error_with_partial_offers(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({"products": _shop_products("shopx", 10, now)}))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+
+    # Mid-stream error returning 7/10 offers (only 30% drop, but explicit error status) carries over
+    products = _shop_products("shopx", 7, now, prefix="part-")
+    report = {"sources": [{"id": "shopx", "status": "error: TimeoutError: page 2", "offers": 7}]}
+    assert build.carry_over(products, report) == {"shopx": 10}

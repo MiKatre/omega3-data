@@ -24,6 +24,7 @@ RAW = ROOT / ".cache" / "raw"
 KIND_MAX = {("cod_liver", "capsule"): 400, ("cod_liver", "ml"): 300, ("krill", "capsule"): 350,
             ("krill", "ml"): 300, ("blend", "capsule"): 700, ("algae", "capsule"): 900}
 CONF_RANK = {"override": 4, "high": 3, "medium": 2, "low": 1, None: 0}
+DROP_MIN_PREV = 5
 
 SHOP_SUFFIX = re.compile(
     r"\s*[|\-–—]\s*(onatera|prozis|drasanvi|puro omega|santé de l'athlète|salud del atleta|"
@@ -367,31 +368,99 @@ def is_excluded_product(g):
     return False
 
 
-def carry_over(products, report, max_age_days=7):
-    """Keep last-known offers for sources that failed this run (marked by their old fetched_at)."""
+def load_catalog_flags():
+    p = ROOT / "catalog.json"
+    if not p.exists():
+        return {}
+    return {s["id"]: s for s in json.loads(p.read_text()).get("sources", [])}
+
+
+def _parse_ts(ts):
+    if not ts:
+        return None
+    try:
+        dt = datetime.fromisoformat(ts)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.timestamp()
+
+
+def carry_over(products, report, max_age_days=7, sources_cfg=None):
+    """Keep last-known offers for sources that failed, were partial, or dropped >40%."""
     prev_path = ROOT / "data" / "latest.json"
     if not prev_path.exists():
         return {}
-    failed = {s["id"] for s in report.get("sources", []) if s.get("offers", 0) == 0}
-    if not failed:
-        return {}
     prev = json.loads(prev_path.read_text())
     cutoff = datetime.now(timezone.utc).timestamp() - max_age_days * 86400
-    by_id = {g["id"]: g for g in products}
-    carried = Counter()
+
+    prev_by_source = Counter()
+    prev_entries = []
     for g in prev.get("products", []):
         if is_excluded_product(g):
             continue
         eff_kind = _effective_kind(g)
         keep = []
         for o in g.get("offers", []):
-            if o.get("source") not in failed or not o.get("fetched_at"):
-                continue
-            if datetime.fromisoformat(o["fetched_at"]).timestamp() < cutoff:
-                continue
-            if is_excluded_offer(o, eff_kind):
+            sid = o.get("source")
+            ts = _parse_ts(o.get("fetched_at"))
+            if not sid or ts is None or ts < cutoff or is_excluded_offer(o, eff_kind):
                 continue
             keep.append(o)
+        if keep:
+            prev_by_source.update(o["source"] for o in keep)
+            prev_entries.append((g, eff_kind, keep))
+
+    cur_counts = Counter(
+        o["source"]
+        for g in products
+        for o in g.get("offers", [])
+        if o.get("source")
+    )
+    if sources_cfg is None:
+        sources_cfg = load_catalog_flags()
+
+    active_carry = set()
+    for s in report.get("sources", []):
+        sid = s["id"]
+        prev_n = prev_by_source.get(sid, 0)
+        cur_n = cur_counts.get(sid, 0)
+        rep_offers = s.get("offers", cur_n)
+        allow_drop = bool(sources_cfg.get(sid, {}).get("allow_drop"))
+        status = s.get("status") or ""
+        partial_msg = s.get("partial") or ""
+        is_zero = rep_offers == 0 or (cur_n == 0 and not allow_drop)
+        is_streak_abort = status == "partial" and "time budget" not in partial_msg
+        is_midstream_err = status.startswith(("blocked:", "error:")) and status != "blocked: product pages"
+        is_budget_drop = (
+            status == "partial"
+            and "time budget" in partial_msg
+            and not allow_drop
+            and prev_n >= DROP_MIN_PREV
+            and cur_n * 10 < prev_n * 8
+        )
+        is_drop = not allow_drop and prev_n >= DROP_MIN_PREV and cur_n * 10 < prev_n * 6
+        if (is_zero or is_streak_abort or is_midstream_err or is_budget_drop or is_drop) and prev_n > cur_n:
+            active_carry.add(sid)
+            if status == "ok" and (is_drop or (cur_n == 0 and rep_offers > 0)):
+                s["status"] = "partial"
+                s["partial"] = f"offer drop {prev_n}->{cur_n}"
+    if not active_carry:
+        return {}
+
+    kept_products = []
+    for g in products:
+        remaining = [o for o in g.get("offers", []) if o.get("source") not in active_carry]
+        if remaining:
+            g["offers"] = remaining
+            kept_products.append(g)
+    products[:] = kept_products
+
+    by_id = {g["id"]: g for g in products}
+    carried = Counter()
+    for g, eff_kind, keep in prev_entries:
+        keep = [o for o in keep if o.get("source") in active_carry]
         if not keep:
             continue
         carried.update(o["source"] for o in keep)
@@ -518,8 +587,11 @@ def main():
         rp = ROOT / "runs" / name
         if rp.exists():
             for src in json.loads(rp.read_text()).get("sources", []):
-                # A source retried in Chromium appears twice: keep the attempt with more offers.
-                if src["id"] not in merged or src["offers"] >= merged[src["id"]]["offers"]:
+                # A source retried in Chromium appears twice: prefer more offers, then healthy status.
+                cur = merged.get(src["id"])
+                if cur is None or (src["offers"], src.get("status") == "ok") >= (
+                    cur["offers"], cur.get("status") == "ok"
+                ):
                     merged[src["id"]] = src
     report = {"sources": list(merged.values())}
     carried = carry_over(products, report)
