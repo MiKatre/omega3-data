@@ -12,6 +12,7 @@ import faulthandler
 import gzip
 import hashlib
 import json
+import math
 import os
 import sys
 import threading
@@ -213,6 +214,80 @@ def run_source(src, http, cache, browser=None):
     return stats
 
 
+DEFAULT_MIN_OK_RATIO = 0.5
+DEFAULT_MIN_OK_OFFERS = 1
+
+
+def _resolve_threshold(cli_val, env_name, parse, ap, *, low=0, high=None):
+    val = cli_val
+    if val is None:
+        raw = os.environ.get(env_name, "").strip()
+        if raw:
+            try:
+                val = parse(raw)
+            except ValueError:
+                ap.error(f"invalid {env_name}={raw!r}")
+    if val is not None:
+        if (isinstance(val, float) and not math.isfinite(val)) or val < low or (high is not None and val > high):
+            ap.error(f"threshold out of range: {val!r}")
+    return val
+
+
+def check_health(
+    sources,
+    *,
+    partial=False,
+    browser_only=False,
+    min_sources=None,
+    min_ratio=None,
+    min_offers=None,
+):
+    """Evaluate collector run health against configured thresholds.
+
+    Partial runs (--only) skip default full-catalog thresholds unless explicit
+    min_sources/min_ratio/min_offers thresholds are supplied.
+    """
+    total = len(sources)
+    ok = sum(1 for s in sources if s.get("offers", 0) > 0)
+    total_offers = sum(s.get("offers", 0) for s in sources)
+    summary = f"{ok}/{total} sources with offers, {total_offers} offers"
+
+    if total == 0:
+        if partial or browser_only:
+            return True, f"no sources selected ({summary})"
+        return False, f"no sources ran ({summary})"
+
+    has_explicit = any(v is not None for v in (min_sources, min_ratio, min_offers))
+    if partial and not has_explicit:
+        if ok > 0:
+            return True, summary
+        return False, f"partial run yielded 0 sources with offers ({summary})"
+
+    eff_ratio = min_ratio
+    if eff_ratio is None and not browser_only and not partial:
+        eff_ratio = DEFAULT_MIN_OK_RATIO
+    eff_offers = DEFAULT_MIN_OK_OFFERS if (min_offers is None and not partial) else min_offers
+
+    reasons = []
+    if (
+        ok == 0
+        and (min_sources is None or min_sources > 0)
+        and (eff_ratio is None or eff_ratio > 0)
+        and (eff_offers is None or eff_offers > 0)
+    ):
+        reasons.append("0 sources returned offers")
+    if min_sources is not None and ok < min_sources:
+        reasons.append(f"ok sources {ok} < min {min_sources}")
+    if eff_ratio is not None and (ok / total) < eff_ratio:
+        reasons.append(f"ok ratio {ok / total:.2f} < min {eff_ratio:.2f}")
+    if eff_offers is not None and total_offers < eff_offers:
+        reasons.append(f"offers {total_offers} < min {eff_offers}")
+
+    if reasons:
+        return False, f"health check failed ({'; '.join(reasons)}; {summary})"
+    return True, summary
+
+
 def main(argv=None):
     # If a request ever hangs past the per-request timeout, dump every thread's stack once.
     faulthandler.dump_traceback_later(1500, exit=False)
@@ -223,7 +298,13 @@ def main(argv=None):
     ap.add_argument("--browser-only", action="store_true")
     ap.add_argument("--cache-age", type=int, default=int(os.environ.get("OMEGA_CACHE_AGE", "0")))
     ap.add_argument("--workers", type=int, default=24)
+    ap.add_argument("--min-ok-sources", type=int, default=None)
+    ap.add_argument("--min-ok-ratio", type=float, default=None)
+    ap.add_argument("--min-ok-offers", type=int, default=None)
     args = ap.parse_args(argv)
+    min_sources = _resolve_threshold(args.min_ok_sources, "OMEGA_MIN_OK_SOURCES", int, ap, low=0)
+    min_ratio = _resolve_threshold(args.min_ok_ratio, "OMEGA_MIN_OK_RATIO", float, ap, low=0.0, high=1.0)
+    min_offers = _resolve_threshold(args.min_ok_offers, "OMEGA_MIN_OK_OFFERS", int, ap, low=0)
 
     catalog = json.loads((ROOT / "catalog.json").read_text())["sources"]
     sources = [s for s in catalog if not s.get("disabled")]
@@ -291,10 +372,16 @@ def main(argv=None):
                 write_report()
 
     write_report(finished=True)
-    ok = sum(1 for s in report["sources"] if s["offers"])
-    log(f"done: {ok}/{len(report['sources'])} sources with offers, "
-        f"{sum(s['offers'] for s in report['sources'])} offers")
-    return 0 if ok else 1
+    healthy, message = check_health(
+        report["sources"],
+        partial=bool(args.only),
+        browser_only=args.browser_only,
+        min_sources=min_sources,
+        min_ratio=min_ratio,
+        min_offers=min_offers,
+    )
+    log(f"done: {message}")
+    return 0 if healthy else 1
 
 
 if __name__ == "__main__":
