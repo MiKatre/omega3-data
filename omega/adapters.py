@@ -54,12 +54,13 @@ def is_excluded(name):
 
 
 # ---------------------------------------------------------------- Shopify
-def shopify(src, http, log):
+def shopify(src, http, log, fetch_json=None):
     base = src["base"].rstrip("/")
+    get_json = fetch_json or (lambda u: http.get(u, accept="application/json"))
     page = 1
     seen = 0
     while page <= 40:
-        raw = http.get(f"{base}/products.json?limit=250&page={page}", accept="application/json")
+        raw = get_json(f"{base}/products.json?limit=250&page={page}")
         products = json.loads(raw).get("products", [])
         if not products:
             break

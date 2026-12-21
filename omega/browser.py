@@ -2,8 +2,9 @@
 
 import random
 import time
+from urllib.parse import urlsplit
 
-from .http import BLOCK_MARKERS, Blocked
+from .http import BLOCK_MARKERS, Blocked, FetchError
 
 INIT = """
 Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
@@ -17,15 +18,26 @@ UA = (
 )
 
 
+def _same_site_host(origin_a, origin_b):
+    """True when two origins differ only by a leading www. (not a cross-TLD geo-redirect)."""
+    a, b = urlsplit(origin_a), urlsplit(origin_b)
+    return a.scheme == b.scheme and a.netloc.lower().removeprefix("www.") == b.netloc.lower().removeprefix("www.")
+
+
 class Browser:
-    def __init__(self, log=None, headless=True):
+    def __init__(self, log=None, headless=True, raw_delay=1.0):
         self.log = log or (lambda *a: None)
         self.headless = headless
+        self.raw_delay = raw_delay
         self.pw = None
         self.browser = None
         self.context = None
         self.page = None
         self.count = 0
+        self._origins = set()
+        self._canonical = {}
+        self._direct = set()
+        self._last_raw = 0.0
 
     def __enter__(self):
         from playwright.sync_api import sync_playwright
@@ -59,6 +71,10 @@ class Browser:
             else route.continue_(),
         )
         self.page = self.context.new_page()
+        self._origins.clear()
+        self._canonical.clear()
+        self._direct.clear()
+        self._last_raw = 0.0
 
     def __exit__(self, *exc):
         try:
@@ -101,17 +117,52 @@ class Browser:
                 time.sleep(3)
         return None
 
+    def _pace_raw(self):
+        if self.raw_delay > 0 and self._last_raw:
+            wait = self.raw_delay - (time.monotonic() - self._last_raw)
+            if wait > 0:
+                time.sleep(wait)
+        self._last_raw = time.monotonic()
+
     def get_raw(self, url):
         """Raw response body (sitemaps, JSON) fetched with the browser's cookies and fingerprint."""
-        resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        if resp is None:
-            return None
-        if resp.status in (403, 429):
-            self.page.wait_for_timeout(6000)
+        origin = "{0.scheme}://{0.netloc}".format(urlsplit(url))
+        if origin not in self._origins:
+            self.get(origin + "/")
+            self._origins.add(origin)
+            landed = self.page.evaluate("location.origin")
+            if landed and landed != "null" and landed != origin:
+                if _same_site_host(origin, landed):
+                    self._canonical[origin] = landed
+                else:
+                    # Cross-domain/TLD geo-redirect (e.g. .com -> .es): keep original URL via direct navigation.
+                    self._direct.add(origin)
+        if origin in self._direct:
+            self._pace_raw()
+            self.count += 1
             resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        if resp is None or resp.status != 200:
-            raise Blocked(f"browser HTTP {resp.status if resp else 0} {url}")
-        return resp.text()
+            if resp is None:
+                raise FetchError(f"browser empty response {url}")
+            status, body = resp.status, resp.text()
+        else:
+            target_origin = self._canonical.get(origin, origin)
+            if target_origin != origin:
+                url = target_origin + url[len(origin):]
+            if self.page.evaluate("location.origin") != target_origin:
+                self.get(target_origin + "/")
+            self._pace_raw()
+            self.count += 1
+            status, body = self.page.evaluate(
+                "async u => { const r = await fetch(u, {credentials: 'include'}); return [r.status, await r.text()] }",
+                url,
+            )
+        if status in (401, 403, 429) or (status == 202 and not body.strip()):
+            raise Blocked(f"browser HTTP {status} {url}")
+        if status >= 400:
+            raise FetchError(f"browser HTTP {status} {url}")
+        if len(body) < 30000 and BLOCK_MARKERS.search(body):
+            raise Blocked(f"browser challenge {url}")
+        return body
 
     def evaluate(self, js):
         return self.page.evaluate(js)
