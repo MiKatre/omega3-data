@@ -445,6 +445,64 @@ def test_woo_price_rejects_non_positive_and_falls_back():
     ) == (15.0, "EUR")
 
 
+@pytest.mark.parametrize(
+    "prices, expected",
+    [
+        ({"price": "1999", "currency_minor_unit": 0, "currency_code": "JPY"}, (1999.0, "JPY")),
+        ({"price": "1999", "currency_minor_unit": 2, "currency_code": "EUR"}, (19.99, "EUR")),
+        ({"price": "1999", "currency_minor_unit": 3, "currency_code": "KWD"}, (1.999, "KWD")),
+        ({"price": "1999", "currency_minor_unit": "2", "currency_code": "EUR"}, (19.99, "EUR")),
+        ({"price": "1999", "currency_code": "EUR"}, (19.99, "EUR")),
+        ({"price": "1999", "currency_minor_unit": -5, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": 7, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": 500_000, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": None, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": True, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": False, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": 2.5, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "1999", "currency_minor_unit": "bad", "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "", "currency_minor_unit": 500_000, "currency_code": "EUR"}, (None, "EUR")),
+    ],
+)
+def test_woo_price_bounds_currency_minor_unit(prices, expected):
+    assert adapters._woo_price(prices) == expected
+
+
+def test_woo_large_currency_minor_unit_does_not_allocate_bigint():
+    import tracemalloc
+
+    base = "https://shop.test"
+    http = FakeHttp({
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=1": [
+            {
+                "id": 1,
+                "name": "Omega 3 60 capsules",
+                "slug": "omega-3",
+                "permalink": f"{base}/product/omega-3/",
+                "short_description": "<p>Omega 3 EPA DHA</p>",
+                "description": "",
+                "categories": [],
+                "prices": {"price": "1999", "currency_minor_unit": 500_000, "currency_code": "EUR"},
+                "is_in_stock": True,
+                "images": [],
+                "variations": [],
+            }
+        ],
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=2": [],
+    })
+
+    tracemalloc.start()
+    try:
+        offers = list(adapters.woo({"id": "testshop", "base": base}, http, lambda *a: None))
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+
+    assert len(offers) == 1
+    assert offers[0]["price"] is None
+    assert peak < 200_000
+
+
 def test_woo_appends_attributes_and_normalizes_zero_price():
     base = "https://shop.test"
     http = FakeHttp({
