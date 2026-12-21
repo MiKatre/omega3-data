@@ -9,6 +9,7 @@ from curl_cffi import requests as cr
 
 from .composition import BLEND_PATTERN
 from .http import Blocked
+from .netsec import UnsafeURLError, host_matches, is_http_url, validate_url
 from .page import parse_product
 
 MARINE = re.compile(
@@ -189,11 +190,15 @@ def woo(src, http, log):
                     variations.append(json.loads(vraw))
             if variations:
                 for v in variations:
+                    offer_url = v.get("permalink") or p.get("permalink")
+                    if not offer_url or not is_http_url(offer_url) or not host_matches(offer_url, base):
+                        log(f"{src['id']}: skipping off-origin woo permalink {offer_url!r}")
+                        continue
                     price, currency = _woo_price(v.get("prices"))
                     v_attrs = _woo_attributes_text(v.get("attributes"))
                     v_body = (base_body + " \n " + v_attrs).strip() if v_attrs else body
                     yield {
-                        "url": v.get("permalink") or p.get("permalink"),
+                        "url": offer_url,
                         "product_name": name,
                         "variant_name": _woo_variant_name(htmllib.unescape(v.get("variation") or "")),
                         "brand": brand,
@@ -207,9 +212,13 @@ def woo(src, http, log):
                         "_needs_page": True,
                     }
             else:
+                offer_url = p.get("permalink")
+                if not offer_url or not is_http_url(offer_url) or not host_matches(offer_url, base):
+                    log(f"{src['id']}: skipping off-origin woo permalink {offer_url!r}")
+                    continue
                 price, currency = _woo_price(p.get("prices"))
                 yield {
-                    "url": p.get("permalink"),
+                    "url": offer_url,
                     "product_name": name,
                     "variant_name": None,
                     "brand": brand,
@@ -235,6 +244,7 @@ def algolia(src, http, log):
     Algolia's hosts are not behind the shop's bot protection."""
     a = src["algolia"]
     url = f"https://{a['app']}-dsn.algolia.net/1/indexes/{a['index']}/query"
+    validate_url(url, allowed_hosts=["algolia.net"])
     headers = {"X-Algolia-Application-Id": a["app"], "X-Algolia-API-Key": a["key"]}
     base = src["base"].rstrip("/")
     hits = {}
@@ -243,7 +253,7 @@ def algolia(src, http, log):
             body = json.dumps({"query": q, "hitsPerPage": 100, "page": page})
             for attempt in range(3):
                 try:
-                    r = cr.post(url, data=body, headers=headers, timeout=30)
+                    r = cr.post(url, data=body, headers=headers, timeout=30, allow_redirects=False)
                     r.raise_for_status()
                     break
                 except Exception:
@@ -265,11 +275,15 @@ def algolia(src, http, log):
         for v in h.get("variants") or []:
             if v.get("enabled") is False:
                 continue
+            offer_url = urljoin(base, v.get("url") or h.get("url") or "")
+            if not is_http_url(offer_url) or not host_matches(offer_url, base):
+                log(f"{src['id']}: skipping off-origin algolia url {offer_url!r}")
+                continue
             text = strip_html(" \n ".join(x or "" for x in (
                 v.get("short_description"), v.get("main_feature"), v.get("advantage"),
                 v.get("description"))))
             yield {
-                "url": urljoin(base, v.get("url") or h.get("url")),
+                "url": offer_url,
                 "product_name": f"{name} - {v.get('name')}" if v.get("name") else name,
                 "variant_name": v.get("name"),
                 "brand": h.get("brand_name"),
@@ -286,15 +300,27 @@ def algolia(src, http, log):
 
 # ---------------------------------------------------------------- Sitemaps + product pages
 def sitemap_urls(src, http, log, fetch_xml=None):
-    host = urlsplit(src["base"]).netloc
+    allowed_hosts = [src["base"], *(src.get("sitemaps") or [])]
     get_xml = fetch_xml or (lambda u: http.get(u, accept="application/xml,text/xml,*/*"))
     maps = src.get("sitemaps")
     if not maps:
+        robots_url = src["base"].rstrip("/") + "/robots.txt"
+        validate_url(robots_url)
         try:
-            rb = get_xml(src["base"].rstrip("/") + "/robots.txt") or ""
+            rb = get_xml(robots_url) or ""
+        except UnsafeURLError:
+            raise
         except Exception:
             rb = ""
-        maps = re.findall(r"(?im)^sitemap:\s*(\S+)", rb) or [src["base"].rstrip("/") + "/sitemap.xml"]
+        raw_maps = re.findall(r"(?im)^sitemap:\s*(\S+)", rb)
+        maps = []
+        for sm in raw_maps:
+            if is_http_url(sm) and host_matches(sm, allowed_hosts):
+                maps.append(sm)
+            else:
+                log(f"{src['id']}: skipping off-origin sitemap from robots.txt: {sm!r}")
+        if not maps:
+            maps = [src["base"].rstrip("/") + "/sitemap.xml"]
     seen, queue, urls, blocked = set(), list(dict.fromkeys(maps)), [], []
     include = re.compile(src["include"]) if src.get("include") else None
     while queue and len(seen) < src.get("max_sitemaps", 80):
@@ -302,6 +328,9 @@ def sitemap_urls(src, http, log, fetch_xml=None):
         if m in seen:
             continue
         seen.add(m)
+        if not is_http_url(m) or not host_matches(m, allowed_hosts):
+            log(f"{src['id']}: skipping off-origin sitemap {m!r}")
+            continue
         try:
             x = get_xml(m)
         except Exception as e:
@@ -313,17 +342,21 @@ def sitemap_urls(src, http, log, fetch_xml=None):
         if "<sitemapindex" in (x or ""):
             locs.sort(key=lambda u: 0 if re.search(r"product|produit|producto|article", u, re.I) else 1)
             sub = src.get("sitemap_filter")
-            queue.extend(
-                u for u in locs
-                if not re.search(r"image|blog|post|categor|page-sitemap|cms|brand|marque|video", u, re.I)
-                and (not sub or re.search(sub, u))
-            )
+            for u in locs:
+                if re.search(r"image|blog|post|categor|page-sitemap|cms|brand|marque|video", u, re.I):
+                    continue
+                if sub and not re.search(sub, u):
+                    continue
+                if not is_http_url(u) or not host_matches(u, allowed_hosts):
+                    log(f"{src['id']}: skipping off-origin child sitemap {u!r}")
+                    continue
+                queue.append(u)
         else:
             for u in locs:
                 if SITEMAP_KW.search(u) and not SITEMAP_SKIP.search(u):
                     if include and not include.search(u):
                         continue
-                    if urlsplit(u).netloc.split(":")[0].endswith(host.replace("www.", "")):
+                    if is_http_url(u) and host_matches(u, allowed_hosts):
                         urls.append(u)
     if not urls and blocked:
         # Every sitemap was refused: report the source as blocked so it is retried in Chromium.
@@ -351,7 +384,12 @@ def page_offers(src, url, html):
     for v in variants:
         if v.get("currency") and v["currency"] != "EUR":
             continue
-        offer_url = v.get("url") if v.get("url") and v.get("url").startswith("http") else url
+        raw_offer_url = v.get("url")
+        offer_url = (
+            raw_offer_url
+            if raw_offer_url and is_http_url(raw_offer_url) and host_matches(raw_offer_url, src.get("base") or url)
+            else url
+        )
         is_own = canonical_url(offer_url) == page_canon
         out.append({
             "url": offer_url,
@@ -419,6 +457,7 @@ def sitemap(src, http, log, fetch_page, fetch_xml=None):
 
 def listing(src, http, log, fetch_page):
     """Category/search listing pages -> product links -> product pages."""
+    allowed_hosts = [h for h in (src.get("base"), *src["listings"]) if h]
     links = []
     for lst in src["listings"]:
         html = fetch_page(lst)
@@ -426,6 +465,8 @@ def listing(src, http, log, fetch_page):
             continue
         for h in re.findall(r'href="([^"#]+)"', html):
             u = urljoin(lst, htmllib.unescape(h)).split("?")[0]
+            if not is_http_url(u) or not host_matches(u, allowed_hosts):
+                continue
             if re.search(src["product_pattern"], u) and SITEMAP_KW.search(u):
                 links.append(u)
     links = list(dict.fromkeys(links))

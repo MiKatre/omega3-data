@@ -97,6 +97,10 @@ def _make_http(session):
 def test_http_fails_fast_on_403_and_429(monkeypatch, status):
     sleeps = []
     monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
 
     class RefusingSession:
         def __init__(self):
@@ -119,6 +123,10 @@ def test_http_fails_fast_on_403_and_429(monkeypatch, status):
 def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
     sleeps = []
     monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
 
     class AlwaysStatus:
         def __init__(self, status, headers=None):
@@ -176,7 +184,11 @@ def test_shopify_uses_fetch_json_callback():
     assert offers[0]["price"] == 24.9
 
 
-def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks():
+def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
     br = Browser(raw_delay=0)
     warmed = []
     fetches = []
@@ -228,7 +240,11 @@ def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks():
         br.get_raw("https://shop.test/products.json?limit=250&page=6")
 
 
-def test_browser_get_raw_uses_direct_goto_on_cross_tld_geo_redirect():
+def test_browser_get_raw_uses_direct_goto_on_cross_tld_geo_redirect(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
     br = Browser(raw_delay=0)
     warmed = []
     direct_gotos = []

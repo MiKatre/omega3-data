@@ -5,9 +5,14 @@ import random
 import re
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from curl_cffi import requests as cr
+
+from .netsec import UnsafeURLError, validate_url
+
+MAX_REDIRECTS = 5
+REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 
 BLOCK_MARKERS = re.compile(
     r"cf-chl-|challenge-platform|captcha-delivery|datadome|px-captcha|/distil/|"
@@ -50,26 +55,52 @@ class Http:
             return self.sessions[host], self.locks[host]
 
     def get(self, url, *, accept=None, retries=2, binary=False, allow_404=False):
+        validate_url(url)
         host = self._host(url)
-        session, lock = self._session(host)
+        self._session(host)
         headers = {"Accept-Language": "es-ES,es;q=0.9,fr;q=0.8,en;q=0.7"}
         if accept:
             headers["Accept"] = accept
         err = None
         for attempt in range(retries + 1):
-            with lock:
-                wait = self.delay - (time.monotonic() - self.last.get(host, 0))
-                if wait > 0:
-                    time.sleep(wait + random.uniform(0, self.delay / 3))
-                try:
-                    r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
-                except Exception as e:  # network errors, TLS resets
-                    err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
-                    self.last[host] = time.monotonic()
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
+            current_url = url
+            r = None
+            network_err = False
+            for hop in range(MAX_REDIRECTS + 1):
+                validate_url(current_url)
+                hop_host = self._host(current_url)
+                session, lock = self._session(hop_host)
+                with lock:
+                    wait = self.delay - (time.monotonic() - self.last.get(hop_host, 0))
+                    if wait > 0:
+                        time.sleep(wait + random.uniform(0, self.delay / 3))
+                    try:
+                        r = session.get(current_url, headers=headers, timeout=self.timeout, allow_redirects=False)
+                    except UnsafeURLError:
+                        raise
+                    except Exception as e:  # network errors, TLS resets
+                        err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
+                        self.last[hop_host] = time.monotonic()
+                        network_err = True
+                        break
+                    self.last[hop_host] = time.monotonic()
+                if r.status_code in REDIRECT_STATUSES:
+                    location = (r.headers.get("location") or r.headers.get("Location") or "").strip()
+                    if not location:
+                        self.stats[host]["error"] += 1
+                        raise FetchError(f"HTTP {r.status_code} without Location header {current_url}")
+                    if hop >= MAX_REDIRECTS:
+                        self.stats[host]["error"] += 1
+                        raise FetchError(f"Too many redirects (>{MAX_REDIRECTS}) {url}")
+                    next_url = urljoin(current_url, location)
+                    validate_url(next_url)
+                    current_url = next_url
                     continue
-                self.last[host] = time.monotonic()
+                break
+            if network_err:
+                if attempt < retries:
+                    time.sleep(2 * (attempt + 1))
+                continue
             status = r.status_code
             body = r.content
             if body[:2] == b"\x1f\x8b":
