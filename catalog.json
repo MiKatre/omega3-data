@@ -378,6 +378,112 @@
    "country": "ES",
    "kind": "sitemap",
    "base": "https://www.arenal.com"
+  },
+  {
+   "id": "226ers",
+   "name": "226ERS",
+   "country": "ES",
+   "kind": "shopify",
+   "base": "https://www.226ers.com",
+   "browser": true
+  },
+  {
+   "id": "bodyandfit",
+   "name": "Body & Fit",
+   "country": "EU",
+   "kind": "shopify",
+   "base": "https://www.bodyandfit.com",
+   "browser": true
+  },
+  {
+   "id": "crown",
+   "name": "Crown Sport Nutrition",
+   "country": "ES",
+   "kind": "shopify",
+   "base": "https://crownsportnutrition.com",
+   "browser": true
+  },
+  {
+   "id": "eiyolab",
+   "name": "Eiyolab",
+   "country": "FR",
+   "kind": "shopify",
+   "base": "https://eiyolab.com",
+   "browser": true
+  },
+  {
+   "id": "esn",
+   "name": "ESN",
+   "country": "EU",
+   "kind": "shopify",
+   "base": "https://www.esn.com",
+   "browser": true
+  },
+  {
+   "id": "fitadium",
+   "name": "Fitadium",
+   "country": "FR",
+   "kind": "listing",
+   "base": "https://www.fitadium.com",
+   "listings": [
+    "https://www.fitadium.com/37-acides-gras-essentiels"
+   ],
+   "product_pattern": "www\\.fitadium\\.com/\\d+-[a-z0-9-]+\\.html"
+  },
+  {
+   "id": "fitnessboutique",
+   "name": "Fitnessboutique",
+   "country": "FR",
+   "kind": "shopify",
+   "base": "https://www.fitnessboutique.fr",
+   "browser": true
+  },
+  {
+   "id": "inshape",
+   "name": "Inshape",
+   "country": "FR",
+   "kind": "shopify",
+   "base": "https://www.inshape-nutrition.com",
+   "browser": true
+  },
+  {
+   "id": "myprotein-fr",
+   "name": "Myprotein",
+   "country": "FR",
+   "kind": "sitemap",
+   "base": "https://fr.myprotein.com"
+  },
+  {
+   "id": "nutri9",
+   "name": "Nutri9",
+   "country": "ES",
+   "kind": "shopify",
+   "base": "https://nutri9.es",
+   "browser": true
+  },
+  {
+   "id": "nutrimea",
+   "name": "Nutrimea",
+   "country": "FR",
+   "kind": "shopify",
+   "base": "https://www.nutrimea.com",
+   "browser": true
+  },
+  {
+   "id": "quamtrax",
+   "name": "Quamtrax",
+   "country": "ES",
+   "kind": "shopify",
+   "base": "https://quamtrax.com",
+   "browser": true
+  },
+  {
+   "id": "toutelanutrition",
+   "name": "Toutelanutrition",
+   "country": "FR",
+   "kind": "shopify",
+   "base": "https://www.toutelanutrition.com",
+   "browser": true
   }
  ]
 }

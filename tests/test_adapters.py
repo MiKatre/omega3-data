@@ -354,6 +354,46 @@ def test_browser_only_filter_includes_onatera_and_caps_budget(monkeypatch, tmp_p
     assert ran == [("onatera", 300, True), ("zero-blocked", 300, True)]
 
 
+def test_catalog_includes_pan_eu_and_cross_pipeline_shops():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    catalog = json.loads((root / "catalog.json").read_text())["sources"]
+    by_id = {s["id"]: s for s in catalog}
+
+    expected = {
+        "226ers": ("ES", "shopify"),
+        "bodyandfit": ("EU", "shopify"),
+        "crown": ("ES", "shopify"),
+        "eiyolab": ("FR", "shopify"),
+        "esn": ("EU", "shopify"),
+        "fitadium": ("FR", "listing"),
+        "fitnessboutique": ("FR", "shopify"),
+        "inshape": ("FR", "shopify"),
+        "myprotein-fr": ("FR", "sitemap"),
+        "nutri9": ("ES", "shopify"),
+        "nutrimea": ("FR", "shopify"),
+        "quamtrax": ("ES", "shopify"),
+        "toutelanutrition": ("FR", "shopify"),
+    }
+    for sid, (country, kind) in expected.items():
+        assert sid in by_id, f"missing {sid} in catalog.json"
+        assert by_id[sid]["country"] == country
+        assert by_id[sid]["kind"] == kind
+        assert by_id[sid]["base"].startswith("https://")
+
+
+def test_site_index_supports_eu_market_button_and_label():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    html = (root / "site" / "index.html").read_text()
+    assert 'data-v="EU"' in html
+    assert 'c === "EU" ? "EU"' in html
+    assert 'o.country === "ES" ? "Spain" : "France"' not in html
+    assert 'r.best.country === "ES" ? "Spain" : "France"' not in html
+
+
 @pytest.mark.parametrize(
     "name, url, excluded",
     [

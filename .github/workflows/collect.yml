@@ -60,7 +60,7 @@ jobs:
       - name: Collect (browser sources)
         if: success() && (github.event_name == 'schedule' || github.event.inputs.browser == 'true')
         continue-on-error: true
-        timeout-minutes: 45
+        timeout-minutes: 60
         env:
           ONLY: ${{ github.event.inputs.only }}
         run: |
