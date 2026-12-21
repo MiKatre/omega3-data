@@ -40,3 +40,59 @@ def test_export_site_skips_priced_product_without_composition(capsys, tmp_path, 
     monkeypatch.setattr(build, "ROOT", tmp_path)
     assert build.export_site(site_input([product(None, [offer("a", eur_per_g=0.5)])])) == 0
     assert "g1" in capsys.readouterr().err
+
+
+def test_export_site_drops_excluded_and_repairs_stale_false_blends(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    gummy_comp = {**COMP, "unit": "gummy"}
+    items = [
+        product(COMP, [offer("a", eur_per_g=0.4)]),
+        {**product(COMP, [offer("a", eur_per_g=0.5, name="Humble+ Omega 3 60 capsules")]),
+         "id": "g_false_blend", "name": "Humble+ Omega-3", "kind": "blend"},
+        {**product(COMP, [offer("a", eur_per_g=0.55, name="Vegan Microalgae Omega 3 60 caps")]),
+         "id": "g_false_blend_algae", "name": "BrandX Omega-3", "kind": "blend"},
+        {**product(COMP, [
+            offer("a", eur_per_g=0.2, url="https://shop.test/omega-3-60-gominolas"),
+            offer("b", eur_per_g=0.6, url="https://shop.test/omega-3-60-caps"),
+        ]), "id": "g_partial", "name": "Mixed Format Omega 3"},
+        {**product(gummy_comp, [offer("a", eur_per_g=0.8, unit="gummy")]), "id": "g_gummy", "name": "Omega-3 Kids"},
+        {**product(COMP, [offer("a", eur_per_g=0.6)]), "id": "g_blend", "name": "Omega 3-6-9", "kind": "blend"},
+        {**product(COMP, [offer("a", eur_per_g=0.7, url="https://shop.test/hogar/mascotas/omega-3")]),
+         "id": "g_pet", "name": "Pelaje radiante omega 3"},
+        {**product(COMP, [offer("a", eur_per_g=0.9)]), "id": "g_q10", "name": "Inovance Q10 Omega 3"},
+    ]
+    assert build.export_site(site_input(items)) == 4
+    out = json.loads((tmp_path / "site" / "data.json").read_text())
+    assert [(p["id"], p["kind"]) for p in out["products"]] == [
+        ("g1", "fish"),
+        ("g_false_blend", "fish"),
+        ("g_false_blend_algae", "algae"),
+        ("g_partial", "fish"),
+    ]
+    partial = next(p for p in out["products"] if p["id"] == "g_partial")
+    assert len(partial["offers"]) == 1 and partial["offers"][0]["eur_per_g"] == 0.6
+
+
+def test_carry_over_drops_excluded_products_and_offers(tmp_path, monkeypatch):
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data").mkdir()
+    gummy_comp = {**COMP, "unit": "gummy"}
+    prev = {
+        "products": [
+            product(COMP, [offer("a", eur_per_g=0.5, fetched_at=now)]),
+            {**product(gummy_comp, [offer("a", eur_per_g=0.8, unit="gummy", fetched_at=now)]),
+             "id": "g_gummy", "name": "Omega-3 P'tits Poissons"},
+            {**product(COMP, [offer("a", eur_per_g=0.6, fetched_at=now)]),
+             "id": "g_blend", "name": "Solgar Omega 3-6-9", "kind": "blend"},
+            {**product(COMP, [offer("a", eur_per_g=0.7, fetched_at=now,
+                                    url="https://www.naturitas.es/p/mascotas/omega-3")]),
+             "id": "g_pet", "name": "Omega-3 Support"},
+        ]
+    }
+    (tmp_path / "data" / "latest.json").write_text(json.dumps(prev))
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    products = []
+    report = {"sources": [{"id": "a", "offers": 0}]}
+
+    assert build.carry_over(products, report) == {"a": 1}
+    assert [p["id"] for p in products] == ["g1"]

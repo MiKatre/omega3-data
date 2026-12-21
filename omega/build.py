@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .adapters import is_excluded
 from .composition import certs_of, form_of, kind_of, pack_from_text, pack_size, resolve, totox_claim
 from .ifos import ALIASES
 from .ifos import norm as brand_norm
@@ -95,6 +96,8 @@ def offer_record(raw, rules):
     if variant and re.fullmatch(r"(default title|\d+ ?(x|unidad|ud)?)", variant, re.I):
         variant = None
     full = f"{name} {variant}" if variant and variant.lower() not in name.lower() else name
+    if is_excluded(full, raw.get("url")):
+        return None
     text = raw.get("text") or ""
     pack = pack_size(variant, name, raw.get("h1"))
     if not pack:
@@ -125,6 +128,8 @@ def offer_record(raw, rules):
     o["certs"] = certs_of(f"{full} {text}")
     o["totox_claim"] = totox_claim(text)
     if apply_override(o, rules) == "exclude":
+        return None
+    if o["kind"] == "blend" or (o["pack"] and o["pack"].get("unit") == "gummy") or (o["comp"] and o["comp"].get("unit") == "gummy"):
         return None
     return o
 
@@ -316,6 +321,36 @@ def propagate(products):
     return n
 
 
+def is_excluded_offer(o, kind=None):
+    return o.get("unit") == "gummy" or is_excluded(o.get("name"), o.get("url"), kind)
+
+
+def _effective_kind(g):
+    """Recompute stale 'blend' tags from older snapshots (fixes prior 'omega 3 60' false blends)."""
+    kind = g.get("kind")
+    if kind != "blend":
+        return kind
+    offer_names = " ".join(o.get("name") or "" for o in (g.get("offers") or []))
+    snippet = (g.get("comp") or {}).get("snippet") or ""
+    return kind_of(f"{g.get('name') or ''} {offer_names}", snippet)
+
+
+def is_excluded_product(g):
+    """Drop non-comparable formats (gummies, true blends, pets, co-actives) even on carried-over data."""
+    eff_kind = _effective_kind(g)
+    if eff_kind == "blend":
+        return True
+    comp = g.get("comp") or {}
+    if comp.get("unit") == "gummy":
+        return True
+    offers = g.get("offers") or []
+    if is_excluded(g.get("name"), g.get("brand"), eff_kind):
+        return True
+    if offers and all(is_excluded_offer(o, eff_kind) for o in offers):
+        return True
+    return False
+
+
 def carry_over(products, report, max_age_days=7):
     """Keep last-known offers for sources that failed this run (marked by their old fetched_at)."""
     prev_path = ROOT / "data" / "latest.json"
@@ -329,11 +364,16 @@ def carry_over(products, report, max_age_days=7):
     by_id = {g["id"]: g for g in products}
     carried = Counter()
     for g in prev.get("products", []):
+        if is_excluded_product(g):
+            continue
+        eff_kind = _effective_kind(g)
         keep = []
         for o in g.get("offers", []):
             if o.get("source") not in failed or not o.get("fetched_at"):
                 continue
             if datetime.fromisoformat(o["fetched_at"]).timestamp() < cutoff:
+                continue
+            if is_excluded_offer(o, eff_kind):
                 continue
             keep.append(o)
         if not keep:
@@ -346,7 +386,7 @@ def carry_over(products, report, max_age_days=7):
             if not cur["comp"] and any(o.get("eur_per_g") for o in keep):
                 cur["comp"] = g.get("comp")
         else:
-            g = dict(g, offers=keep)
+            g = dict(g, kind=eff_kind, offers=keep)
             products.append(g)
             by_id[g["id"]] = g
     for g in products:
@@ -496,14 +536,17 @@ def export_site(out):
     """Slim, comparable-only copy for the static site, one row per product family."""
     rows = []
     for g in out["products"]:
-        offers = [o for o in g["offers"] if o.get("eur_per_g")]
+        if is_excluded_product(g):
+            continue
+        eff_kind = _effective_kind(g)
+        offers = [o for o in g["offers"] if o.get("eur_per_g") and not is_excluded_offer(o, eff_kind)]
         if not offers:
             continue
         if not g["comp"]:
             print(f"warning: {g['id']} has priced offers but no composition; left off the site",
                   file=sys.stderr)
             continue
-        rows.append((g, offers))
+        rows.append((dict(g, kind=eff_kind) if eff_kind != g.get("kind") else g, offers))
     # Merge SKUs of the same product sold in other pack sizes or under other listing names.
     families = defaultdict(list)
     for g, offers in rows:
