@@ -2,6 +2,7 @@
 
 import copy
 import gzip
+import io
 import queue
 import random
 import re
@@ -10,6 +11,8 @@ import time
 from urllib.parse import urlsplit
 
 from curl_cffi import requests as cr
+
+DEFAULT_MAX_BYTES = 10 * 1024 * 1024  # 10 MiB
 
 BLOCK_MARKERS = re.compile(
     r"cf-chl-|challenge-platform|captcha-delivery|datadome|px-captcha|/distil/|"
@@ -23,6 +26,10 @@ class Blocked(RuntimeError):
 
 
 class FetchError(RuntimeError):
+    pass
+
+
+class ResponseTooLarge(FetchError):
     pass
 
 
@@ -71,11 +78,20 @@ def _apply_cookies(session, seed_cookies):
 class Http:
     """Bounded per-host curl_cffi session pools with shared cookies and non-blocking pacing."""
 
-    def __init__(self, delay=1.0, timeout=30, impersonate="chrome", log=None, max_concurrency=4):
+    def __init__(
+        self,
+        delay=1.0,
+        timeout=30,
+        impersonate="chrome",
+        log=None,
+        max_concurrency=4,
+        max_bytes=DEFAULT_MAX_BYTES,
+    ):
         self.delay = delay
         self.timeout = timeout
         self.impersonate = impersonate
         self.max_concurrency = max(1, int(max_concurrency))
+        self.max_bytes = max_bytes
         self.sessions = {}
         self.last = {}
         self.locks = {}
@@ -185,12 +201,45 @@ class Http:
         with lock:
             self.stats[host][key] += 1
 
-    def get(self, url, *, accept=None, retries=2, binary=False, allow_404=False):
+    def _read_body(self, r, url, limit):
+        headers = getattr(r, "headers", None) or {}
+        cl = headers.get("content-length") or headers.get("Content-Length")
+        if limit is not None and cl and str(cl).strip().isdigit() and int(str(cl).strip()) > limit:
+            raise ResponseTooLarge(f"response exceeds {limit} bytes {url}")
+        if hasattr(r, "iter_content"):
+            chunks = []
+            total = 0
+            for chunk in r.iter_content():
+                total += len(chunk)
+                if limit is not None and total > limit:
+                    raise ResponseTooLarge(f"response exceeds {limit} bytes {url}")
+                chunks.append(chunk)
+            body = b"".join(chunks)
+        else:
+            body = r.content
+            if limit is not None and len(body) > limit:
+                raise ResponseTooLarge(f"response exceeds {limit} bytes {url}")
+        if body[:2] == b"\x1f\x8b":
+            try:
+                if limit is not None:
+                    with gzip.GzipFile(fileobj=io.BytesIO(body)) as gz:
+                        decompressed = gz.read(limit + 1)
+                    if len(decompressed) > limit:
+                        raise ResponseTooLarge(f"decompressed response exceeds {limit} bytes {url}")
+                    body = decompressed
+                else:
+                    body = gzip.decompress(body)
+            except OSError:
+                pass
+        return body
+
+    def get(self, url, *, accept=None, retries=2, binary=False, allow_404=False, max_bytes=None):
         host = self._host(url)
         lock, sem, pool = self._ensure_host(host)
         headers = {"Accept-Language": "es-ES,es;q=0.9,fr;q=0.8,en;q=0.7"}
         if accept:
             headers["Accept"] = accept
+        limit = self.max_bytes if max_bytes is None else max_bytes
         err = None
         backed_off = False
         for attempt in range(retries + 1):
@@ -198,24 +247,35 @@ class Http:
                 self._reserve_slot(host, lock)
             backed_off = False
             session = self._checkout_session(host, lock, sem, pool)
+            stream = isinstance(session, cr.Session)
+            r = None
+            status = None
+            body = None
             try:
                 try:
-                    r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
-                except Exception as e:  # network errors, TLS resets
+                    if stream:
+                        r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True, stream=True)
+                    else:
+                        r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
+                    status = r.status_code
+                    body = self._read_body(r, url, limit)
+                except ResponseTooLarge:
+                    self._inc_stat(host, lock, "error")
+                    raise
+                except Exception as e:  # network errors, TLS resets, stream read errors
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
-                        backed_off = True
-                    continue
+                    status = None
+                    body = None
+                finally:
+                    if stream and r is not None and hasattr(r, "close"):
+                        r.close()
             finally:
                 self._checkin_session(host, lock, sem, pool, session)
-            status = r.status_code
-            body = r.content
-            if body[:2] == b"\x1f\x8b":
-                try:
-                    body = gzip.decompress(body)
-                except OSError:
-                    pass
+            if status is None:
+                if attempt < retries:
+                    time.sleep(2 * (attempt + 1))
+                    backed_off = True
+                continue
             if status == 404 and allow_404:
                 return None
             if status in (403, 429):
