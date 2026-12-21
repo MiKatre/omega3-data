@@ -5,6 +5,7 @@ Writes data/ifos.json.
 """
 
 import argparse
+import copy
 import html as htmllib
 import io
 import json
@@ -15,6 +16,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
+
+from selectolax.parser import HTMLParser
 
 from .http import Http
 
@@ -76,6 +79,8 @@ def all_brands(http):
                 out.append({"id": b["BrandId"], "name": b["Name"].strip(), "norm": norm(b["Name"]),
                             "ifos": bool(b.get("HasIfos")), "ikos": bool(b.get("HasIkos")),
                             "iaos": bool(b.get("HasIAOS"))})
+        if len(lst) < 100:
+            break
         page += 1
     return out
 
@@ -155,20 +160,51 @@ def parse_report(pdf_bytes):
     return out
 
 
-def product(http, pid):
-    page = htmllib.unescape(http.get(f"{BASE}/certified-products/product?id={pid}"))
-    body = re.sub(r"<style.*?</style>|<script.*?</script>", "", page[page.find("<body"):], flags=re.S)
-    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+def _extract_product_fields(txt: str) -> dict | None:
+    i = txt.find("Blog ")
+    if i == -1:
+        return None
+    rest = txt[i + len("Blog "):]
+    name, sep, rest = rest.partition(" Product Summary")
+    if not sep:
+        return None
+    summary, sep, rest = rest.partition("Product Type: ")
+    if not sep:
+        return None
+    ptype, sep, rest = rest.partition(" Recommended Daily Allowance: ")
+    if not sep:
+        return None
+    end_positions = [pos for marker in (" Website", " Testing Results") if (pos := rest.find(marker)) != -1]
+    if not end_positions:
+        return None
+    rda = rest[: min(end_positions)]
+    return {
+        "name": name.strip(),
+        "summary": summary.strip()[:400],
+        "type": ptype.strip(),
+        "rda": rda.strip(),
+    }
+
+
+def product(http, pid, previous=None):
+    raw_page = http.get(f"{BASE}/certified-products/product?id={pid}")
+    tree = HTMLParser(raw_page)
+    for node in tree.css("style, script"):
+        node.decompose()
+    body = tree.body or tree.root
+    txt = re.sub(r"\s+", " ", htmllib.unescape(body.text(separator=" ") if body else "")).strip()
     rec = {"id": pid, "page": f"{BASE}/certified-products/product?id={pid}"}
-    m = re.search(r"Blog (.*?) Product Summary\s*(.*?)\s*Product Type: (.*?) Recommended Daily Allowance: "
-                  r"(.*?) (?:Website|Testing Results)", txt)
-    if m:
-        rec.update(name=m.group(1).strip(), summary=m.group(2).strip()[:400],
-                   type=m.group(3).strip(), rda=m.group(4).strip())
+    fields = _extract_product_fields(txt)
+    if fields:
+        rec.update(fields)
     else:
-        h = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
-        rec["name"] = re.sub(r"<[^>]+>|\s+", " ", h.group(1)).strip() if h else None
-    lots = re.findall(r'<option value="([^"]+\.pdf)"\s*>([^<]*)', page)
+        h1 = tree.css_first("h1")
+        rec["name"] = re.sub(r"\s+", " ", htmllib.unescape(h1.text(separator=" "))).strip() if h1 else None
+    lots = [
+        (val, htmllib.unescape(opt.text()))
+        for opt in tree.css("option")
+        if (val := opt.attributes.get("value")) and val.endswith(".pdf")
+    ]
     rec["lots"] = len(lots)
     if lots:
         f, label = lots[0]
@@ -177,10 +213,18 @@ def product(http, pid):
         if lm:
             rec["lot"], rec["expiry"] = lm.group(1).strip(), lm.group(2).strip()
         rec["report_url"] = FILES + quote(f)
-        try:
-            rec["report"] = parse_report(http.get(rec["report_url"], binary=True))
-        except Exception as e:
-            rec["report_error"] = str(e)[:160]
+        if (
+            previous
+            and previous.get("report_url") == rec["report_url"]
+            and previous.get("report")
+            and not previous.get("report_error")
+        ):
+            rec["report"] = copy.deepcopy(previous["report"])
+        else:
+            try:
+                rec["report"] = parse_report(http.get(rec["report_url"], binary=True))
+            except Exception as e:
+                rec["report_error"] = str(e)[:160]
     return rec
 
 
@@ -246,6 +290,7 @@ def _with_program_flags(rec, brand):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--brands", nargs="*", help="registry brand ids to expand (default: matched)")
+    ap.add_argument("--refresh-reports", action="store_true", help="re-download and re-parse all PDF reports")
     args = ap.parse_args(argv)
     http = Http(delay=0.8)
     brands = all_brands(http)
@@ -282,7 +327,8 @@ def main(argv=None):
             continue
         for pid in pids:
             try:
-                rec = product(http, pid)
+                prev_rec = None if args.refresh_reports else previous.get(pid)
+                rec = product(http, pid, previous=prev_rec)
             except Exception as e:
                 print(f"{pid}: {e}", flush=True)
                 if pid in previous:

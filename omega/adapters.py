@@ -295,10 +295,22 @@ def algolia(src, http, log):
             }
 
 
+SITEMAP_MAX_BYTES = 25 * 1024 * 1024  # Large pharmacy sitemaps (e.g. naturitas) exceed 10 MiB.
+
+
+def _get_xml_http(http, url):
+    import inspect
+
+    params = inspect.signature(http.get).parameters.values()
+    if any(p.name == "max_bytes" or p.kind == inspect.Parameter.VAR_KEYWORD for p in params):
+        return http.get(url, accept="application/xml,text/xml,*/*", max_bytes=SITEMAP_MAX_BYTES)
+    return http.get(url, accept="application/xml,text/xml,*/*")
+
+
 # ---------------------------------------------------------------- Sitemaps + product pages
 def sitemap_urls(src, http, log, fetch_xml=None):
     host = urlsplit(src["base"]).netloc
-    get_xml = fetch_xml or (lambda u: http.get(u, accept="application/xml,text/xml,*/*"))
+    get_xml = fetch_xml or (lambda u: _get_xml_http(http, u))
     maps = src.get("sitemaps")
     if not maps:
         try:

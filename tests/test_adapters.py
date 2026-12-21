@@ -8,7 +8,7 @@ import pytest
 from omega import adapters, collect
 from omega.browser import Browser
 from omega.composition import pack_size
-from omega.http import Blocked, FetchError, Http
+from omega.http import Blocked, FetchError, Http, ResponseTooLarge
 from omega.page import parse_product
 
 
@@ -714,3 +714,274 @@ def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
     offers = list(adapters.urls({"id": "shop", "urls": [u_apex]}, None, lambda *a: None, fetch_page=lambda u: html))
     assert len(offers) == 2
     assert {o["price"] for o in offers} == {10.0, 25.0}
+
+
+def test_http_no_trailing_sleep_on_challenge_and_exception(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+
+    class ChallengeSession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            return SimpleNamespace(
+                status_code=200,
+                content=b"<html><title>Just a moment...</title></html>",
+                headers={},
+                encoding="utf-8",
+            )
+
+    sc = ChallengeSession()
+    hc = _make_http(sc)
+    with pytest.raises(Blocked):
+        hc.get("https://shop.test/p", retries=2)
+    assert sc.calls == 3
+    assert sleeps == [5, 10]
+
+    sleeps.clear()
+
+    class FailingSession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            raise ConnectionError("TLS reset")
+
+    sf = FailingSession()
+    hf = _make_http(sf)
+    with pytest.raises(FetchError):
+        hf.get("https://shop.test/p", retries=2)
+    assert sf.calls == 3
+    assert sleeps == [2, 4]
+
+
+def test_http_releases_host_lock_during_exception_backoff(monkeypatch):
+    in_sleep = threading.Event()
+    allow_resume = threading.Event()
+
+    def fake_sleep(seconds):
+        in_sleep.set()
+        assert allow_resume.wait(timeout=2.0), "other request did not proceed while sleeping"
+
+    monkeypatch.setattr("omega.http.time.sleep", fake_sleep)
+
+    class MixedSession:
+        def __init__(self):
+            self.fail_calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            if url.endswith("/fail"):
+                self.fail_calls += 1
+                if self.fail_calls == 1:
+                    raise ConnectionError("transient reset")
+                return SimpleNamespace(status_code=200, content=b"recovered", headers={}, encoding="utf-8")
+            return SimpleNamespace(status_code=200, content=b"ok", headers={}, encoding="utf-8")
+
+    h = _make_http(MixedSession())
+    results = {}
+
+    def worker():
+        results["fail"] = h.get("https://shop.test/fail", retries=1)
+
+    t = threading.Thread(target=worker)
+    t.start()
+    assert in_sleep.wait(timeout=2.0), "worker did not enter exception backoff sleep"
+    assert h.get("https://shop.test/ok", retries=0) == "ok"
+    allow_resume.set()
+    t.join(timeout=2.0)
+    assert not t.is_alive()
+    assert results["fail"] == "recovered"
+
+
+def test_http_rejects_oversized_responses_mock_and_live():
+    import gzip
+    import http.server
+
+    class BigSession:
+        def __init__(self, payload, headers=None):
+            self.payload = payload
+            self.headers = headers or {}
+            self.calls = 0
+
+        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+            self.calls += 1
+            return SimpleNamespace(status_code=200, content=self.payload, headers=self.headers, encoding="utf-8")
+
+    s_cl = BigSession(b"small", headers={"Content-Length": "4096"})
+    h_cl = _make_http(s_cl)
+    h_cl.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_cl.get("https://shop.test/cl", retries=2)
+    assert s_cl.calls == 1
+
+    s_raw = BigSession(b"a" * 512)
+    h_raw = _make_http(s_raw)
+    h_raw.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_raw.get("https://shop.test/raw", retries=2)
+    assert s_raw.calls == 1
+
+    gz_bomb = gzip.compress(b"z" * 4096)
+    assert len(gz_bomb) < 256
+    s_gz = BigSession(gz_bomb)
+    h_gz = _make_http(s_gz)
+    h_gz.max_bytes = 256
+    with pytest.raises(ResponseTooLarge):
+        h_gz.get("https://shop.test/gz", retries=2)
+    assert s_gz.calls == 1
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/small":
+                payload = b"hello omega"
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            elif self.path == "/big":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"x" * 2048)
+
+        def log_message(self, *args):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    port = srv.server_address[1]
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        h_live = Http(delay=0, max_bytes=256)
+        assert h_live.get(f"{base}/small") == "hello omega"
+        with pytest.raises(ResponseTooLarge):
+            h_live.get(f"{base}/big")
+        assert len(h_live.get(f"{base}/big", max_bytes=4096)) == 2048
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_parse_product_survives_deeply_nested_jsonld_and_malformed_fields():
+    from omega import page
+
+    input_loads_depth = "[" * 1200 + "]" * 1200
+    html_loads = (
+        f'<html><head><meta property="og:title" content="Fallback Omega 3">'
+        f'<meta property="product:price:currency" content="EUR">'
+        f'<script type="application/ld+json">{input_loads_depth}</script>'
+        f'</head><body><span itemprop="price" content="14.90">14,90€</span></body></html>'
+    )
+    rec = parse_product(html_loads, "https://shop.test/deep-array")
+    assert rec["name"] == "Fallback Omega 3"
+    assert len(rec["variants"]) == 1
+    assert rec["variants"][0]["price"] == 14.9
+
+    deep_graph = {}
+    cur = deep_graph
+    for _ in range(995):
+        nxt = {}
+        cur["@graph"] = nxt
+        cur = nxt
+    assert len(list(page._walk(deep_graph))) == page.MAX_JSONLD_DEPTH + 1
+
+    deep_offers = {}
+    cur = deep_offers
+    for _ in range(995):
+        nxt = {}
+        cur["offers"] = nxt
+        cur = nxt
+    assert page._offers(deep_offers) == []
+
+    malformed_product = {
+        "@type": ["Product", 123, {"unexpected": True}, None],
+        "name": "Omega 3 Pure",
+        "image": [],
+        "offers": {
+            "@type": "Offer",
+            "priceCurrency": "EUR",
+            "priceSpecification": [None, "invalid", 42, {"price": "19.90"}],
+        },
+    }
+    html_malformed = (
+        f'<html><head><script type="application/ld+json">{json.dumps(malformed_product)}'
+        "</script></head><body></body></html>"
+    )
+    rec2 = parse_product(html_malformed, "https://shop.test/malformed-fields")
+    assert rec2["name"] == "Omega 3 Pure"
+    assert rec2["image"] is None
+    assert len(rec2["variants"]) == 1
+    assert rec2["variants"][0]["price"] == 19.9
+
+    # Nested AggregateOffer with offers: None must still extract lowPrice
+    agg_offers = page._offers(
+        {"@type": "Product", "offers": {"@type": "AggregateOffer", "lowPrice": "19.90", "priceCurrency": "EUR", "offers": None}}
+    )
+    assert len(agg_offers) == 1
+    assert agg_offers[0]["price"] == 19.9
+
+
+def test_collect_run_source_survives_malformed_page_and_main_isolates_worker_crash(tmp_path, monkeypatch):
+    base = "https://shop.test"
+    p_url = f"{base}/products/omega-3"
+    payload = {
+        "products": [
+            {
+                "title": "Omega 3 Epax",
+                "handle": "omega-3",
+                "vendor": "TestBrand",
+                "product_type": "Supplement",
+                "tags": ["omega-3"],
+                "body_html": "<p>EPA 400mg DHA 300mg</p>",
+                "variants": [{"title": "90 capsules", "price": "24.90", "available": True}],
+                "images": [],
+            }
+        ]
+    }
+    http = FakeHttp({
+        f"{base}/products.json?limit=250&page=1": payload,
+        f"{base}/products.json?limit=250&page=2": {"products": []},
+        p_url: "<html><body>Omega 3</body></html>",
+    })
+    raw_dir = tmp_path / "raw"
+    page_text_dir = tmp_path / "page_text"
+    page_text_dir.mkdir(parents=True)
+    (page_text_dir / "shop1.json").write_text(
+        json.dumps({p_url: {"gtin": "1234567890123", "brand": "CachedBrand", "text": "EPA 500mg DHA 250mg"}})
+    )
+    monkeypatch.setattr(collect, "RAW", raw_dir)
+    monkeypatch.setattr(collect, "HTML", tmp_path / "html")
+    monkeypatch.setattr(collect, "PAGE_TEXT", page_text_dir)
+
+    src = {"id": "shop1", "name": "Shop 1", "country": "ES", "kind": "shopify", "base": base}
+    monkeypatch.setattr(adapters, "page_offers", lambda *a: (_ for _ in ()).throw(RuntimeError("parser crash")))
+    st = collect.run_source(src, http, collect.PageCache(0), refresh_page_text=True)
+    assert st["offers"] == 1
+    assert st["errors"] == 1
+    assert st["status"] == "ok"
+    rows = [json.loads(line) for line in (raw_dir / "shop1.jsonl").read_text().splitlines()]
+    assert rows[0]["gtin"] == "1234567890123"
+
+    catalog = {
+        "sources": [
+            {"id": "bad-src", "name": "Bad", "country": "ES", "kind": "urls"},
+            {"id": "good-src", "name": "Good", "country": "ES", "kind": "urls"},
+        ]
+    }
+    (tmp_path / "catalog.json").write_text(json.dumps(catalog))
+    monkeypatch.setattr(collect, "ROOT", tmp_path)
+
+    def fake_run_source(s, h, c, browser=None, **kw):
+        if s["id"] == "bad-src":
+            raise RuntimeError("boom in worker")
+        return {"id": s["id"], "pages": 1, "blocked": 0, "errors": 0, "offers": 3, "status": "ok", "via": "http"}
+
+    monkeypatch.setattr(collect, "run_source", fake_run_source)
+    assert collect.main(["--no-browser", "--workers", "2"]) == 0
+    report = json.loads((tmp_path / "runs" / "report.json").read_text())
+    by_id = {s["id"]: s for s in report["sources"]}
+    assert by_id["good-src"]["offers"] == 3
+    assert "RuntimeError" in by_id["bad-src"]["status"]
