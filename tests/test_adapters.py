@@ -461,7 +461,11 @@ def test_woo_price_rejects_non_positive_and_falls_back():
         ({"price": "1999", "currency_minor_unit": False, "currency_code": "EUR"}, (None, "EUR")),
         ({"price": "1999", "currency_minor_unit": 2.5, "currency_code": "EUR"}, (None, "EUR")),
         ({"price": "1999", "currency_minor_unit": "bad", "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": 19.99, "currency_minor_unit": 2, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "-1999", "currency_minor_unit": 2, "currency_code": "EUR"}, (None, "EUR")),
+        ({"price": "9" * 400, "currency_minor_unit": 2, "currency_code": "EUR"}, (None, "EUR")),
         ({"price": "", "currency_minor_unit": 500_000, "currency_code": "EUR"}, (None, "EUR")),
+        (None, (None, "EUR")),
     ],
 )
 def test_woo_price_bounds_currency_minor_unit(prices, expected):
