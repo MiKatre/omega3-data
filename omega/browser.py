@@ -1,14 +1,16 @@
 """Headless Chromium fetcher for shops that block plain HTTP clients (empleovino's recipe)."""
 
 import asyncio
+import inspect
 import os
 import random
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
-from .http import BLOCK_MARKERS, Blocked, FetchError
+from .http import BLOCK_MARKERS, MAX_REDIRECTS, REDIRECT_STATUSES, Blocked, FetchError
+from .netsec import UnsafeURLError, validate_url
 
 INIT = """
 Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
@@ -96,6 +98,24 @@ class Browser:
             raise
         return self
 
+    def _handle_route(self, route):
+        req = route.request
+        if req.resource_type in ("image", "media", "font"):
+            return route.abort()
+        if isinstance(req.url, str) and req.url.startswith(("blob:", "data:")):
+            return route.continue_()
+        try:
+            validate_url(req.url)
+        except UnsafeURLError as e:
+            self.log(f"browser blocked unsafe request {req.url}: {e}")
+            return route.abort()
+        return route.continue_()
+
+    async def _ahandle_route(self, route):
+        res = self._handle_route(route)
+        if inspect.isawaitable(res):
+            await res
+
     async def _astart(self):
         from playwright.async_api import async_playwright
 
@@ -125,13 +145,8 @@ class Browser:
             extra_http_headers={"Accept-Language": "es-ES,es;q=0.9,fr;q=0.8,en;q=0.7"},
         )
         await self.context.add_init_script(INIT)
-        # Skip heavy assets; HTML + scripts are enough for JSON-LD and prices.
-        await self.context.route(
-            "**/*",
-            lambda route: route.abort()
-            if route.request.resource_type in ("image", "media", "font")
-            else route.continue_(),
-        )
+        # Skip heavy assets and block requests to unsafe schemes or non-global IPs.
+        await self.context.route("**/*", self._ahandle_route)
         self._pages = [await self.context.new_page() for _ in range(self.max_tabs)]
         self.page = self._pages[0]
         self._tab_pool = asyncio.Queue()
@@ -173,7 +188,11 @@ class Browser:
                 self._stop_loop()
 
     async def _aget_on_page(self, page, url, wait_ms=None, selector=None):
+        validate_url(url)
         resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+        landed_url = getattr(resp, "url", None) or getattr(page, "url", None)
+        if isinstance(landed_url, str) and landed_url and landed_url != "about:blank":
+            validate_url(landed_url)
         target_selector = selector or DEFAULT_READY_SELECTOR
         ready_timeout = EXPLICIT_SELECTOR_TIMEOUT_MS if selector else DEFAULT_READY_TIMEOUT_MS
         try:
@@ -198,12 +217,15 @@ class Browser:
         return html
 
     async def _aget(self, url, wait_ms=None, selector=None):
+        validate_url(url)
         for attempt in range(2):
             gen = self._generation
             page = await self._tab_pool.get()
             returned = False
             try:
                 return await self._aget_on_page(page, url, wait_ms=wait_ms, selector=selector)
+            except UnsafeURLError:
+                raise
             except Blocked:
                 if attempt == 1:
                     raise
@@ -234,6 +256,7 @@ class Browser:
         return list(await asyncio.gather(*(_one(u) for u in urls)))
 
     def get(self, url, wait_ms=None, selector=None):
+        validate_url(url)
         if self._loop is None:
             return self._get_sync(url, wait_ms=wait_ms, selector=selector)
         return self._run(self._aget(url, wait_ms=wait_ms, selector=selector))
@@ -243,14 +266,20 @@ class Browser:
         urls = list(urls)
         if not urls:
             return []
+        for u in urls:
+            validate_url(u)
         if self._loop is None:
             return [self.get(u, wait_ms=wait_ms, selector=selector) for u in urls]
         return self._run(self._aget_many(urls, wait_ms=wait_ms, selector=selector, max_tabs=max_tabs))
 
     def _get_sync(self, url, wait_ms=None, selector=None):
+        validate_url(url)
         for attempt in range(2):
             try:
                 resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                landed_url = getattr(resp, "url", None) or getattr(self.page, "url", None)
+                if isinstance(landed_url, str) and landed_url and landed_url != "about:blank":
+                    validate_url(landed_url)
                 target_selector = selector or DEFAULT_READY_SELECTOR
                 ready_timeout = EXPLICIT_SELECTOR_TIMEOUT_MS if selector else DEFAULT_READY_TIMEOUT_MS
                 try:
@@ -273,6 +302,8 @@ class Browser:
                 if status == 404:
                     return None
                 return html
+            except UnsafeURLError:
+                raise
             except Blocked:
                 if attempt == 1:
                     raise
@@ -300,6 +331,7 @@ class Browser:
         self._last_raw = time.monotonic()
 
     async def _aget_raw(self, url):
+        validate_url(url)
         async with self._raw_lock:
             gen = self._generation
             page = await self._tab_pool.get()
@@ -311,29 +343,57 @@ class Browser:
                     landed = await page.evaluate("location.origin")
                     if landed and landed != "null" and landed != origin:
                         if _same_site_host(origin, landed):
+                            validate_url(landed)
                             self._canonical[origin] = landed
                         else:
                             # Cross-domain/TLD geo-redirect (e.g. .com -> .es): keep original URL via direct navigation.
                             self._direct.add(origin)
                 if origin in self._direct:
+                    validate_url(url)
                     await self._apace_raw()
                     self.count += 1
                     resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
                     if resp is None:
                         raise FetchError(f"browser empty response {url}")
+                    landed_url = getattr(resp, "url", None) or getattr(page, "url", None)
+                    if isinstance(landed_url, str) and landed_url and landed_url != "about:blank":
+                        validate_url(landed_url)
                     status, body = resp.status, await resp.text()
                 else:
                     target_origin = self._canonical.get(origin, origin)
                     if target_origin != origin:
                         url = target_origin + url[len(origin):]
+                    validate_url(url)
                     if await page.evaluate("location.origin") != target_origin:
                         await self._aget_on_page(page, target_origin + "/")
-                    await self._apace_raw()
-                    self.count += 1
-                    status, body = await page.evaluate(
-                        "async u => { const r = await fetch(u, {credentials: 'include'}); return [r.status, await r.text()] }",
-                        url,
-                    )
+                    current_url = url
+                    status, body = 0, ""
+                    for hop in range(MAX_REDIRECTS + 1):
+                        await self._apace_raw()
+                        self.count += 1
+                        res = await page.evaluate(
+                            "async u => { const r = await fetch(u, {credentials: 'include', redirect: 'manual'}); "
+                            "if (r.type === 'opaqueredirect') return [302, '', '']; "
+                            "const loc = r.headers ? (r.headers.get('location') || '') : ''; "
+                            "if (r.status >= 300 && r.status < 400) return [r.status, '', loc]; "
+                            "return [r.status, await r.text(), '']; }",
+                            current_url,
+                        )
+                        if len(res) == 2:
+                            status, body = res
+                            loc = ""
+                        else:
+                            status, body, loc = res
+                        if status in REDIRECT_STATUSES:
+                            if not loc:
+                                raise UnsafeURLError(f"browser blocked opaque/empty redirect from {current_url}")
+                            if hop >= MAX_REDIRECTS:
+                                raise FetchError(f"Too many redirects (>{MAX_REDIRECTS}) {url}")
+                            next_url = urljoin(current_url, loc.strip())
+                            validate_url(next_url)
+                            current_url = next_url
+                            continue
+                        break
             finally:
                 if self._generation == gen:
                     self._tab_pool.put_nowait(page)
@@ -347,6 +407,7 @@ class Browser:
 
     def get_raw(self, url):
         """Raw response body (sitemaps, JSON) fetched with the browser's cookies and fingerprint."""
+        validate_url(url)
         if self._loop is not None:
             return self._run(self._aget_raw(url))
         origin = "{0.scheme}://{0.netloc}".format(urlsplit(url))
@@ -356,29 +417,57 @@ class Browser:
             landed = self.page.evaluate("location.origin")
             if landed and landed != "null" and landed != origin:
                 if _same_site_host(origin, landed):
+                    validate_url(landed)
                     self._canonical[origin] = landed
                 else:
                     # Cross-domain/TLD geo-redirect (e.g. .com -> .es): keep original URL via direct navigation.
                     self._direct.add(origin)
         if origin in self._direct:
+            validate_url(url)
             self._pace_raw()
             self.count += 1
             resp = self.page.goto(url, wait_until="domcontentloaded", timeout=45000)
             if resp is None:
                 raise FetchError(f"browser empty response {url}")
+            landed_url = getattr(resp, "url", None) or getattr(self.page, "url", None)
+            if isinstance(landed_url, str) and landed_url and landed_url != "about:blank":
+                validate_url(landed_url)
             status, body = resp.status, resp.text()
         else:
             target_origin = self._canonical.get(origin, origin)
             if target_origin != origin:
                 url = target_origin + url[len(origin):]
+            validate_url(url)
             if self.page.evaluate("location.origin") != target_origin:
                 self.get(target_origin + "/")
-            self._pace_raw()
-            self.count += 1
-            status, body = self.page.evaluate(
-                "async u => { const r = await fetch(u, {credentials: 'include'}); return [r.status, await r.text()] }",
-                url,
-            )
+            current_url = url
+            status, body = 0, ""
+            for hop in range(MAX_REDIRECTS + 1):
+                self._pace_raw()
+                self.count += 1
+                res = self.page.evaluate(
+                    "async u => { const r = await fetch(u, {credentials: 'include', redirect: 'manual'}); "
+                    "if (r.type === 'opaqueredirect') return [302, '', '']; "
+                    "const loc = r.headers ? (r.headers.get('location') || '') : ''; "
+                    "if (r.status >= 300 && r.status < 400) return [r.status, '', loc]; "
+                    "return [r.status, await r.text(), '']; }",
+                    current_url,
+                )
+                if len(res) == 2:
+                    status, body = res
+                    loc = ""
+                else:
+                    status, body, loc = res
+                if status in REDIRECT_STATUSES:
+                    if not loc:
+                        raise UnsafeURLError(f"browser blocked opaque/empty redirect from {current_url}")
+                    if hop >= MAX_REDIRECTS:
+                        raise FetchError(f"Too many redirects (>{MAX_REDIRECTS}) {url}")
+                    next_url = urljoin(current_url, loc.strip())
+                    validate_url(next_url)
+                    current_url = next_url
+                    continue
+                break
         if status in (401, 403, 429) or (status == 202 and not body.strip()):
             raise Blocked(f"browser HTTP {status} {url}")
         if status >= 400:

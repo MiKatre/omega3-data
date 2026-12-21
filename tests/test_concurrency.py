@@ -12,6 +12,14 @@ from omega.browser import DEFAULT_READY_SELECTOR, Browser
 from omega.http import Blocked, Http
 
 
+@pytest.fixture(autouse=True)
+def _mock_public_dns(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
+
+
 def test_http_releases_host_lock_across_io_and_bounds_concurrency():
     max_conc = 3
     active = 0

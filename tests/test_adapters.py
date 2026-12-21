@@ -97,12 +97,16 @@ def _make_http(session):
 def test_http_fails_fast_on_403_and_429(monkeypatch, status):
     sleeps = []
     monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
 
     class RefusingSession:
         def __init__(self):
             self.calls = 0
 
-        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+        def get(self, url, headers=None, timeout=None, allow_redirects=True, stream=False):
             self.calls += 1
             return SimpleNamespace(status_code=status, content=b"", headers={"Retry-After": "17"}, encoding="utf-8")
 
@@ -119,6 +123,10 @@ def test_http_fails_fast_on_403_and_429(monkeypatch, status):
 def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
     sleeps = []
     monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
 
     class AlwaysStatus:
         def __init__(self, status, headers=None):
@@ -126,7 +134,7 @@ def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
             self.headers = headers or {}
             self.calls = 0
 
-        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+        def get(self, url, headers=None, timeout=None, allow_redirects=True, stream=False):
             self.calls += 1
             return SimpleNamespace(status_code=self.status, content=b"", headers=self.headers, encoding="utf-8")
 
@@ -176,7 +184,11 @@ def test_shopify_uses_fetch_json_callback():
     assert offers[0]["price"] == 24.9
 
 
-def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks():
+def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
     br = Browser(raw_delay=0)
     warmed = []
     fetches = []
@@ -228,7 +240,11 @@ def test_browser_get_raw_warms_origin_rewrites_www_and_detects_blocks():
         br.get_raw("https://shop.test/products.json?limit=250&page=6")
 
 
-def test_browser_get_raw_uses_direct_goto_on_cross_tld_geo_redirect():
+def test_browser_get_raw_uses_direct_goto_on_cross_tld_geo_redirect(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
     br = Browser(raw_delay=0)
     warmed = []
     direct_gotos = []
@@ -719,6 +735,10 @@ def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
 def test_http_no_trailing_sleep_on_challenge_and_exception(monkeypatch):
     sleeps = []
     monkeypatch.setattr("omega.http.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
 
     class ChallengeSession:
         def __init__(self):
@@ -759,6 +779,10 @@ def test_http_no_trailing_sleep_on_challenge_and_exception(monkeypatch):
 
 
 def test_http_releases_host_lock_during_exception_backoff(monkeypatch):
+    monkeypatch.setattr(
+        "omega.netsec.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("93.184.216.34", port))],
+    )
     in_sleep = threading.Event()
     allow_resume = threading.Event()
 
@@ -796,9 +820,11 @@ def test_http_releases_host_lock_during_exception_backoff(monkeypatch):
     assert results["fail"] == "recovered"
 
 
-def test_http_rejects_oversized_responses_mock_and_live():
+def test_http_rejects_oversized_responses_mock_and_live(monkeypatch):
     import gzip
     import http.server
+
+    monkeypatch.setattr("omega.http.validate_url", lambda url, **kw: url)
 
     class BigSession:
         def __init__(self, payload, headers=None):
@@ -985,3 +1011,63 @@ def test_collect_run_source_survives_malformed_page_and_main_isolates_worker_cra
     by_id = {s["id"]: s for s in report["sources"]}
     assert by_id["good-src"]["offers"] == 3
     assert "RuntimeError" in by_id["bad-src"]["status"]
+
+
+def test_safe_http_url_and_adapters_reject_non_http_schemes():
+    assert adapters.safe_http_url("https://shop.test/p") == "https://shop.test/p"
+    assert adapters.safe_http_url("  http://shop.test/p  ") == "http://shop.test/p"
+    for bad in (
+        "javascript:alert(1)",
+        "data:text/html,hi",
+        "vbscript:msgbox(1)",
+        "https://user:pass@shop.test/p",
+        "/relative",
+        "",
+        None,
+    ):
+        assert adapters.safe_http_url(bad) is None
+
+    base = "https://shop.test"
+    http = FakeHttp({
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=1": [
+            {
+                "id": 1,
+                "name": "Omega 3 Bad Link",
+                "slug": "omega-3-bad",
+                "permalink": "javascript:alert(1)",
+                "short_description": "<p>Omega 3 EPA DHA</p>",
+                "description": "",
+                "categories": [],
+                "prices": {"price": "1900", "currency_minor_unit": 2, "currency_code": "EUR"},
+                "is_in_stock": True,
+                "images": [],
+                "variations": [],
+            },
+        ],
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=2": [],
+    })
+    assert list(adapters.woo({"id": "shop", "base": base}, http, lambda *a: None)) == []
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "Omega 3",
+        "offers": {"@type": "Offer", "url": "javascript:alert(1)", "price": "10.00", "priceCurrency": "EUR"},
+    }
+    html = f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body></body></html>'
+    offers = adapters.page_offers({"id": "shop"}, "https://shop.test/omega-3", html)
+    assert len(offers) == 1
+    assert offers[0]["url"] == "https://shop.test/omega-3"
+    assert adapters.page_offers({"id": "shop"}, "javascript:alert(1)", html) == []
+
+
+def test_site_index_sanitizes_external_hrefs():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    html = (root / "site" / "index.html").read_text()
+    assert "safeHttpUrl" in html
+    assert 'href="${esc(o.url)}"' not in html
+    assert 'href="${esc(i.page)}"' not in html
+    assert 'href="${esc(i.report_url)}"' not in html
+    assert 'href="${esc(r.best.url)}"' not in html

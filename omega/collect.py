@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import adapters
 from .http import Blocked, Http, ResponseTooLarge
+from .netsec import UnsafeURLError
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache"
@@ -185,7 +186,7 @@ def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_
                 def fetch_xml(u):
                     try:
                         return adapters._get_xml_http(http, u)
-                    except ResponseTooLarge:
+                    except (ResponseTooLarge, UnsafeURLError):
                         raise
                     except Exception:
                         return browser.get_raw(u)
