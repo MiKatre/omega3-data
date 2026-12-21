@@ -195,6 +195,19 @@ const marketName = c => c === "ES" ? "Spain" : c === "FR" ? "France" : c === "EU
 const eur = n => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const fmt = (n, d = 0) => n.toLocaleString("es-ES", { maximumFractionDigits: d });
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const safeHttpUrl = u => {
+  if (typeof u !== "string") return null;
+  const s = u.trim();
+  if (!s || /^https?:\/\/[^/?#]*@/i.test(s)) return null;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+    if (parsed.username || parsed.password) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+};
 const unitWord = (u, n) => u === "ml" ? "ml" : u === "gummy" ? (n === 1 ? "gummy" : "gummies") : (n === 1 ? "capsule" : "capsules");
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
@@ -229,14 +242,24 @@ function totoxCell(p) {
 }
 
 function detail(p) {
-  const offers = `<div><div class="dh">Shops (${p.offers.length})</div><table class="offers"><tbody>${p.offers.map(o => `
-      <tr><td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.shop)}</a> · ${esc(marketName(o.country))}</td>
+  const offers = `<div><div class="dh">Shops (${p.offers.length})</div><table class="offers"><tbody>${p.offers.map(o => {
+      const offerUrl = safeHttpUrl(o.url);
+      const shopHtml = offerUrl ? `<a href="${esc(offerUrl)}" target="_blank" rel="noopener noreferrer">${esc(o.shop)}</a>` : esc(o.shop);
+      return `
+      <tr><td>${shopHtml} · ${esc(marketName(o.country))}</td>
       <td class="num">${eur(o.price)}</td><td class="num">${fmt(o.count)} ${unitWord(o.unit, o.count)}</td>
-      <td class="num ${o === p.best ? "best" : ""}">${eur(o.eur_per_g)}/g</td><td class="sub">${o.available === false ? "out of stock" : ""}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="num ${o === p.best ? "best" : ""}">${eur(o.eur_per_g)}/g</td><td class="sub">${o.available === false ? "out of stock" : ""}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
   let lab = "";
   const i = p.ifos;
   if (i) {
     const diff = ((i.measured[0] + i.measured[1]) / (i.label[0] + i.label[1]) - 1) * 100;
+    const ifosPageUrl = safeHttpUrl(i.page);
+    const ifosReportUrl = safeHttpUrl(i.report_url);
+    const ifosLinks = [
+      ifosPageUrl ? `<a href="${esc(ifosPageUrl)}" target="_blank" rel="noopener noreferrer">IFOS page</a>` : "",
+      ifosReportUrl ? `<a href="${esc(ifosReportUrl)}" target="_blank" rel="noopener noreferrer">Lot report (PDF)</a>` : "",
+    ].filter(Boolean);
     lab = `<div><div class="dh">IFOS lab report · ${esc(i.name || "")}</div><div class="dgrid">
       <div><span>Lot</span><b>${esc(i.lot || "–")}</b></div>
       <div><span>Expires</span><b>${esc(i.expiry || "–")}</b></div>
@@ -248,7 +271,7 @@ function detail(p) {
       <div><span>Anisidine (≤ 20)</span><b>${esc(i.anisidine ?? "–")}</b></div>
       <div><span>Mercury (≤ 0.1 ppm)</span><b>${esc(i.mercury ?? "–")}</b></div>
       <div><span>PCBs (≤ 45 ppb)</span><b>${esc(i.pcbs ?? "–")}</b></div>
-    </div><div class="dnote">Values per ${fmt(i.dose_units)} ${unitWord(p.unit, i.dose_units)} as printed in the report. ${i.lots} lot report${i.lots === 1 ? "" : "s"} on file. <a href="${esc(i.page)}" target="_blank" rel="noopener">IFOS page</a>${i.report_url ? ` · <a href="${esc(i.report_url)}" target="_blank" rel="noopener">Lot report (PDF)</a>` : ""}</div></div>`;
+    </div><div class="dnote">Values per ${fmt(i.dose_units)} ${unitWord(p.unit, i.dose_units)} as printed in the report. ${i.lots} lot report${i.lots === 1 ? "" : "s"} on file.${ifosLinks.length ? ` ${ifosLinks.join(" · ")}` : ""}</div></div>`;
   }
   const conf = /^matched/.test(p.method || "") ? "Same product listed with its label at another shop"
     : ({ override: "Reviewed by hand", high: "Read from the label table", medium: "Read from the label; dose inferred" }[p.conf] || p.conf);
@@ -279,10 +302,12 @@ function render() {
   tb.innerHTML = rows.length ? rows.map(r => {
     const open = state.open.has(r.id);
     const shops = new Set(r.offers.map(o => o.shop)).size;
+    const bestUrl = safeHttpUrl(r.best.url);
+    const bestShopHtml = bestUrl ? `<a href="${esc(bestUrl)}" target="_blank" rel="noopener noreferrer">${esc(r.best.shop)}</a>` : esc(r.best.shop);
     return `<tr class="main">
       <td><div class="prod">
         <span class="name">${r.brand && !r.name.toLowerCase().includes(r.brand.toLowerCase()) ? `<span class="brand">${esc(r.brand)}</span> ` : ""}${esc(r.name)}<span class="tag">${KIND[r.kind] || r.kind}</span>${r.form ? `<span class="tag">${esc(r.form)}</span>` : ""}</span>
-        <span class="shop"><a href="${esc(r.best.url)}" target="_blank" rel="noopener">${esc(r.best.shop)}</a> · ${esc(marketName(r.best.country))}${shops > 1 ? ` · ${shops} shops` : ""}</span>
+        <span class="shop">${bestShopHtml} · ${esc(marketName(r.best.country))}${shops > 1 ? ` · ${shops} shops` : ""}</span>
       </div></td>
       <td class="num">${eur(r.best.price)}<span class="sub">${fmt(r.best.count)} ${unitWord(r.best.unit, r.best.count)}</span></td>
       <td class="num">${fmt(r.total)} mg<span class="sub">${r.epa != null ? `${fmt(r.epa)} EPA · ${fmt(r.dha)} DHA` : "EPA+DHA"}</span></td>
