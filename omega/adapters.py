@@ -109,19 +109,30 @@ def shopify(src, http, log, fetch_json=None):
 
 # ---------------------------------------------------------------- WooCommerce Store API
 def _woo_price(prices):
-    pr = prices or {}
-    minor = 10 ** int(pr.get("currency_minor_unit", 2))
-    currency = pr.get("currency_code", "EUR")
+    pr = prices if isinstance(prices, dict) else {}
+    currency = pr.get("currency_code") or "EUR"
     cands = [pr.get("price"), pr.get("regular_price")]
     prange = pr.get("price_range")
     if isinstance(prange, dict):
         cands.extend([prange.get("min_amount"), prange.get("max_amount")])
+    if not any(raw not in (None, "") for raw in cands):
+        return None, currency
+    raw_unit = pr.get("currency_minor_unit", 2)
+    if isinstance(raw_unit, (bool, float)):
+        return None, currency
+    try:
+        unit = int(raw_unit)
+    except (TypeError, ValueError):
+        return None, currency
+    if not 0 <= unit <= 6:
+        return None, currency
+    minor = 10**unit
     for raw in cands:
-        if raw in (None, ""):
+        if raw in (None, "") or isinstance(raw, (bool, float)):
             continue
         try:
             val = int(raw) / minor
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         if val > 0:
             return val, currency
@@ -298,10 +309,22 @@ def algolia(src, http, log):
             }
 
 
+SITEMAP_MAX_BYTES = 25 * 1024 * 1024  # Large pharmacy sitemaps (e.g. naturitas) exceed 10 MiB.
+
+
+def _get_xml_http(http, url):
+    import inspect
+
+    params = inspect.signature(http.get).parameters.values()
+    if any(p.name == "max_bytes" or p.kind == inspect.Parameter.VAR_KEYWORD for p in params):
+        return http.get(url, accept="application/xml,text/xml,*/*", max_bytes=SITEMAP_MAX_BYTES)
+    return http.get(url, accept="application/xml,text/xml,*/*")
+
+
 # ---------------------------------------------------------------- Sitemaps + product pages
 def sitemap_urls(src, http, log, fetch_xml=None):
     allowed_hosts = [src["base"], *(src.get("sitemaps") or [])]
-    get_xml = fetch_xml or (lambda u: http.get(u, accept="application/xml,text/xml,*/*"))
+    get_xml = fetch_xml or (lambda u: _get_xml_http(http, u))
     maps = src.get("sitemaps")
     if not maps:
         robots_url = src["base"].rstrip("/") + "/robots.txt"
