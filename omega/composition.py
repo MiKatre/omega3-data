@@ -400,12 +400,21 @@ def epa_dha(text, name=""):
     return out
 
 
+BLEND_PATTERN = (
+    r"(?<!\d)3[\s\-/,&.]+6[\s\-/,&.]+(?:7[\s\-/,&.]+)?(?:y[\s\-]+)?9(?!\d)|"
+    r"(?<!\d)3[\s\-/,&.]+7[\s\-/,&.]+9(?!\d)|"
+    r"\b3\s*&\s*6\b|"
+    r"om[eé]ga[\s\-_]*3[\s\-_]*(?:&|et|y|-|\+|tg[\s\-_]*om[eé]ga[\s\-_]*)[\s\-_]*6(?!\d)(?![\s\-_]*(?:unidades|uds?|botes?|frascos?|flacons?|bo[iî]tes?|meses|mois|packs?)\b)|"
+    r"om[eé]ga[\s\-_]*3\s+6(?!\d)(?!\s*(?:unidades|uds?|botes?|frascos?|flacons?|bo[iî]tes?|meses|mois|packs?)\b)|"
+    r"om[eé]ga[\s\-_]*369\b|\b369\b"
+)
+
 KINDS = [
     ("krill", r"krill"),
     ("algae", r"\balga|\balgue|algas\b|algal|schizochytrium|microalg|vegan|v[ée]g[ée]tal|vegetal"),
     ("cod_liver", r"foie de morue|h[ií]gado de bacalao|cod liver|lebertran|morue"),
     ("calamari", r"calamar|squid"),
-    ("blend", r"3[\s\-/]*6[\s\-/]*9|om[eé]ga[\s\-]*3[\s\-]*6"),
+    ("blend", BLEND_PATTERN),
 ]
 
 

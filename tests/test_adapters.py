@@ -410,3 +410,46 @@ def test_sitemap_deduplicates_product_group_siblings_preferring_canonical_page()
     assert by_url[u60]["h1"] == "Arkogélules Oméga 3 Boîte de 60 capsules"
     assert by_url[u180]["h1"] == "Arkogélules Oméga 3 Boîte de 180 capsules"
     assert by_url[ulot]["h1"] is None
+
+
+@pytest.mark.parametrize(
+    "name, url, excluded",
+    [
+        # Gummies and chewables (title or URL path)
+        ("Omega-3 Alga jelly gummies", "https://www.naturitas.es/p/omega-3-alga-jelly-gummies-45-gominolas-norsan", True),
+        ("Omega 3 kids (+3 años)", "https://www.naturitas.es/p/omega-3-kids-3-anos-60-gominolas-nordic-naturals", True),
+        ("Children's DHA fresa", "https://www.naturitas.es/p/childrens-dha-fresa-360-comprimidos-masticables-nordic-naturals", True),
+        ("Möllers Omega-3 P'tits Poissons", "https://www.easypara.fr/omega-3-36-p-tits-poissons-gelifies-sans-sucres-moller-s.html", True),
+        ("Norsan Omega-3 Kids", "https://norsan.es/producto/omega-3-kids-jelly/", True),
+        ("Omega 3 Gommes fruitées", "https://shop.test/omega-3-gommes", True),
+        # Pet paths
+        ("Pelaje radiante omega 3", "https://www.naturitas.es/p/hogar/mascotas/pelaje-radiante-omega-3-60-perlas", True),
+        # Mixed-omega blends
+        ("HSN Omega 3-6-9 1000mg", "https://www.dosfarma.com/hsn-omega-3-6-9-1000mg-120-perlas.html", True),
+        ("Lamberts Omega-3,6,9+ Vitamine D3", "https://www.docmorris.fr/fr/lamberts-omega-3-6-9-vitamine-d3-120-capsules/p-66142", True),
+        ("Solaray Super Omega 3-7-9", "https://www.atida.com/es-es/solaray-super-omega-3-7-9-20-perlas", True),
+        ("Pharma Nord ActiveComplex Omega 3&6", "https://www.atida.fr/pharma-nord-activecomplex-omega-3-6-boite-de-60-capsules.html", True),
+        ("Estado Puro Omega 3 TG Omega 6", "https://www.atida.com/es-es/estado-puro-omega-3-tg-omega-6-100-perlas", True),
+        ("Omega 369 Terra Verda", "https://www.herbolarionavarro.es/omega-369-60-perlas-terra-verda", True),
+        ("Vitae Equazen Omega-3 y 6", "https://www.dosfarma.com/vitae-equazen-omega-3-y-6-2x180-capsulas.html", True),
+        # Co-active formulas
+        ("Inovance Q10 Omega 3", "https://www.promofarma.com/es/inovance-q10-omega-3-60-perlas/p-131878", True),
+        ("Zenement FertiZen Hombre Ubiquinol DHA", "https://www.atida.com/es-es/zenement-fertizen-hombre-ubiquinol-dha", True),
+        ("Solaray Levure de Riz Rouge Plus CoQ-10 et Oméga 3", "https://www.atida.fr/solaray-levure-de-riz-rouge-coq-10.html", True),
+        ("Levadura de arroz rojo + Omega 3", "https://shop.test/levadura-arroz-rojo-omega-3", True),
+        ("Marnys Omega 3, 6, 7, 9", "https://shop.test/marnys-omega", True),
+        ("Kal Ultra Oméga 3.6.9", "https://shop.test/kal-ultra-omega", True),
+        ("Omega", "https://www.dosfarma.com/vitae-equazen-omega-3-y-6-capsulas.html", True),
+        ("Eglé Docovision DHA + Astaxantina", "https://www.promofarma.com/es/egle-docovision-dha-astaxantina-60caps/p-303021", True),
+        # Positive controls (must NOT be excluded)
+        ("Norsan Omega-3 Total 120 capsules", "https://norsan.es/producto/omega-3-total-capsulas/", False),
+        ("Arkopharma Arkogélules Oméga 3 60caps", "https://www.docmorris.fr/fr/arkopharma-arkogelules-omega-3-60caps/p-185871", False),
+        ("Omega 3 Pack", "https://shop.test/omega-3-6-unidades", False),
+        ("Mednat Omega 3 TG", "https://www.promofarma.com/es/mednat-omega-3-tg/p-770369", False),
+        ("Jellybell Dha Vital", "https://www.docmorris.fr/fr/jellybell-dha-vital-60-perles/p-491809", False),
+        ("Antarkrill con astaxantina", "https://www.naturitas.es/p/antarkrill-60-capsulas-bioserum", False),
+        ("Aceite de súper krill", "https://www.naturitas.es/p/aceite-de-krill-antartico-con-astaxantina-30-perlas", False),
+    ],
+)
+def test_is_excluded_title_and_url(name, url, excluded):
+    assert adapters.is_excluded(name, url) is excluded
