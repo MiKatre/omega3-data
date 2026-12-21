@@ -1,6 +1,7 @@
 """HTTP fetching with a Chrome TLS fingerprint, per-host pacing, retries and block detection."""
 
 import gzip
+import inspect
 import io
 import random
 import re
@@ -10,7 +11,7 @@ from urllib.parse import urlsplit
 
 from curl_cffi import requests as cr
 
-DEFAULT_MAX_BYTES = 15 * 1024 * 1024
+DEFAULT_MAX_BYTES = 10 * 1024 * 1024  # 10 MiB
 DEFAULT_BINARY_MAX_BYTES = 30 * 1024 * 1024
 DEFAULT_MAX_DECOMPRESSED_BYTES = 25 * 1024 * 1024
 _DECOMPRESS_CHUNK_SIZE = 64 * 1024
@@ -30,6 +31,10 @@ class FetchError(RuntimeError):
     pass
 
 
+class ResponseTooLarge(FetchError):
+    pass
+
+
 def _header(headers, name):
     if not headers:
         return ""
@@ -43,24 +48,38 @@ def _header(headers, name):
     return ""
 
 
+def _supports_stream(session):
+    if isinstance(session, cr.Session):
+        return True
+    try:
+        sig = inspect.signature(session.get)
+    except (TypeError, ValueError):
+        return False
+    return "stream" in sig.parameters or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+
+
 def _read_bounded(r, max_bytes, url):
     iter_content = getattr(r, "iter_content", None)
     if not callable(iter_content):
         body = r.content
-        if len(body) > max_bytes:
-            raise FetchError(f"response too large (>{max_bytes} bytes) {url}")
+        if max_bytes is not None and len(body) > max_bytes:
+            raise ResponseTooLarge(f"response too large (>{max_bytes} bytes) {url}")
         return body
     buf = bytearray()
     for chunk in iter_content():
         if not chunk:
             continue
-        if len(buf) + len(chunk) > max_bytes:
-            raise FetchError(f"response too large (>{max_bytes} bytes) {url}")
+        if max_bytes is not None and len(buf) + len(chunk) > max_bytes:
+            raise ResponseTooLarge(f"response too large (>{max_bytes} bytes) {url}")
         buf.extend(chunk)
     return bytes(buf)
 
 
 def _decompress_gzip_bounded(data, max_bytes, url):
+    if max_bytes is None:
+        return gzip.decompress(data)
     buf = bytearray()
     with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
         while True:
@@ -69,7 +88,7 @@ def _decompress_gzip_bounded(data, max_bytes, url):
             if not chunk:
                 break
             if len(chunk) > remaining:
-                raise FetchError(f"decompressed response too large (>{max_bytes} bytes) {url}")
+                raise ResponseTooLarge(f"decompressed response too large (>{max_bytes} bytes) {url}")
             buf.extend(chunk)
     return bytes(buf)
 
@@ -85,7 +104,7 @@ class Http:
         log=None,
         max_bytes=DEFAULT_MAX_BYTES,
         binary_max_bytes=DEFAULT_BINARY_MAX_BYTES,
-        max_decompressed_bytes=DEFAULT_MAX_DECOMPRESSED_BYTES,
+        max_decompressed_bytes=None,
     ):
         self.delay = delay
         self.timeout = timeout
@@ -132,11 +151,15 @@ class Http:
             if max_bytes is not None
             else (self.binary_max_bytes if binary else self.max_bytes)
         )
-        decomp_limit = (
-            max_decompressed_bytes
-            if max_decompressed_bytes is not None
-            else self.max_decompressed_bytes
-        )
+        if max_decompressed_bytes is not None:
+            decomp_limit = max_decompressed_bytes
+        elif self.max_decompressed_bytes is not None:
+            decomp_limit = self.max_decompressed_bytes
+        elif max_bytes is not None or self.max_bytes != DEFAULT_MAX_BYTES:
+            decomp_limit = raw_limit
+        else:
+            decomp_limit = DEFAULT_MAX_DECOMPRESSED_BYTES
+        stream = _supports_stream(session)
         err = None
         for attempt in range(retries + 1):
             retry_sleep = None
@@ -148,13 +171,21 @@ class Http:
                 if wait > 0:
                     time.sleep(wait + random.uniform(0, self.delay / 3))
                 try:
-                    r = session.get(
-                        url,
-                        headers=headers,
-                        timeout=self.timeout,
-                        allow_redirects=True,
-                        stream=True,
-                    )
+                    if stream:
+                        r = session.get(
+                            url,
+                            headers=headers,
+                            timeout=self.timeout,
+                            allow_redirects=True,
+                            stream=True,
+                        )
+                    else:
+                        r = session.get(
+                            url,
+                            headers=headers,
+                            timeout=self.timeout,
+                            allow_redirects=True,
+                        )
                 except Exception as e:  # network errors, TLS resets
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
                     self.last[host] = time.monotonic()
@@ -186,16 +217,16 @@ class Http:
                             raise FetchError(f"HTTP {status} {url}")
                         else:
                             cl = _header(r_headers, "content-length")
-                            if cl.isdigit() and int(cl) > raw_limit:
+                            if raw_limit is not None and cl.isdigit() and int(cl) > raw_limit:
                                 self.stats[host]["error"] += 1
-                                raise FetchError(
+                                raise ResponseTooLarge(
                                     f"response too large ({cl} > {raw_limit} bytes) {url}"
                                 )
                             ce = _header(r_headers, "content-encoding").lower()
                             stream_limit = decomp_limit if ce and ce != "identity" else raw_limit
                             try:
                                 body = _read_bounded(r, stream_limit, url)
-                            except FetchError:
+                            except ResponseTooLarge:
                                 self.stats[host]["error"] += 1
                                 raise
                             except Exception as e:  # mid-stream network errors, timeouts
@@ -213,7 +244,7 @@ class Http:
             if body[:2] == b"\x1f\x8b":
                 try:
                     body = _decompress_gzip_bounded(body, decomp_limit, url)
-                except FetchError:
+                except ResponseTooLarge:
                     self.stats[host]["error"] += 1
                     raise
                 except OSError:
