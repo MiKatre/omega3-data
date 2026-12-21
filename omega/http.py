@@ -1,6 +1,7 @@
 """HTTP fetching with a Chrome TLS fingerprint, per-host pacing, retries and block detection."""
 
 import gzip
+import io
 import random
 import re
 import threading
@@ -8,6 +9,11 @@ import time
 from urllib.parse import urlsplit
 
 from curl_cffi import requests as cr
+
+DEFAULT_MAX_BYTES = 15 * 1024 * 1024
+DEFAULT_BINARY_MAX_BYTES = 30 * 1024 * 1024
+DEFAULT_MAX_DECOMPRESSED_BYTES = 25 * 1024 * 1024
+_DECOMPRESS_CHUNK_SIZE = 64 * 1024
 
 BLOCK_MARKERS = re.compile(
     r"cf-chl-|challenge-platform|captcha-delivery|datadome|px-captcha|/distil/|"
@@ -24,13 +30,69 @@ class FetchError(RuntimeError):
     pass
 
 
+def _header(headers, name):
+    if not headers:
+        return ""
+    val = headers.get(name)
+    if val is not None:
+        return str(val).strip()
+    target = name.lower()
+    for k, v in headers.items():
+        if str(k).lower() == target:
+            return str(v).strip()
+    return ""
+
+
+def _read_bounded(r, max_bytes, url):
+    iter_content = getattr(r, "iter_content", None)
+    if not callable(iter_content):
+        body = r.content
+        if len(body) > max_bytes:
+            raise FetchError(f"response too large (>{max_bytes} bytes) {url}")
+        return body
+    buf = bytearray()
+    for chunk in iter_content():
+        if not chunk:
+            continue
+        if len(buf) + len(chunk) > max_bytes:
+            raise FetchError(f"response too large (>{max_bytes} bytes) {url}")
+        buf.extend(chunk)
+    return bytes(buf)
+
+
+def _decompress_gzip_bounded(data, max_bytes, url):
+    buf = bytearray()
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
+        while True:
+            remaining = max_bytes - len(buf)
+            chunk = gz.read(min(_DECOMPRESS_CHUNK_SIZE, remaining + 1))
+            if not chunk:
+                break
+            if len(chunk) > remaining:
+                raise FetchError(f"decompressed response too large (>{max_bytes} bytes) {url}")
+            buf.extend(chunk)
+    return bytes(buf)
+
+
 class Http:
     """One curl_cffi session per host so cookies from a first visit are reused like a browser."""
 
-    def __init__(self, delay=1.0, timeout=30, impersonate="chrome", log=None):
+    def __init__(
+        self,
+        delay=1.0,
+        timeout=30,
+        impersonate="chrome",
+        log=None,
+        max_bytes=DEFAULT_MAX_BYTES,
+        binary_max_bytes=DEFAULT_BINARY_MAX_BYTES,
+        max_decompressed_bytes=DEFAULT_MAX_DECOMPRESSED_BYTES,
+    ):
         self.delay = delay
         self.timeout = timeout
         self.impersonate = impersonate
+        self.max_bytes = max_bytes
+        self.binary_max_bytes = binary_max_bytes
+        self.max_decompressed_bytes = max_decompressed_bytes
         self.sessions = {}
         self.last = {}
         self.locks = {}
@@ -49,63 +111,129 @@ class Http:
                 self.stats[host] = {"ok": 0, "blocked": 0, "error": 0}
             return self.sessions[host], self.locks[host]
 
-    def get(self, url, *, accept=None, retries=2, binary=False, allow_404=False):
+    def get(
+        self,
+        url,
+        *,
+        accept=None,
+        retries=2,
+        binary=False,
+        allow_404=False,
+        max_bytes=None,
+        max_decompressed_bytes=None,
+    ):
         host = self._host(url)
         session, lock = self._session(host)
         headers = {"Accept-Language": "es-ES,es;q=0.9,fr;q=0.8,en;q=0.7"}
         if accept:
             headers["Accept"] = accept
+        raw_limit = (
+            max_bytes
+            if max_bytes is not None
+            else (self.binary_max_bytes if binary else self.max_bytes)
+        )
+        decomp_limit = (
+            max_decompressed_bytes
+            if max_decompressed_bytes is not None
+            else self.max_decompressed_bytes
+        )
         err = None
         for attempt in range(retries + 1):
+            retry_sleep = None
+            body = None
+            status = None
+            encoding = None
             with lock:
                 wait = self.delay - (time.monotonic() - self.last.get(host, 0))
                 if wait > 0:
                     time.sleep(wait + random.uniform(0, self.delay / 3))
                 try:
-                    r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
+                    r = session.get(
+                        url,
+                        headers=headers,
+                        timeout=self.timeout,
+                        allow_redirects=True,
+                        stream=True,
+                    )
                 except Exception as e:  # network errors, TLS resets
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
                     self.last[host] = time.monotonic()
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
-                    continue
-                self.last[host] = time.monotonic()
-            status = r.status_code
-            body = r.content
+                    retry_sleep = 2 * (attempt + 1)
+                    r = None
+                if r is not None:
+                    try:
+                        status = r.status_code
+                        r_headers = getattr(r, "headers", None)
+                        encoding = getattr(r, "encoding", None)
+                        if status == 404 and allow_404:
+                            return None
+                        if status in (403, 429):
+                            self.stats[host]["blocked"] += 1
+                            raise Blocked(f"HTTP {status} {url}")
+                        if status == 503:
+                            self.stats[host]["blocked"] += 1
+                            err = Blocked(f"HTTP {status} {url}")
+                            backoff = 5 * (attempt + 1)
+                            ra = _header(r_headers, "retry-after")
+                            if ra.isdigit():
+                                backoff = max(1, min(60, int(ra)))
+                            retry_sleep = backoff
+                        elif status >= 500:
+                            err = FetchError(f"HTTP {status} {url}")
+                            retry_sleep = 3 * (attempt + 1)
+                        elif status not in (200, 202):
+                            self.stats[host]["error"] += 1
+                            raise FetchError(f"HTTP {status} {url}")
+                        else:
+                            cl = _header(r_headers, "content-length")
+                            if cl.isdigit() and int(cl) > raw_limit:
+                                self.stats[host]["error"] += 1
+                                raise FetchError(
+                                    f"response too large ({cl} > {raw_limit} bytes) {url}"
+                                )
+                            ce = _header(r_headers, "content-encoding").lower()
+                            stream_limit = decomp_limit if ce and ce != "identity" else raw_limit
+                            try:
+                                body = _read_bounded(r, stream_limit, url)
+                            except FetchError:
+                                self.stats[host]["error"] += 1
+                                raise
+                            except Exception as e:  # mid-stream network errors, timeouts
+                                err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
+                                retry_sleep = 2 * (attempt + 1)
+                    finally:
+                        close = getattr(r, "close", None)
+                        if callable(close):
+                            close()
+                        self.last[host] = time.monotonic()
+            if retry_sleep is not None:
+                if attempt < retries:
+                    time.sleep(retry_sleep)
+                continue
             if body[:2] == b"\x1f\x8b":
                 try:
-                    body = gzip.decompress(body)
+                    body = _decompress_gzip_bounded(body, decomp_limit, url)
+                except FetchError:
+                    self.stats[host]["error"] += 1
+                    raise
                 except OSError:
                     pass
-            if status == 404 and allow_404:
-                return None
-            if status in (403, 429):
-                self.stats[host]["blocked"] += 1
-                raise Blocked(f"HTTP {status} {url}")
-            if status == 503 or (status == 202 and not body.strip()):
-                self.stats[host]["blocked"] += 1
-                err = Blocked(f"HTTP {status} {url}")
-                if attempt < retries:
-                    backoff = 5 * (attempt + 1)
-                    if status == 503:
-                        ra = (r.headers.get("retry-after") or r.headers.get("Retry-After") or "").strip()
-                        if ra.isdigit():
-                            backoff = max(1, min(60, int(ra)))
-                    time.sleep(backoff)
-                continue
-            if status >= 500:
-                err = FetchError(f"HTTP {status} {url}")
-                if attempt < retries:
-                    time.sleep(3 * (attempt + 1))
-                continue
-            if status != 200:
+            if status == 202:
+                if not body.strip():
+                    self.stats[host]["blocked"] += 1
+                    err = Blocked(f"HTTP {status} {url}")
+                    if attempt < retries:
+                        time.sleep(5 * (attempt + 1))
+                    continue
                 self.stats[host]["error"] += 1
                 raise FetchError(f"HTTP {status} {url}")
             if binary:
                 self.stats[host]["ok"] += 1
                 return body
-            text = body.decode(r.encoding or "utf-8", "ignore") if r.encoding else body.decode(
-                "utf-8", "ignore"
+            text = (
+                body.decode(encoding or "utf-8", "ignore")
+                if encoding
+                else body.decode("utf-8", "ignore")
             )
             if len(text) < 30000 and BLOCK_MARKERS.search(text):
                 self.stats[host]["blocked"] += 1

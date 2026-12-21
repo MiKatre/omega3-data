@@ -102,7 +102,7 @@ def test_http_fails_fast_on_403_and_429(monkeypatch, status):
         def __init__(self):
             self.calls = 0
 
-        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+        def get(self, url, headers=None, timeout=None, allow_redirects=True, stream=False):
             self.calls += 1
             return SimpleNamespace(status_code=status, content=b"", headers={"Retry-After": "17"}, encoding="utf-8")
 
@@ -126,7 +126,7 @@ def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
             self.headers = headers or {}
             self.calls = 0
 
-        def get(self, url, headers=None, timeout=None, allow_redirects=True):
+        def get(self, url, headers=None, timeout=None, allow_redirects=True, stream=False):
             self.calls += 1
             return SimpleNamespace(status_code=self.status, content=b"", headers=self.headers, encoding="utf-8")
 
