@@ -45,6 +45,18 @@ SITEMAP_KW = re.compile(
 )
 
 
+def safe_http_url(url):
+    if not isinstance(url, str):
+        return None
+    u = url.strip()
+    if not u:
+        return None
+    parsed = urlsplit(u)
+    if parsed.scheme.lower() in ("http", "https") and parsed.netloc:
+        return u
+    return None
+
+
 def strip_html(s):
     s = re.sub(r"<(br|/p|/li|/tr|/td|/th|/h\d)[^>]*>", " \n ", s or "", flags=re.I)
     return re.sub(r"[ \t\r\f\v]+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
@@ -189,11 +201,14 @@ def woo(src, http, log):
                     variations.append(json.loads(vraw))
             if variations:
                 for v in variations:
+                    offer_url = safe_http_url(v.get("permalink")) or safe_http_url(p.get("permalink"))
+                    if not offer_url:
+                        continue
                     price, currency = _woo_price(v.get("prices"))
                     v_attrs = _woo_attributes_text(v.get("attributes"))
                     v_body = (base_body + " \n " + v_attrs).strip() if v_attrs else body
                     yield {
-                        "url": v.get("permalink") or p.get("permalink"),
+                        "url": offer_url,
                         "product_name": name,
                         "variant_name": _woo_variant_name(htmllib.unescape(v.get("variation") or "")),
                         "brand": brand,
@@ -207,9 +222,12 @@ def woo(src, http, log):
                         "_needs_page": True,
                     }
             else:
+                offer_url = safe_http_url(p.get("permalink"))
+                if not offer_url:
+                    continue
                 price, currency = _woo_price(p.get("prices"))
                 yield {
-                    "url": p.get("permalink"),
+                    "url": offer_url,
                     "product_name": name,
                     "variant_name": None,
                     "brand": brand,
@@ -265,11 +283,15 @@ def algolia(src, http, log):
         for v in h.get("variants") or []:
             if v.get("enabled") is False:
                 continue
+            raw_url = v.get("url") or h.get("url")
+            offer_url = safe_http_url(urljoin(base, raw_url)) if isinstance(raw_url, str) and raw_url.strip() else None
+            if not offer_url:
+                continue
             text = strip_html(" \n ".join(x or "" for x in (
                 v.get("short_description"), v.get("main_feature"), v.get("advantage"),
                 v.get("description"))))
             yield {
-                "url": urljoin(base, v.get("url") or h.get("url")),
+                "url": offer_url,
                 "product_name": f"{name} - {v.get('name')}" if v.get("name") else name,
                 "variant_name": v.get("name"),
                 "brand": h.get("brand_name"),
@@ -351,7 +373,9 @@ def page_offers(src, url, html):
     for v in variants:
         if v.get("currency") and v["currency"] != "EUR":
             continue
-        offer_url = v.get("url") if v.get("url") and v.get("url").startswith("http") else url
+        offer_url = safe_http_url(v.get("url")) or safe_http_url(url)
+        if not offer_url:
+            continue
         is_own = canonical_url(offer_url) == page_canon
         out.append({
             "url": offer_url,
@@ -425,8 +449,8 @@ def listing(src, http, log, fetch_page):
         if not html:
             continue
         for h in re.findall(r'href="([^"#]+)"', html):
-            u = urljoin(lst, htmllib.unescape(h)).split("?")[0]
-            if re.search(src["product_pattern"], u) and SITEMAP_KW.search(u):
+            u = safe_http_url(urljoin(lst, htmllib.unescape(h)).split("?")[0])
+            if u and re.search(src["product_pattern"], u) and SITEMAP_KW.search(u):
                 links.append(u)
     links = list(dict.fromkeys(links))
     log(f"{src['id']}: {len(links)} product links from listings")

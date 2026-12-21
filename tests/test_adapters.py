@@ -652,3 +652,56 @@ def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
     offers = list(adapters.urls({"id": "shop", "urls": [u_apex]}, None, lambda *a: None, fetch_page=lambda u: html))
     assert len(offers) == 2
     assert {o["price"] for o in offers} == {10.0, 25.0}
+
+
+def test_safe_http_url_and_adapters_reject_non_http_schemes():
+    assert adapters.safe_http_url("https://shop.test/p") == "https://shop.test/p"
+    assert adapters.safe_http_url("  http://shop.test/p  ") == "http://shop.test/p"
+    for bad in ("javascript:alert(1)", "data:text/html,hi", "vbscript:msgbox(1)", "/relative", "", None):
+        assert adapters.safe_http_url(bad) is None
+
+    base = "https://shop.test"
+    http = FakeHttp({
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=1": [
+            {
+                "id": 1,
+                "name": "Omega 3 Bad Link",
+                "slug": "omega-3-bad",
+                "permalink": "javascript:alert(1)",
+                "short_description": "<p>Omega 3 EPA DHA</p>",
+                "description": "",
+                "categories": [],
+                "prices": {"price": "1900", "currency_minor_unit": 2, "currency_code": "EUR"},
+                "is_in_stock": True,
+                "images": [],
+                "variations": [],
+            },
+        ],
+        f"{base}/wp-json/wc/store/v1/products?per_page=100&page=2": [],
+    })
+    assert list(adapters.woo({"id": "shop", "base": base}, http, lambda *a: None)) == []
+
+    # page_offers falls back to the page URL when a variant URL uses a non-HTTP(S) scheme
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "Omega 3",
+        "offers": {"@type": "Offer", "url": "javascript:alert(1)", "price": "10.00", "priceCurrency": "EUR"},
+    }
+    html = f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body></body></html>'
+    offers = adapters.page_offers({"id": "shop"}, "https://shop.test/omega-3", html)
+    assert len(offers) == 1
+    assert offers[0]["url"] == "https://shop.test/omega-3"
+    assert adapters.page_offers({"id": "shop"}, "javascript:alert(1)", html) == []
+
+
+def test_site_index_sanitizes_external_hrefs():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    html = (root / "site" / "index.html").read_text()
+    assert "safeHttpUrl" in html
+    assert 'href="${esc(o.url)}"' not in html
+    assert 'href="${esc(i.page)}"' not in html
+    assert 'href="${esc(i.report_url)}"' not in html
+    assert 'href="${esc(r.best.url)}"' not in html
