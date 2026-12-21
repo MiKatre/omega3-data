@@ -99,6 +99,9 @@ class Http:
         stream = isinstance(session, cr.Session)
         err = None
         for attempt in range(retries + 1):
+            r = None
+            status = None
+            body = None
             with lock:
                 wait = self.delay - (time.monotonic() - self.last.get(host, 0))
                 if wait > 0:
@@ -108,29 +111,24 @@ class Http:
                         r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True, stream=True)
                     else:
                         r = session.get(url, headers=headers, timeout=self.timeout, allow_redirects=True)
-                except Exception as e:  # network errors, TLS resets
-                    err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
-                    self.last[host] = time.monotonic()
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
-                    continue
-                try:
                     status = r.status_code
                     body = self._read_body(r, url, limit)
                 except ResponseTooLarge:
                     self.last[host] = time.monotonic()
                     self.stats[host]["error"] += 1
                     raise
-                except Exception as e:  # stream read errors
+                except Exception as e:  # network errors, TLS resets, stream read errors
                     err = FetchError(f"{type(e).__name__}: {str(e)[:120]}")
-                    self.last[host] = time.monotonic()
-                    if attempt < retries:
-                        time.sleep(2 * (attempt + 1))
-                    continue
+                    status = None
+                    body = None
                 finally:
-                    if stream and hasattr(r, "close"):
+                    if stream and r is not None and hasattr(r, "close"):
                         r.close()
                 self.last[host] = time.monotonic()
+            if status is None:
+                if attempt < retries:
+                    time.sleep(2 * (attempt + 1))
+                continue
             if status == 404 and allow_404:
                 return None
             if status in (403, 429):
