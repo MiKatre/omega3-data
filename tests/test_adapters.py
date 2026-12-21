@@ -652,3 +652,164 @@ def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
     offers = list(adapters.urls({"id": "shop", "urls": [u_apex]}, None, lambda *a: None, fetch_page=lambda u: html))
     assert len(offers) == 2
     assert {o["price"] for o in offers} == {10.0, 25.0}
+
+
+def test_parse_product_survives_deeply_nested_jsonld_and_preserves_meta_fallback():
+    from omega import page
+
+    input_loads_depth = "[" * 1200 + "]" * 1200
+    html_loads = (
+        f'<html><head>'
+        f'<meta property="og:title" content="Fallback Omega 3">'
+        f'<meta property="product:price:currency" content="EUR">'
+        f'<script type="application/ld+json">{input_loads_depth}</script>'
+        f'</head><body><span itemprop="price" content="14.90">14,90€</span></body></html>'
+    )
+    rec = parse_product(html_loads, "https://shop.test/deep-array")
+    assert isinstance(rec, dict)
+    assert rec["name"] == "Fallback Omega 3"
+    assert len(rec["variants"]) == 1
+    assert rec["variants"][0]["price"] == 14.9
+
+    input_walk_depth = ('{"@graph":' * 995) + "{}" + ("}" * 995)
+    html_walk = f'<html><head><script type="application/ld+json">{input_walk_depth}</script></head><body><h1>Graph</h1></body></html>'
+    rec_walk = parse_product(html_walk, "https://shop.test/deep-graph")
+    assert isinstance(rec_walk, dict)
+    assert rec_walk["name"] == "Graph"
+
+    input_offers_depth = '{"@type": "Product", "name": "Nested Offers", "offers": ' + ('{"offers": ' * 995) + "{}" + ("}" * 995) + "}"
+    html_offers = f'<html><head><script type="application/ld+json">{input_offers_depth}</script></head><body></body></html>'
+    rec_offers = parse_product(html_offers, "https://shop.test/deep-offers")
+    assert isinstance(rec_offers, dict)
+
+    # Also exercise _walk and _offers directly with in-memory depth-995 dicts.
+    deep_graph = {}
+    cur = deep_graph
+    for _ in range(995):
+        nxt = {}
+        cur["@graph"] = nxt
+        cur = nxt
+    assert len(list(page._walk(deep_graph))) == page.MAX_JSONLD_DEPTH + 1
+
+    deep_offers = {}
+    cur = deep_offers
+    for _ in range(995):
+        nxt = {}
+        cur["offers"] = nxt
+        cur = nxt
+    assert page._offers(deep_offers) == []
+
+
+def test_parse_product_guards_malformed_types_price_spec_and_empty_image():
+    input_bad_type = '{"@type": 123, "name": "Omega 3"}'
+    html_bad_type = f'<html><head><script type="application/ld+json">{input_bad_type}</script></head><body><h1>Omega 3</h1></body></html>'
+    rec = parse_product(html_bad_type, "https://shop.test/bad-type")
+    assert isinstance(rec, dict)
+    assert rec["name"] == "Omega 3"
+
+    malformed_product = {
+        "@type": ["Product", 123, {"unexpected": True}, None],
+        "name": "Omega 3 Pure",
+        "image": [],
+        "offers": {
+            "@type": "Offer",
+            "priceCurrency": "EUR",
+            "priceSpecification": [None, "invalid", 42, {"price": "19.90"}],
+        },
+    }
+    html_malformed = f'<html><head><script type="application/ld+json">{json.dumps(malformed_product)}</script></head><body></body></html>'
+    rec2 = parse_product(html_malformed, "https://shop.test/malformed-fields")
+    assert isinstance(rec2, dict)
+    assert rec2["name"] == "Omega 3 Pure"
+    assert rec2["image"] is None
+    assert len(rec2["variants"]) == 1
+    assert rec2["variants"][0]["price"] == 19.9
+
+
+def test_collect_run_source_survives_malformed_page_and_uses_saved_fallback(tmp_path, monkeypatch):
+    import concurrent.futures as cf
+
+    base = "https://shop.test"
+    p_url = f"{base}/products/omega-3"
+    deep_html = (
+        '<html><head><script type="application/ld+json">'
+        + ("[" * 1200 + "]" * 1200)
+        + "</script></head><body>Omega 3</body></html>"
+    )
+    payload = {
+        "products": [
+            {
+                "title": "Omega 3 Epax",
+                "handle": "omega-3",
+                "vendor": "TestBrand",
+                "product_type": "Supplement",
+                "tags": ["omega-3"],
+                "body_html": "<p>EPA 400mg DHA 300mg</p>",
+                "variants": [{"title": "90 capsules", "price": "24.90", "available": True}],
+                "images": [],
+            }
+        ]
+    }
+    http = FakeHttp({
+        f"{base}/products.json?limit=250&page=1": payload,
+        f"{base}/products.json?limit=250&page=2": {"products": []},
+        p_url: deep_html,
+    })
+
+    raw_dir = tmp_path / "raw"
+    page_text_dir = tmp_path / "page_text"
+    page_text_dir.mkdir(parents=True)
+    (page_text_dir / "shop1.json").write_text(
+        json.dumps({p_url: {"gtin": "1234567890123", "brand": "CachedBrand", "text": "EPA 500mg DHA 250mg"}})
+    )
+    monkeypatch.setattr(collect, "RAW", raw_dir)
+    monkeypatch.setattr(collect, "HTML", tmp_path / "html")
+    monkeypatch.setattr(collect, "PAGE_TEXT", page_text_dir)
+
+    src = {"id": "shop1", "name": "Shop 1", "country": "ES", "kind": "shopify", "base": base}
+    with cf.ThreadPoolExecutor(max_workers=2) as ex:
+        results = list(ex.map(lambda s: collect.run_source(s, http, collect.PageCache(0)), [src]))
+    assert results[0]["offers"] == 1
+    assert results[0]["status"] == "ok"
+
+    # Also verify unexpected exceptions inside adapters.page_offers are isolated and fall back to saved page_text.
+    def boom_page_offers(src, url, html):
+        raise RuntimeError("unexpected parser crash")
+
+    monkeypatch.setattr(adapters, "page_offers", boom_page_offers)
+    st = collect.run_source(src, http, collect.PageCache(0))
+    assert st["offers"] == 1
+    assert st["errors"] == 1
+    assert st["status"] == "ok"
+    rows = [json.loads(line) for line in (raw_dir / "shop1.jsonl").read_text().splitlines()]
+    assert len(rows) == 1
+    assert rows[0]["gtin"] == "1234567890123"
+    assert "EPA 500mg DHA 250mg" in rows[0]["text"]
+
+
+def test_collect_main_isolates_unexpected_run_source_exception(tmp_path, monkeypatch):
+    catalog = {
+        "sources": [
+            {"id": "bad-src", "name": "Bad", "country": "ES", "kind": "urls"},
+            {"id": "good-src", "name": "Good", "country": "ES", "kind": "urls"},
+        ]
+    }
+    (tmp_path / "catalog.json").write_text(json.dumps(catalog))
+    monkeypatch.setattr(collect, "ROOT", tmp_path)
+    monkeypatch.setattr(collect, "HTML", tmp_path / ".cache" / "html")
+
+    def fake_run_source(src, http, cache, browser=None):
+        if src["id"] == "bad-src":
+            raise RuntimeError("boom in worker")
+        return {"id": src["id"], "pages": 1, "blocked": 0, "errors": 0, "offers": 3, "status": "ok", "via": "http"}
+
+    monkeypatch.setattr(collect, "run_source", fake_run_source)
+    rc = collect.main(["--no-browser", "--workers", "2"])
+    assert rc == 0
+    report = json.loads((tmp_path / "runs" / "report.json").read_text())
+    by_id = {s["id"]: s for s in report["sources"]}
+    assert by_id["good-src"]["offers"] == 3
+    assert by_id["bad-src"]["offers"] == 0
+    assert by_id["bad-src"]["errors"] == 1
+    assert "RuntimeError" in by_id["bad-src"]["status"]
+

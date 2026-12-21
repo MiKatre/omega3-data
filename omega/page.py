@@ -6,33 +6,46 @@ import re
 
 from selectolax.parser import HTMLParser
 
+MAX_JSONLD_DEPTH = 32
 
-def _walk(node):
-    if isinstance(node, list):
-        for x in node:
-            yield from _walk(x)
-    elif isinstance(node, dict):
-        yield node
-        for k in ("@graph", "mainEntity", "hasVariant"):
-            if k in node:
-                yield from _walk(node[k])
+
+def _walk(node, max_depth=MAX_JSONLD_DEPTH):
+    stack = [(node, 0)]
+    while stack:
+        cur, depth = stack.pop()
+        if depth > max_depth:
+            continue
+        if isinstance(cur, list):
+            for x in reversed(cur):
+                stack.append((x, depth + 1))
+        elif isinstance(cur, dict):
+            yield cur
+            for k in reversed(("@graph", "mainEntity", "hasVariant")):
+                if k in cur:
+                    stack.append((cur[k], depth + 1))
 
 
 def _types(node):
-    t = node.get("@type", [])
-    return {t} if isinstance(t, str) else set(t)
+    t = node.get("@type")
+    if isinstance(t, str):
+        return {t}
+    if isinstance(t, list):
+        return {x for x in t if isinstance(x, str)}
+    return set()
 
 
 def _loads(raw):
     raw = raw.strip().rstrip(";")
     try:
         return json.loads(raw)
+    except RecursionError:
+        return None
     except json.JSONDecodeError:
         # Some shops leave raw newlines or trailing commas in JSON-LD.
         cleaned = re.sub(r",\s*([}\]])", r"\1", raw.replace("\n", " ").replace("\t", " "))
         try:
             return json.loads(cleaned)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             return None
 
 
@@ -95,36 +108,49 @@ def _size_hint(node, *, include_description=True):
     return " ".join(dict.fromkeys(parts)) or None
 
 
-def _offers(o):
-    if isinstance(o, dict) and "offers" in o and o.get("@type") != "Offer":
-        o = o["offers"]
+def _offers(o, max_depth=MAX_JSONLD_DEPTH):
     out = []
-    for x in o if isinstance(o, list) else [o]:
-        if not isinstance(x, dict):
+    stack = [(o, 0)]
+    while stack:
+        cur, depth = stack.pop()
+        if depth > max_depth:
             continue
-        if "offers" in x and isinstance(x["offers"], (list, dict)):
-            out.extend(_offers(x["offers"]))
+        if isinstance(cur, list):
+            for item in reversed(cur):
+                stack.append((item, depth + 1))
             continue
-        price = _pos(x.get("price")) or _pos(x.get("lowPrice"))
-        if price is None and isinstance(x.get("priceSpecification"), dict):
-            price = _pos(x["priceSpecification"].get("price"))
-        if price is None and isinstance(x.get("priceSpecification"), list):
-            for ps in x["priceSpecification"]:
-                price = price or _pos(ps.get("price"))
-        name = x.get("name")
-        hint = _size_hint(x, include_description=True)
+        if not isinstance(cur, dict):
+            continue
+        if "offers" in cur and cur.get("@type") != "Offer":
+            stack.append((cur["offers"], depth + 1))
+            continue
+        if "offers" in cur and isinstance(cur["offers"], (list, dict)):
+            stack.append((cur["offers"], depth + 1))
+            continue
+        price = _pos(cur.get("price")) or _pos(cur.get("lowPrice"))
+        if price is None and isinstance(cur.get("priceSpecification"), dict):
+            price = _pos(cur["priceSpecification"].get("price"))
+        if price is None and isinstance(cur.get("priceSpecification"), list):
+            for ps in cur["priceSpecification"]:
+                if isinstance(ps, dict):
+                    price = price or _pos(ps.get("price"))
+        name = cur.get("name")
+        if name is not None and not isinstance(name, str):
+            name = str(name)
+        hint = _size_hint(cur, include_description=True)
         if hint and (not name or hint.lower() not in name.lower()):
             name = f"{name} {hint}".strip() if name else hint
+        url = cur.get("url")
         out.append(
             {
                 "price": price,
-                "high": _num(x.get("highPrice")),
-                "currency": x.get("priceCurrency"),
-                "availability": str(x.get("availability", "")).split("/")[-1] or None,
-                "sku": x.get("sku"),
-                "gtin": x.get("gtin13") or x.get("gtin") or x.get("gtin14") or x.get("gtin8"),
+                "high": _num(cur.get("highPrice")),
+                "currency": cur.get("priceCurrency"),
+                "availability": str(cur.get("availability", "")).split("/")[-1] or None,
+                "sku": cur.get("sku"),
+                "gtin": cur.get("gtin13") or cur.get("gtin") or cur.get("gtin14") or cur.get("gtin8"),
                 "name": name,
-                "url": x.get("url"),
+                "url": url if isinstance(url, str) else None,
             }
         )
     return out
@@ -193,13 +219,16 @@ def parse_product(html, url):
     rec = {"url": url, "h1": h1, "variants": []}
     if products:
         p = products[0]
+        img = p.get("image")
+        if isinstance(img, list):
+            img = img[0] if img else None
         rec.update(
             name=p.get("name"),
             brand=_brand(p.get("brand")),
             gtin=p.get("gtin13") or p.get("gtin") or p.get("gtin14") or p.get("ean"),
             sku=p.get("sku"),
             description=htmllib.unescape(re.sub(r"<[^>]+>", " ", str(p.get("description") or ""))),
-            image=(p.get("image")[0] if isinstance(p.get("image"), list) else p.get("image")),
+            image=img,
         )
         if isinstance(rec["image"], dict):
             rec["image"] = rec["image"].get("url")
@@ -209,6 +238,8 @@ def parse_product(html, url):
             node_hint = _size_hint(node, include_description=(node is not p))
             for off in _offers(node):
                 base_name = off.get("name") or node.get("name")
+                if base_name is not None and not isinstance(base_name, str):
+                    base_name = str(base_name)
                 if node_hint and (not base_name or node_hint.lower() not in base_name.lower()):
                     base_name = f"{base_name} {node_hint}".strip() if base_name else node_hint
                 off["name"] = base_name

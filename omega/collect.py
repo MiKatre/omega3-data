@@ -171,7 +171,13 @@ def run_source(src, http, cache, browser=None):
         for o in offers:
             if o["url"] not in pages:
                 html = fetch_page(o["url"])
-                found = adapters.page_offers(src, o["url"], html) if html else []
+                found = []
+                if html:
+                    try:
+                        found = adapters.page_offers(src, o["url"], html)
+                    except Exception as e:
+                        stats["errors"] += 1
+                        log(f"{src['id']}: parse error {type(e).__name__} on {o['url']}: {str(e)[:120]}")
                 if found:
                     saved[o["url"]] = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
                 pages[o["url"]] = (found, [saved[o["url"]]] if o["url"] in saved else [])
@@ -335,12 +341,25 @@ def main(argv=None):
 
         def run_plain(s):
             client = Http(delay=delay, log=log)
-            if s["kind"] == "shopify":
-                with shopify_lock:
+            try:
+                if s["kind"] == "shopify":
+                    with shopify_lock:
+                        st = run_source(s, client, cache)
+                        time.sleep(delay)
+                else:
                     st = run_source(s, client, cache)
-                    time.sleep(delay)
-            else:
-                st = run_source(s, client, cache)
+            except Exception as e:
+                traceback.print_exc()
+                st = {
+                    "id": s["id"],
+                    "pages": 0,
+                    "blocked": 0,
+                    "errors": 1,
+                    "offers": 0,
+                    "status": f"error: {type(e).__name__}: {str(e)[:200]}",
+                    "via": "http",
+                }
+                log(f"{s['id']}: {st}")
             with report_lock:
                 report["sources"].append(st)
             write_report()
