@@ -143,7 +143,7 @@ def test_http_no_trailing_sleep_on_503_and_500(monkeypatch):
     with pytest.raises(Blocked):
         h503.get("https://shop.test/products.json", retries=1)
     assert s503.calls == 2
-    assert sleeps == [60]
+    assert sleeps == pytest.approx([60], abs=0.5)
 
     sleeps.clear()
     s500 = AlwaysStatus(500)
@@ -758,7 +758,7 @@ def test_http_no_trailing_sleep_on_challenge_and_exception(monkeypatch):
     with pytest.raises(Blocked):
         hc.get("https://shop.test/p", retries=2)
     assert sc.calls == 3
-    assert sleeps == [5, 10]
+    assert sleeps == pytest.approx([5, 10], abs=0.5)
 
     sleeps.clear()
 

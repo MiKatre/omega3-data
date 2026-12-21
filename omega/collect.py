@@ -57,7 +57,18 @@ class PageCache:
         return None
 
     def put(self, url, html):
-        self.path(url).write_bytes(gzip.compress(html.encode("utf-8", "ignore")))
+        p = self.path(url)
+        data = gzip.compress(html.encode("utf-8", "ignore"))
+        tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            tmp.write_bytes(data)
+            os.replace(tmp, p)
+        except Exception:
+            try:
+                tmp.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise
 
 
 def _page_text_has_data(entry):
@@ -91,6 +102,7 @@ def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_
              "offers": 0, "status": "ok", "via": "browser" if browser else "http"}
     offers = []
     streak = {"blocked": 0, "errors": 0}
+    state_lock = threading.Lock()
 
     enriching = False
 
@@ -101,50 +113,79 @@ def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_
             stats["partial"] = reason
             log(f"{src['id']}: {msg}")
 
+    def should_stop():
+        with state_lock:
+            if streak["blocked"] >= 4:
+                mark_partial(f"blocked streak ({streak['blocked']})",
+                             f"aborting after {streak['blocked']} consecutive blocks")
+                return True
+            if streak["errors"] >= 8:
+                mark_partial(f"error streak ({streak['errors']})",
+                             f"aborting after {streak['errors']} consecutive errors")
+                return True
+            if time.time() - t0 > budget:
+                mark_partial(f"time budget {budget}s reached",
+                             f"time budget reached after {stats['pages']} pages")
+                return True
+            return False
+
     def fetch_page(url):
         cached = cache.get(url)
         if cached is not None:
             return cached
-        if streak["blocked"] >= 4:
-            mark_partial(f"blocked streak ({streak['blocked']})",
-                         f"aborting after {streak['blocked']} consecutive blocks")
-            return None
-        if streak["errors"] >= 8:
-            mark_partial(f"error streak ({streak['errors']})",
-                         f"aborting after {streak['errors']} consecutive errors")
-            return None
-        if time.time() - t0 > budget:
-            mark_partial(f"time budget {budget}s reached",
-                         f"time budget reached after {stats['pages']} pages")
-            return None
+        with state_lock:
+            if streak["blocked"] >= 4:
+                mark_partial(f"blocked streak ({streak['blocked']})",
+                             f"aborting after {streak['blocked']} consecutive blocks")
+                return None
+            if streak["errors"] >= 8:
+                mark_partial(f"error streak ({streak['errors']})",
+                             f"aborting after {streak['errors']} consecutive errors")
+                return None
+            if time.time() - t0 > budget:
+                mark_partial(f"time budget {budget}s reached",
+                             f"time budget reached after {stats['pages']} pages")
+                return None
         try:
             if browser is not None:
                 html = browser.get(url, selector=src.get("wait_for"))
             else:
                 html = http.get(url)
-            streak["blocked"] = streak["errors"] = 0
+            with state_lock:
+                streak["blocked"] = streak["errors"] = 0
         except Blocked as e:
-            stats["blocked"] += 1
-            streak["blocked"] += 1
-            log(f"{src['id']}: blocked {e}")
-            if streak["blocked"] >= 4:
-                mark_partial(f"blocked streak ({streak['blocked']})",
-                             f"aborting after {streak['blocked']} consecutive blocks")
+            with state_lock:
+                stats["blocked"] += 1
+                streak["blocked"] += 1
+                blocked_streak = streak["blocked"]
+                log(f"{src['id']}: blocked {e}")
+                if blocked_streak >= 4:
+                    mark_partial(f"blocked streak ({blocked_streak})",
+                                 f"aborting after {blocked_streak} consecutive blocks")
             return None
         except Exception as e:
-            stats["errors"] += 1
-            streak["errors"] += 1
-            log(f"{src['id']}: error {type(e).__name__} {str(e)[:120]}")
-            if streak["errors"] >= 8:
-                mark_partial(f"error streak ({streak['errors']})",
-                             f"aborting after {streak['errors']} consecutive errors")
+            with state_lock:
+                stats["errors"] += 1
+                streak["errors"] += 1
+                error_streak = streak["errors"]
+                log(f"{src['id']}: error {type(e).__name__} {str(e)[:120]}")
+                if error_streak >= 8:
+                    mark_partial(f"error streak ({error_streak})",
+                                 f"aborting after {error_streak} consecutive errors")
             return None
         if html:
-            stats["pages"] += 1
             cache.put(url, html)
-            if stats["pages"] % 50 == 0:
-                log(f"{src['id']}: {stats['pages']} pages, {round(time.time() - t0)}s")
+            with state_lock:
+                stats["pages"] += 1
+                pages_done = stats["pages"]
+            if pages_done % 50 == 0:
+                log(f"{src['id']}: {pages_done} pages, {round(time.time() - t0)}s")
         return html
+
+    fetch_page.should_stop = should_stop
+    adapter_src = src
+    if browser is not None and "in_source_workers" not in src and "max_concurrency" not in src:
+        adapter_src = dict(src, in_source_workers=getattr(browser, "max_tabs", adapters.DEFAULT_IN_SOURCE_WORKERS))
 
     kind = src["kind"]
     try:
@@ -164,11 +205,11 @@ def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_
                         raise
                     except Exception:
                         return browser.get_raw(u)
-            gen = adapters.sitemap(src, http, log, fetch_page, fetch_xml)
+            gen = adapters.sitemap(adapter_src, http, log, fetch_page, fetch_xml)
         elif kind == "urls":
-            gen = adapters.urls(src, http, log, fetch_page)
+            gen = adapters.urls(adapter_src, http, log, fetch_page)
         elif kind == "listing":
-            gen = adapters.listing(src, http, log, fetch_page)
+            gen = adapters.listing(adapter_src, http, log, fetch_page)
         elif kind == "custom":
             from . import custom
 
@@ -193,37 +234,51 @@ def run_source(src, http, cache, browser=None, *, page_text_ttl=0, refresh_page_
         saved = json.loads(saved_path.read_text()) if saved_path.exists() else {}
         saved_changed = False
         url_counts = {}
+        unique_urls = []
         for o in offers:
-            url_counts[o["url"]] = url_counts.get(o["url"], 0) + 1
+            u = o["url"]
+            if u not in url_counts:
+                unique_urls.append(u)
+            url_counts[u] = url_counts.get(u, 0) + 1
         needs_price_urls = {o["url"] for o in offers if not o.get("price") and url_counts[o["url"]] == 1}
+        default_workers = (
+            getattr(browser, "max_tabs", adapters.DEFAULT_IN_SOURCE_WORKERS)
+            if browser is not None
+            else adapters.DEFAULT_IN_SOURCE_WORKERS
+        )
+        enrich_workers = adapters._in_source_workers(src, default=default_workers)
         pages = {}
+        urls_to_fetch = []
+        for url in unique_urls:
+            cached_entry = saved.get(url)
+            if url not in needs_price_urls and _page_text_fresh(
+                cached_entry, ttl=page_text_ttl, refresh=refresh_page_text
+            ):
+                stats["page_text_hits"] += 1
+                pages[url] = ([], [cached_entry])
+            else:
+                urls_to_fetch.append(url)
+        for url, html in adapters.fetch_batch(
+            urls_to_fetch, fetch_page, workers=enrich_workers, wave_size=enrich_workers, stop_check=should_stop
+        ):
+            found = []
+            if html:
+                try:
+                    found = adapters.page_offers(src, url, html)
+                except Exception as e:
+                    stats["errors"] += 1
+                    log(f"{src['id']}: parse error {type(e).__name__} on {url}: {str(e)[:120]}")
+            if found:
+                new_entry = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
+                if _page_text_has_data(new_entry):
+                    new_entry["fetched_at"] = now()
+                    if saved.get(url) != new_entry:
+                        saved[url] = new_entry
+                        saved_changed = True
+            pages[url] = (found, [saved[url]] if url in saved else [])
         for o in offers:
             url = o["url"]
-            if url not in pages:
-                cached_entry = saved.get(url)
-                if url not in needs_price_urls and _page_text_fresh(
-                    cached_entry, ttl=page_text_ttl, refresh=refresh_page_text
-                ):
-                    stats["page_text_hits"] += 1
-                    pages[url] = ([], [cached_entry])
-                else:
-                    html = fetch_page(url)
-                    found = []
-                    if html:
-                        try:
-                            found = adapters.page_offers(src, url, html)
-                        except Exception as e:
-                            stats["errors"] += 1
-                            log(f"{src['id']}: parse error {type(e).__name__} on {url}: {str(e)[:120]}")
-                    if found:
-                        new_entry = {k: found[0].get(k) for k in ("gtin", "brand", "text")}
-                        if _page_text_has_data(new_entry):
-                            new_entry["fetched_at"] = now()
-                            if saved.get(url) != new_entry:
-                                saved[url] = new_entry
-                                saved_changed = True
-                    pages[url] = (found, [saved[url]] if url in saved else [])
-            found, fallback = pages[url]
+            found, fallback = pages.get(url, ([], [saved[url]] if url in saved else []))
             extra = found[:1] or fallback
             if extra:
                 o["gtin"] = o.get("gtin") or extra[0].get("gtin")
@@ -407,13 +462,20 @@ def main(argv=None):
                 time.sleep(wait)
 
         def run_plain(s):
-            client = Http(delay=delay, log=log)
             try:
                 if s["kind"] == "shopify":
+                    client = Http(delay=delay, log=log)
+                    if hasattr(client, "max_concurrency"):
+                        client.max_concurrency = 1
                     with shopify_sem:
                         pace_shopify_start()
                         st = run_source(s, client, cache, **run_kw)
                 else:
+                    max_conc = adapters._in_source_workers(s)
+                    src_delay = float(s.get("delay", delay / max(1, min(max_conc, 3))))
+                    client = Http(delay=src_delay, log=log)
+                    if hasattr(client, "max_concurrency"):
+                        client.max_concurrency = max_conc
                     st = run_source(s, client, cache, **run_kw)
             except Exception as e:
                 traceback.print_exc()
