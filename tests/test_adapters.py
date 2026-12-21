@@ -537,3 +537,78 @@ def test_collect_falls_back_to_page_price_when_feed_price_is_none(tmp_path, monk
     rows = [json.loads(line) for line in (tmp_path / "raw" / "testshop.jsonl").read_text().splitlines()]
     assert len(rows) == 1
     assert rows[0]["price"] == 18.5
+
+
+def test_sitemap_deduplicates_product_group_siblings_preferring_canonical_page():
+    def pg_html(h1, variants):
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "ProductGroup",
+            "name": "ARKOPHARMA Arkogélules Oméga 3",
+            "brand": {"@type": "Brand", "name": "Arkopharma"},
+            "hasVariant": [
+                {
+                    "@type": "Product",
+                    "name": v["name"],
+                    "gtin13": v["gtin"],
+                    "offers": {
+                        "@type": "Offer",
+                        "url": v["url"],
+                        "price": v["price"],
+                        "priceCurrency": "EUR",
+                        "availability": "https://schema.org/InStock",
+                    },
+                }
+                for v in variants
+            ],
+        }
+        return f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body><h1>{h1}</h1></body></html>'
+
+    u60 = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Boite-60-capsules/p/4/502/10273/"
+    u180 = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Boite-180-capsules/p/4/502/10164/"
+    ulot = "https://www.parapharmacie-et-medicament.com/ARKOPHARMA-Omega-3-Lot-180-et-60/p/4/502/108632/"
+    variants = [
+        {"name": "Boîte 60 capsules", "gtin": "3578835503975", "url": u60, "price": "6.15"},
+        {"name": "Boîte 180 capsules", "gtin": "3578835503976", "url": u180, "price": "16.17"},
+        {"name": "Lot de 2", "gtin": "3578835503977", "url": ulot, "price": "16.17"},
+    ]
+    pages = {
+        u60: pg_html("Arkogélules Oméga 3 Boîte de 60 capsules", variants),
+        u180: pg_html("Arkogélules Oméga 3 Boîte de 180 capsules", variants),
+    }
+    sitemap_xml = f"<urlset><url><loc>{u60}</loc></url><url><loc>{u180}</loc></url></urlset>"
+    src = {
+        "id": "parapharmacie-et-medicament",
+        "base": "https://www.parapharmacie-et-medicament.com",
+        "sitemaps": ["https://www.parapharmacie-et-medicament.com/sitemap.xml"],
+    }
+    offers = list(adapters.sitemap(
+        src, None, lambda *a: None,
+        fetch_page=lambda u: pages.get(u),
+        fetch_xml=lambda u: sitemap_xml,
+    ))
+    by_url = {o["url"]: o for o in offers}
+    assert len(offers) == 3
+    assert set(by_url) == {u60, u180, ulot}
+    assert by_url[u60]["h1"] == "Arkogélules Oméga 3 Boîte de 60 capsules"
+    assert by_url[u180]["h1"] == "Arkogélules Oméga 3 Boîte de 180 capsules"
+    assert by_url[ulot]["h1"] is None
+
+
+def test_crawl_pages_preserves_multiple_variants_on_non_canonical_url():
+    u_apex = "https://shop.test/products/omega-3"
+    u_www = "https://www.shop.test/products/omega-3"
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "ProductGroup",
+        "name": "Shop Omega 3",
+        "offers": {"@type": "Offer", "url": u_www},  # unpriced ghost parent
+        "hasVariant": [
+            {"@type": "Product", "name": "60 capsules", "offers": {"@type": "Offer", "url": u_www, "price": "10.00", "priceCurrency": "EUR"}},
+            {"@type": "Product", "name": "180 capsules", "offers": {"@type": "Offer", "url": u_www, "price": "25.00", "priceCurrency": "EUR"}},
+        ],
+    }
+    html = f'<html><head><script type="application/ld+json">{json.dumps(ld)}</script></head><body><h1>Shop Omega 3</h1></body></html>'
+    offers = list(adapters.urls({"id": "shop", "urls": [u_apex]}, None, lambda *a: None, fetch_page=lambda u: html))
+    assert len(offers) == 2
+    assert {o["price"] for o in offers} == {10.0, 25.0}

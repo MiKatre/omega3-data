@@ -144,3 +144,38 @@ def test_daily_dose_ignores_pack_count_digits_and_reads_words():
         {"count": 100, "unit": "ml", "multi": 1},
     )
     assert c and (c["epa"], c["dha"], c["per_label"], c["unit"]) == (121.8, 231.6, 5.0, "ml")
+
+
+@pytest.mark.parametrize("name,count,unit", [
+    ("Enerzona oméga 3 RX 48càps", 48, "capsule"),
+    ("Enerzona oméga 3 RX 48càpsulas", 48, "capsule"),
+    ("PHARMASCIENCE Oméga 3 x60 capsules", 60, "capsule"),
+    ("PHARMASCIENCE Om&eacute;ga 3 x60 capsules", 60, "capsule"),
+    ("PHARMASCIENCE Oméga 3 x 60 capsules", 60, "capsule"),
+    ("THERALICA Omega 3 poisson OM3 x30 capsules", 30, "capsule"),
+    ("OENOBIOL Derma expert - Omega 3 et 6 x30 capsules", 30, "capsule"),
+    ("prescription nature omega 3 x90 capsules", 90, "capsule"),
+    ("Oméga-3 Vegan 3 x 60 capsules", 180, "capsule"),
+    ("Omega 3 - 2x60 capsules", 120, "capsule"),
+    ("Omega 3, 2x60 capsules", 120, "capsule"),
+    ("Omega 3 - 3x60 capsules", 180, "capsule"),
+    ("Omega 3 - 2x250 ml", 500, "ml"),
+    ("Oméga 3 x 250 ml", 250, "ml"),
+    ("Superdiet Omega 3 Lot de 3 x 120 capsules", 360, "capsule"),
+    ("inMe LAB Omega 3 2x60 Perlas", 120, "capsule"),
+    ("WeightWorld Omega 3 de Aceite de Pescado 1000mg 2x400 Cápsulas", 800, "capsule"),
+    ("ZENement Omega 3 Aceite Pescado Salvaje 1000 Mg 3x200 Perlas", 600, "capsule"),
+])
+def test_pack_size_regressions(name, count, unit):
+    p = pack_size(name)
+    assert p is not None and p["count"] == count and p["unit"] == unit
+
+
+def test_pack_size_ignores_omega_369_and_common_packs_sizes():
+    from omega.composition import COMMON_PACKS, pack_from_text
+
+    assert pack_size("arkogelules omega 369 capsules") is None
+    for count in (15, 20, 48):
+        assert count in COMMON_PACKS
+        p = pack_from_text(f"Boîte de {count} capsules. Conditionnement: {count} capsules.")
+        assert p is not None and p["count"] == count and p["unit"] == "capsule"

@@ -3,7 +3,7 @@
 import html as htmllib
 import json
 import re
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from curl_cffi import requests as cr
 
@@ -331,19 +331,30 @@ def sitemap_urls(src, http, log, fetch_xml=None):
     return sorted(set(urls))
 
 
+def canonical_url(u):
+    if not u:
+        return ""
+    p = urlsplit(u.strip())
+    path = p.path.rstrip("/") or "/"
+    return urlunsplit((p.scheme.lower(), p.netloc.lower(), path, p.query, ""))
+
+
 def page_offers(src, url, html):
     rec = parse_product(html, url)
     name = rec.get("name") or rec.get("h1") or ""
     if is_excluded(name, url):
         return []
     text = " \n ".join(x for x in [rec.get("description") or "", rec.get("text") or ""] if x)
+    page_canon = canonical_url(url)
     out = []
     variants = rec["variants"] or [{}]
     for v in variants:
         if v.get("currency") and v["currency"] != "EUR":
             continue
+        offer_url = v.get("url") if v.get("url") and v.get("url").startswith("http") else url
+        is_own = canonical_url(offer_url) == page_canon
         out.append({
-            "url": v.get("url") if v.get("url") and v.get("url").startswith("http") else url,
+            "url": offer_url,
             "product_name": name,
             "variant_name": v.get("name") if v.get("name") and v.get("name") != name else None,
             "brand": rec.get("brand"),
@@ -355,13 +366,16 @@ def page_offers(src, url, html):
                 "InStock", "in stock", "instock", "LimitedAvailability", "OnlineOnly", "PreOrder"),
             "image": rec.get("image"),
             "text": text,
-            "h1": rec.get("h1"),
+            "h1": rec.get("h1") if is_own else None,
         })
+    # Drop unpriced ghost offers (e.g. from a ProductGroup parent node) when the same URL has priced offers.
+    priced_urls = {canonical_url(o["url"]) for o in out if o["price"] is not None}
+    out = [o for o in out if o["price"] is not None or canonical_url(o["url"]) not in priced_urls]
     # Several offers for the same variant are quantity tiers (buy 2, buy 3): keep the single-unit
     # price and remember the best tier separately.
     uniq = {}
     for o in out:
-        k = (o["variant_name"], o["gtin"])
+        k = (canonical_url(o["url"]), o["variant_name"], o["gtin"])
         if k in uniq:
             first = uniq[k]
             if o["price"] and first["price"] and o["price"] < first["price"]:
@@ -371,15 +385,36 @@ def page_offers(src, url, html):
     return list(uniq.values())
 
 
+def _crawl_pages(src, page_urls, fetch_page):
+    """Fetch product pages and emit each variant URL once, preferring its own canonical page."""
+    by_url = {}
+    for u in page_urls:
+        html = fetch_page(u)
+        if html is None:
+            continue
+        page_canon = canonical_url(u)
+        own_offers = []
+        sib_by_url = {}
+        for o in page_offers(src, u, html):
+            cu = canonical_url(o["url"])
+            if cu == page_canon:
+                own_offers.append(o)
+            else:
+                sib_by_url.setdefault(cu, []).append(o)
+        if own_offers:
+            by_url[page_canon] = own_offers
+        for cu, offs in sib_by_url.items():
+            if cu not in by_url:
+                by_url[cu] = offs
+    for offs in by_url.values():
+        yield from offs
+
+
 def sitemap(src, http, log, fetch_page, fetch_xml=None):
     urls = sitemap_urls(src, http, log, fetch_xml)
     limit = src.get("max_pages", 400)
     log(f"{src['id']}: {len(urls)} candidate URLs from sitemaps")
-    for u in urls[:limit]:
-        html = fetch_page(u)
-        if html is None:
-            continue
-        yield from page_offers(src, u, html)
+    yield from _crawl_pages(src, urls[:limit], fetch_page)
 
 
 def listing(src, http, log, fetch_page):
@@ -395,15 +430,9 @@ def listing(src, http, log, fetch_page):
                 links.append(u)
     links = list(dict.fromkeys(links))
     log(f"{src['id']}: {len(links)} product links from listings")
-    for u in links[: src.get("max_pages", 200)]:
-        html = fetch_page(u)
-        if html:
-            yield from page_offers(src, u, html)
+    yield from _crawl_pages(src, links[: src.get("max_pages", 200)], fetch_page)
 
 
 def urls(src, http, log, fetch_page):
     """A fixed list of product pages (shops with one or two omega-3 products and no usable sitemap)."""
-    for u in src["urls"]:
-        html = fetch_page(u)
-        if html:
-            yield from page_offers(src, u, html)
+    yield from _crawl_pages(src, src["urls"], fetch_page)
