@@ -103,7 +103,7 @@ def run_source(src, http, cache, browser=None):
     kind = src["kind"]
     try:
         if kind == "shopify":
-            gen = adapters.shopify(src, http, log)
+            gen = adapters.shopify(src, http, log, fetch_json=browser.get_raw if browser is not None else None)
         elif kind == "woo":
             gen = adapters.woo(src, http, log)
         elif kind == "algolia":
@@ -232,9 +232,9 @@ def main(argv=None):
         prev = ROOT / "runs" / "report.json"
         if prev.exists():
             blocked = {s["id"] for s in json.loads(prev.read_text())["sources"]
-                       if not s["offers"] and (s["blocked"] or "blocked" in s["status"])}
+                       if "blocked" in s["status"] or (not s["offers"] and s["blocked"])}
             via_browser += [
-                dict(s, budget_s=min(s.get("budget_s", 600), 600))
+                dict(s, budget_s=min(s.get("budget_s", 300), 300))
                 for s in plain if s["id"] in blocked
             ]
             if blocked:
