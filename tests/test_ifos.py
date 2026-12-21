@@ -186,3 +186,261 @@ def test_main_writes_program_flags_and_retains_carried_over_and_failed_brands(tm
     by_pid = {p["id"]: p for p in out["products"]}
     assert by_pid["GEMA0001"]["ifos"] is True and by_pid["GEMA0001"]["ikos"] is False
     assert by_pid["KRIL0001"]["ikos"] is True and by_pid["KRIL0001"]["ifos"] is False
+
+
+def _product_page(name, pdf_file=None, lot_label="Lot #: L123 (Dec 31, 2028)"):
+    opt = f'<select><option value="{pdf_file}">{lot_label}</option></select>' if pdf_file else ""
+    return (
+        f"<body>Blog {name} Product Summary Pure fish oil "
+        f"Product Type: Softgels Recommended Daily Allowance: 2 softgels Website {opt}</body>"
+    )
+
+
+def test_product_reuses_cached_report_when_url_unchanged(monkeypatch):
+    pdf_file = "Brand Lot 123 Report.pdf"
+    report_url = ifos.FILES + "Brand%20Lot%20123%20Report.pdf"
+    cached_report = {"epa": {"label": 500.0, "measured": 520.0}, "totox": "8.4"}
+    previous = {"id": "P1", "report_url": report_url, "report": cached_report}
+
+    requests = []
+
+    class FakeHttp:
+        def get(self, url, accept=None, binary=False):
+            requests.append((url, binary))
+            if "product?id=P1" in url:
+                return _product_page("Omega Gold", pdf_file=pdf_file)
+            raise AssertionError(f"Should not download PDF on cache hit: {url}")
+
+    parse_calls = []
+    monkeypatch.setattr(ifos, "parse_report", lambda data: parse_calls.append(data) or {})
+
+    rec = ifos.product(FakeHttp(), "P1", previous=previous)
+
+    assert len(requests) == 1
+    assert not any(binary for _, binary in requests)
+    assert parse_calls == []
+    assert rec["report_url"] == report_url
+    assert rec["report"] == cached_report
+    assert rec["report"] is not cached_report
+    assert rec["report"]["epa"] is not cached_report["epa"]
+    assert "report_error" not in rec
+
+
+def test_product_redownloads_when_report_url_changes(monkeypatch):
+    old_url = ifos.FILES + "old.pdf"
+    new_file = "new.pdf"
+    new_url = ifos.FILES + "new.pdf"
+    previous = {"id": "P1", "report_url": old_url, "report": {"totox": "9.1"}}
+
+    pdf_requests = []
+
+    class FakeHttp:
+        def get(self, url, accept=None, binary=False):
+            if "product?id=P1" in url:
+                return _product_page("Omega Gold", pdf_file=new_file)
+            if url == new_url and binary:
+                pdf_requests.append(url)
+                return b"%PDF-new"
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    parse_calls = []
+    monkeypatch.setattr(
+        ifos,
+        "parse_report",
+        lambda data: parse_calls.append(data) or {"totox": "5.5", "stars": 5},
+    )
+
+    rec = ifos.product(FakeHttp(), "P1", previous=previous)
+
+    assert pdf_requests == [new_url]
+    assert parse_calls == [b"%PDF-new"]
+    assert rec["report_url"] == new_url
+    assert rec["report"] == {"totox": "5.5", "stars": 5}
+
+
+def test_product_retries_when_previous_had_report_error_or_empty_report(monkeypatch):
+    pdf_file = "lot1.pdf"
+    report_url = ifos.FILES + pdf_file
+
+    for previous in (
+        {"id": "P1", "report_url": report_url, "report": {"totox": "8.0"}, "report_error": "timeout"},
+        {"id": "P1", "report_url": report_url, "report_error": "timeout"},
+        {"id": "P1", "report_url": report_url, "report": {}},
+        {"id": "P1", "report_url": report_url},
+    ):
+        pdf_requests = []
+        parse_calls = []
+
+        class FakeHttp:
+            def get(self, url, accept=None, binary=False):
+                if "product?id=P1" in url:
+                    return _product_page("Omega Gold", pdf_file=pdf_file)
+                if url == report_url and binary:
+                    pdf_requests.append(url)
+                    return b"%PDF-retry"
+                raise AssertionError(f"Unexpected URL: {url}")
+
+        monkeypatch.setattr(
+            ifos,
+            "parse_report",
+            lambda data, calls=parse_calls: calls.append(data) or {"totox": "6.2"},
+        )
+
+        rec = ifos.product(FakeHttp(), "P1", previous=previous)
+
+        assert pdf_requests == [report_url]
+        assert parse_calls == [b"%PDF-retry"]
+        assert rec["report"] == {"totox": "6.2"}
+        assert "report_error" not in rec
+
+
+def test_product_skips_report_when_no_lots(monkeypatch):
+    previous = {"id": "P1", "report_url": ifos.FILES + "old.pdf", "report": {"totox": "8.0"}}
+
+    class FakeHttp:
+        def get(self, url, accept=None, binary=False):
+            if "product?id=P1" in url:
+                return _product_page("Omega Zero", pdf_file=None)
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    parse_calls = []
+    monkeypatch.setattr(ifos, "parse_report", lambda data: parse_calls.append(data) or {})
+
+    rec = ifos.product(FakeHttp(), "P1", previous=previous)
+
+    assert rec["lots"] == 0
+    assert "report_url" not in rec
+    assert "report" not in rec
+    assert parse_calls == []
+
+
+def test_all_brands_stops_early_on_partial_page():
+    def make_brand(idx):
+        return {
+            "BrandId": f"B{idx:03d}",
+            "Name": f"Brand {idx}",
+            "HasIfos": True,
+            "HasIkos": False,
+            "HasIAOS": False,
+        }
+
+    # Partial final page (100 items on page 1, 35 items on page 2) -> stops after page 2.
+    pages_partial = {
+        1: [make_brand(i) for i in range(100)],
+        2: [make_brand(i) for i in range(100, 135)],
+    }
+    requested_partial = []
+
+    class FakeHttpPartial:
+        def get(self, url, accept=None, binary=False):
+            page = int(re.search(r"pageNumber=(\d+)", url).group(1))
+            requested_partial.append(page)
+            if page not in pages_partial:
+                raise AssertionError(f"Should not request page {page}")
+            return json.dumps({"list": pages_partial[page]})
+
+    brands = ifos.all_brands(FakeHttpPartial())
+    assert len(brands) == 135
+    assert requested_partial == [1, 2]
+
+    # Exact multiple of 100 (100 items on page 1, empty page 2) -> stops cleanly on empty list.
+    pages_exact = {
+        1: [make_brand(i) for i in range(100)],
+        2: [],
+    }
+    requested_exact = []
+
+    class FakeHttpExact:
+        def get(self, url, accept=None, binary=False):
+            page = int(re.search(r"pageNumber=(\d+)", url).group(1))
+            requested_exact.append(page)
+            return json.dumps({"list": pages_exact[page]})
+
+    brands_exact = ifos.all_brands(FakeHttpExact())
+    assert len(brands_exact) == 100
+    assert requested_exact == [1, 2]
+
+
+def test_main_reuses_cached_reports_and_supports_refresh_flag(tmp_path, monkeypatch):
+    monkeypatch.setattr(ifos, "ROOT", tmp_path)
+    (tmp_path / ".cache" / "raw").mkdir(parents=True)
+    (tmp_path / "data").mkdir()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    (tmp_path / "data" / "latest.json").write_text(json.dumps({
+        "products": [
+            {
+                "id": "ngemaherrerias:omega-1500:60",
+                "name": "OMEGA 1500 EPA/DHA",
+                "brand": "Gema Herrerías",
+                "offers": [{"shop": "Gema Herrerías", "name": "OMEGA 1500", "fetched_at": now}],
+            },
+        ]
+    }))
+
+    pdf_file = "gema_lot1.pdf"
+    pdf_url = ifos.FILES + pdf_file
+    pdf_requests = []
+    brand_pages = []
+    parse_calls = []
+
+    class FakeHttp:
+        def __init__(self, delay=0.8):
+            pass
+
+        def get(self, url, accept=None, binary=False):
+            if "GetFilteredBrands" in url:
+                page = int(re.search(r"pageNumber=(\d+)", url).group(1))
+                brand_pages.append(page)
+                if page == 1:
+                    return json.dumps({
+                        "list": [
+                            {"BrandId": "GEMA", "Name": "Gema Herrerias S.L.U", "HasIfos": True, "HasIkos": False, "HasIAOS": False},
+                        ]
+                    })
+                raise AssertionError(f"Should stop pagination after partial page 1, got page {page}")
+            if "brand?id=GEMA" in url:
+                return '<a href="/certified-products/product?id=GEMA0001">Omega</a>'
+            if "product?id=GEMA0001" in url:
+                return _product_page("Gema Omega 1500", pdf_file=pdf_file)
+            if url == pdf_url and binary:
+                pdf_requests.append(url)
+                return b"%PDF-gema"
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    monkeypatch.setattr(ifos, "Http", FakeHttp)
+    monkeypatch.setattr(
+        ifos,
+        "parse_report",
+        lambda data: parse_calls.append(data) or {"epa": {"label": 500.0, "measured": 510.0}, "totox": "7.5"},
+    )
+
+    # 1. Cold run: no data/ifos.json -> downloads and parses the PDF once.
+    assert ifos.main([]) == 0
+    assert brand_pages == [1]
+    assert pdf_requests == [pdf_url]
+    assert parse_calls == [b"%PDF-gema"]
+    cold_out = json.loads((tmp_path / "data" / "ifos.json").read_text())
+
+    # 2. Warm run: unchanged report_url -> 0 PDF downloads, 0 parse_report() calls, identical products.
+    pdf_requests.clear()
+    brand_pages.clear()
+    parse_calls.clear()
+    assert ifos.main([]) == 0
+    assert brand_pages == [1]
+    assert pdf_requests == []
+    assert parse_calls == []
+    warm_out = json.loads((tmp_path / "data" / "ifos.json").read_text())
+    assert warm_out["products"] == cold_out["products"]
+    assert warm_out["brands"] == cold_out["brands"]
+
+    # 3. Warm run with --refresh-reports -> forces re-download and re-parse.
+    pdf_requests.clear()
+    brand_pages.clear()
+    parse_calls.clear()
+    assert ifos.main(["--refresh-reports"]) == 0
+    assert brand_pages == [1]
+    assert pdf_requests == [pdf_url]
+    assert parse_calls == [b"%PDF-gema"]
+    refreshed_out = json.loads((tmp_path / "data" / "ifos.json").read_text())
+    assert refreshed_out["products"] == cold_out["products"]
+

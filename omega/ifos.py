@@ -5,6 +5,7 @@ Writes data/ifos.json.
 """
 
 import argparse
+import copy
 import html as htmllib
 import io
 import json
@@ -76,6 +77,8 @@ def all_brands(http):
                 out.append({"id": b["BrandId"], "name": b["Name"].strip(), "norm": norm(b["Name"]),
                             "ifos": bool(b.get("HasIfos")), "ikos": bool(b.get("HasIkos")),
                             "iaos": bool(b.get("HasIAOS"))})
+        if len(lst) < 100:
+            break
         page += 1
     return out
 
@@ -155,7 +158,7 @@ def parse_report(pdf_bytes):
     return out
 
 
-def product(http, pid):
+def product(http, pid, previous=None):
     page = htmllib.unescape(http.get(f"{BASE}/certified-products/product?id={pid}"))
     body = re.sub(r"<style.*?</style>|<script.*?</script>", "", page[page.find("<body"):], flags=re.S)
     txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
@@ -177,10 +180,18 @@ def product(http, pid):
         if lm:
             rec["lot"], rec["expiry"] = lm.group(1).strip(), lm.group(2).strip()
         rec["report_url"] = FILES + quote(f)
-        try:
-            rec["report"] = parse_report(http.get(rec["report_url"], binary=True))
-        except Exception as e:
-            rec["report_error"] = str(e)[:160]
+        if (
+            previous
+            and previous.get("report_url") == rec["report_url"]
+            and previous.get("report")
+            and not previous.get("report_error")
+        ):
+            rec["report"] = copy.deepcopy(previous["report"])
+        else:
+            try:
+                rec["report"] = parse_report(http.get(rec["report_url"], binary=True))
+            except Exception as e:
+                rec["report_error"] = str(e)[:160]
     return rec
 
 
@@ -246,6 +257,7 @@ def _with_program_flags(rec, brand):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--brands", nargs="*", help="registry brand ids to expand (default: matched)")
+    ap.add_argument("--refresh-reports", action="store_true", help="re-download and re-parse all PDF reports")
     args = ap.parse_args(argv)
     http = Http(delay=0.8)
     brands = all_brands(http)
@@ -282,7 +294,8 @@ def main(argv=None):
             continue
         for pid in pids:
             try:
-                rec = product(http, pid)
+                prev_rec = None if args.refresh_reports else previous.get(pid)
+                rec = product(http, pid, previous=prev_rec)
             except Exception as e:
                 print(f"{pid}: {e}", flush=True)
                 if pid in previous:
