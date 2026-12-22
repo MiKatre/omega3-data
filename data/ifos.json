@@ -1,1460 +1,2736 @@
 {
- "fetched_at": "2026-12-21T11:44:46+00:00",
+ "fetched_at": "2026-12-22T10:48:27+00:00",
  "brands": [
   {
    "id": "PLLF",
-   "name": "+LIFE"
+   "name": "+LIFE",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AMBW",
-   "name": "A M B Well Inc."
+   "name": "A M B Well Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ABDI",
-   "name": "Abdi Ibrahim Ilac San. ve Tic. A.S"
+   "name": "Abdi Ibrahim Ilac San. ve Tic. A.S",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ADAN",
-   "name": "ADA Industria de Alimentos Ltda (ADA Nutraceuticals)"
+   "name": "ADA Industria de Alimentos Ltda (ADA Nutraceuticals)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AGOI",
-   "name": "AG1 EU Enterprise Limited"
+   "name": "AG1 EU Enterprise Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ALSK",
-   "name": "AlaskOmega"
+   "name": "AlaskOmega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AWBC",
-   "name": "All Wealth Beauty Concept Co., Ltd"
+   "name": "All Wealth Beauty Concept Co., Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ALFM",
-   "name": "Alma Farmacie"
+   "name": "Alma Farmacie",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ALTA",
-   "name": "Altra Health Inc."
+   "name": "Altra Health Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AMPP",
-   "name": "Amplecare Pharmaceutical Pty Ltd"
+   "name": "Amplecare Pharmaceutical Pty Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ANEW",
-   "name": "Anew"
+   "name": "Anew",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ANHO",
-   "name": "anhoa"
+   "name": "anhoa",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PLEO",
-   "name": "Aquaomega"
+   "name": "Aquaomega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ARBE",
-   "name": "Arbee Biomarine Extracts Pvt Ltd."
+   "name": "Arbee Biomarine Extracts Pvt Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ARKT",
-   "name": "Arktiqa Naturals"
+   "name": "Arktiqa Naturals",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ARSP",
-   "name": "Ars Pharmae"
+   "name": "Ars Pharmae",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ATPL",
-   "name": "Athletic Therapeutic Pharma (ATP Lab)"
+   "name": "Athletic Therapeutic Pharma (ATP Lab)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AUSP",
-   "name": "AUSupreme"
+   "name": "AUSupreme",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "AVAN",
-   "name": "Avance"
+   "name": "Avance",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BARE",
-   "name": "Bare Biology Ltd."
+   "name": "Bare Biology Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BPFN",
-   "name": "Bare Performance Nutrition"
+   "name": "Bare Performance Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BARL",
-   "name": "Barlean's"
+   "name": "Barlean's",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BASE",
-   "name": "BASE"
+   "name": "BASE",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BAYR",
-   "name": "Bayer Healthcare Limited"
+   "name": "Bayer Healthcare Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BELV",
-   "name": "Believe Supplements"
+   "name": "Believe Supplements",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BEBI",
-   "name": "Better Bioscience"
+   "name": "Better Bioscience",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BYVT",
-   "name": "Beyond Vitamins"
+   "name": "Beyond Vitamins",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BFIT",
-   "name": "B-Fit"
+   "name": "B-Fit",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BIGE",
-   "name": "Bigens"
+   "name": "Bigens",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BIOH",
-   "name": "BIO-H"
+   "name": "BIO-H",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "BHNY",
-   "name": "BioHarmony"
+   "name": "BioHarmony",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BITN",
-   "name": "BioTRUST Nutrition"
+   "name": "BioTRUST Nutrition",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "BOWL",
-   "name": "Biowell"
+   "name": "Biowell",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "BLKC",
-   "name": "Blackmores China Co., Ltd."
+   "name": "Blackmores China Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BSTR",
-   "name": "Blue Star Nutraceuticals"
+   "name": "Blue Star Nutraceuticals",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CAOC",
-   "name": "BNM"
+   "name": "BNM",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BRRW",
-   "name": "Branraw Co., Ltd"
+   "name": "Branraw Co., Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BRIE",
-   "name": "brieye®"
+   "name": "brieye®",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BVRE",
-   "name": "BVREMIERE"
+   "name": "BVREMIERE",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BWEL",
-   "name": "Bwell"
+   "name": "Bwell",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BYHE",
-   "name": "BYHEALTH"
+   "name": "BYHEALTH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "BYHH",
-   "name": "BYHEALTH"
+   "name": "BYHEALTH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CINM",
-   "name": "C.I. Naturmega S.A."
+   "name": "C.I. Naturmega S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "CCOM",
-   "name": "Cambridge Commodities"
+   "name": "Cambridge Commodities",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CPRV",
-   "name": "CanPrev Natural Health Products Ltd."
+   "name": "CanPrev Natural Health Products Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CRLL",
-   "name": "Carlson Nutritional Supplements"
+   "name": "Carlson Nutritional Supplements",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "CTLO",
-   "name": "Catalo Natural Health Science Inc."
+   "name": "Catalo Natural Health Science Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "CENI",
-   "name": "Central Nutrition Industria, Comercio, Importacao E Exportacao LTDA"
+   "name": "Central Nutrition Industria, Comercio, Importacao E Exportacao LTDA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CERN",
-   "name": "Certified Naturals"
+   "name": "Certified Naturals",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CHST",
-   "name": "Child Story Nutrition Inc."
+   "name": "Child Story Nutrition Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "CHKA",
-   "name": "Cho and Kang"
+   "name": "Cho and Kang",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CMRC",
-   "name": "Coco March"
+   "name": "Coco March",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "COBI",
-   "name": "Comgle Biomedical Co., Ltd."
+   "name": "Comgle Biomedical Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CTTL",
-   "name": "Coretrition Technology Limited"
+   "name": "Coretrition Technology Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CPKI",
-   "name": "CPTKING"
+   "name": "CPTKING",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CREN",
-   "name": "CreNeuroS"
+   "name": "CreNeuroS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CYTO",
-   "name": "Cyto-Matrix"
+   "name": "Cyto-Matrix",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DABI",
-   "name": "Daiken Biomedical Co., Ltd."
+   "name": "Daiken Biomedical Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "DLSP",
-   "name": "Dark Lab Suplementos"
+   "name": "Dark Lab Suplementos",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DVLT",
-   "name": "DaVinci Laboratories"
+   "name": "DaVinci Laboratories",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DDRP",
-   "name": "Ddrops Company"
+   "name": "Ddrops Company",
+   "ifos": false,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "DSAU",
-   "name": "Dermofarm S.A.U"
+   "name": "Dermofarm S.A.U",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTBX",
-   "name": "Devotion International Co., Ltd. (VITABOX®)"
+   "name": "Devotion International Co., Ltd. (VITABOX®)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DINA",
-   "name": "Dinamis"
+   "name": "Dinamis",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DCHK",
-   "name": "Doctor Check"
+   "name": "Doctor Check",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DRSP",
-   "name": "Doctor Spanholtz GmbH"
+   "name": "Doctor Spanholtz GmbH",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "DRCH",
-   "name": "Doctor's Choice"
+   "name": "Doctor's Choice",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DFIT",
-   "name": "Doctor's Formulas Menarini Hellas S.A"
+   "name": "Doctor's Formulas Menarini Hellas S.A",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DOCT",
-   "name": "Doctors Group"
+   "name": "Doctors Group",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DFNG",
-   "name": "Dong Fang You Xuan (Beijing) Technology Co., Ltd."
+   "name": "Dong Fang You Xuan (Beijing) Technology Co., Ltd.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "DOTE",
-   "name": "doTERRA do Brasil Ltda"
+   "name": "doTERRA do Brasil Ltda",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DRID",
-   "name": "DR IND. E COM. IMP. EXP. DE ALIM. LTDA"
+   "name": "DR IND. E COM. IMP. EXP. DE ALIM. LTDA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PAHS",
-   "name": "Dr. Brian"
+   "name": "Dr. Brian",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DRNM",
-   "name": "Dr+ Nom"
+   "name": "Dr+ Nom",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "DUAL",
-   "name": "Dua + Labs"
+   "name": "Dua + Labs",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EVPH",
-   "name": "EasyVit Pharmaceuticals BV"
+   "name": "EasyVit Pharmaceuticals BV",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "ECOV",
-   "name": "Ecovik ApS"
+   "name": "Ecovik ApS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ENRV",
-   "name": "Enervit S.p.A."
+   "name": "Enervit S.p.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EPAX",
-   "name": "EPAX Norway AS"
+   "name": "EPAX Norway AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EGLO",
-   "name": "Epigenetic Labs, LLC DBA Organixx"
+   "name": "Epigenetic Labs, LLC DBA Organixx",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EPSM",
-   "name": "Epsilon Health"
+   "name": "Epsilon Health",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EQUA",
-   "name": "Equaliv Pharma Indústria, Comércio e Distribuição"
+   "name": "Equaliv Pharma Indústria, Comércio e Distribuição",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ERBA",
-   "name": "Erba Vita Group S.p.A."
+   "name": "Erba Vita Group S.p.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ESIS",
-   "name": "ESI srl"
+   "name": "ESI srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ESSN",
-   "name": "Essential Nutrition"
+   "name": "Essential Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ETSP",
-   "name": "Ethic Sport"
+   "name": "Ethic Sport",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ETLS",
-   "name": "Ethos Labs SRL"
+   "name": "Ethos Labs SRL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ENHP",
-   "name": "Everydae"
+   "name": "Everydae",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "EVBS",
-   "name": "Evidence Based Supplements"
+   "name": "Evidence Based Supplements",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PESN",
-   "name": "Farmacia Personale Ltda"
+   "name": "Farmacia Personale Ltda",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FRMA",
-   "name": "Farmavita Ilac A.S."
+   "name": "Farmavita Ilac A.S.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FAVR",
-   "name": "Favron Ilac Kimya San.Ve Tic.A.S"
+   "name": "Favron Ilac Kimya San.Ve Tic.A.S",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FEMM",
-   "name": "FEMME 40+"
+   "name": "FEMME 40+",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FENB",
-   "name": "Fengjie Biomedical Co., Ltd."
+   "name": "Fengjie Biomedical Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FPIT",
-   "name": "Fitopreparatori Italiani"
+   "name": "Fitopreparatori Italiani",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FJLL",
-   "name": "Fjord Labs Limited"
+   "name": "Fjord Labs Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FJOD",
-   "name": "Fjorda AS"
+   "name": "Fjorda AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FMWC",
-   "name": "FMW Corp."
+   "name": "FMW Corp.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "FSCS",
-   "name": "Food Studio Complements, S.L."
+   "name": "Food Studio Complements, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FOYE",
-   "name": "FoYes"
+   "name": "FoYes",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FOAU",
-   "name": "fruit of ayu"
+   "name": "fruit of ayu",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "FGSS",
-   "name": "FullGas Sport, S.L."
+   "name": "FullGas Sport, S.L.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "FNCT",
-   "name": "funcare of taiwan co., ltd."
+   "name": "funcare of taiwan co., ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GCRO",
-   "name": "GC Rieber VivoMega AS"
+   "name": "GC Rieber VivoMega AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GEMA",
-   "name": "Gema Herrerias S.L.U"
+   "name": "Gema Herrerias S.L.U",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "3LEG",
-   "name": "GeZhi Biomedical Ltd."
+   "name": "GeZhi Biomedical Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GFTO",
-   "name": "Gfto ® Gift From The Ocean"
+   "name": "Gfto ® Gift From The Ocean",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GJAV",
-   "name": "GJAV"
+   "name": "GJAV",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GBLS",
-   "name": "Global Suplementos"
+   "name": "Global Suplementos",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GNCG",
-   "name": "GNC Global"
+   "name": "GNC Global",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GNCC",
-   "name": "GNC Hong Kong Limited"
+   "name": "GNC Hong Kong Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "GLDO",
-   "name": "Golden Omega S.A."
+   "name": "Golden Omega S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GDLK",
-   "name": "Goldlake"
+   "name": "Goldlake",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GHPL",
-   "name": "Good Health Products Ltd"
+   "name": "Good Health Products Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "GRTA",
-   "name": "GRUPO TAPAJOS"
+   "name": "GRUPO TAPAJOS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HAOP",
-   "name": "HAO PET"
+   "name": "HAO PET",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HAVE",
-   "name": "Haver Farma Ilac AS"
+   "name": "Haver Farma Ilac AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HAVL",
-   "name": "havliv"
+   "name": "havliv",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "CLVR",
-   "name": "HC Clover Productos y Servicios S.L."
+   "name": "HC Clover Productos y Servicios S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "H1ST",
-   "name": "Health First"
+   "name": "Health First",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HEFO",
-   "name": "Health Formula"
+   "name": "Health Formula",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HLBC",
-   "name": "Health Leader Biomedical Co., Ltd"
+   "name": "Health Leader Biomedical Co., Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HRCL",
-   "name": "Heracles"
+   "name": "Heracles",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HHHH",
-   "name": "Hong Kong Healthcare & HeartBioTech Co., Limited"
+   "name": "Hong Kong Healthcare & HeartBioTech Co., Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HSNS",
-   "name": "HSN - Harrison Sport Nutrition S.L."
+   "name": "HSN - Harrison Sport Nutrition S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HUPH",
-   "name": "Huatai Pharma Inc."
+   "name": "Huatai Pharma Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HPCP",
-   "name": "Humanwell PuraCap Pharmaceuticals (Wuhan) Co., Ltd."
+   "name": "Humanwell PuraCap Pharmaceuticals (Wuhan) Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HHRH",
-   "name": "Hunan Hot Rule Health Technology Co., Ltd."
+   "name": "Hunan Hot Rule Health Technology Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "HURR",
-   "name": "Hurra"
+   "name": "Hurra",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "IDNN",
-   "name": "IDN"
+   "name": "IDN",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "IGLT",
-   "name": "Igennus Healthcare Nutrition"
+   "name": "Igennus Healthcare Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "IICA",
-   "name": "Indcaps Industria e Comercio de Produtos Alimenticios Ltda"
+   "name": "Indcaps Industria e Comercio de Produtos Alimenticios Ltda",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "INWE",
-   "name": "Inessa Wellness"
+   "name": "Inessa Wellness",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "INNP",
-   "name": "Innopharm"
+   "name": "Innopharm",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "IVAP",
-   "name": "InnovaPharma SRL"
+   "name": "InnovaPharma SRL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "INVX",
-   "name": "InnovixLabs"
+   "name": "InnovixLabs",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "IOGE",
-   "name": "iO.GENIX NUTRITION"
+   "name": "iO.GENIX NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "JHBI",
-   "name": "J&H Bio Co. Ltd."
+   "name": "J&H Bio Co. Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "JZAO",
-   "name": "J.zao"
+   "name": "J.zao",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "JAMN",
-   "name": "Jamieson"
+   "name": "Jamieson",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "JHAI",
-   "name": "Jiangsu Hainekon Biotechnology Co. Ltd."
+   "name": "Jiangsu Hainekon Biotechnology Co. Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "JINF",
-   "name": "Jinan Falanxiu Biological Engineering Co., Ltd"
+   "name": "Jinan Falanxiu Biological Engineering Co., Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "KDPH",
-   "name": "KD Pharma Group™ S.A."
+   "name": "KD Pharma Group™ S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "KEFM",
-   "name": "Keforma"
+   "name": "Keforma",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KERN",
-   "name": "Kern Pharma"
+   "name": "Kern Pharma",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KIDO",
-   "name": "KINGDOMWAY"
+   "name": "KINGDOMWAY",
+   "ifos": false,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "KINO",
-   "name": "KinOmega Biopharm Inc."
+   "name": "KinOmega Biopharm Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KION",
-   "name": "Kion, LLC"
+   "name": "Kion, LLC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KNHC",
-   "name": "KN.Healthcare Biosciences Co., Limited"
+   "name": "KN.Healthcare Biosciences Co., Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KOBH",
-   "name": "Kobho Labs"
+   "name": "Kobho Labs",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KOIS",
-   "name": "Koisun"
+   "name": "Koisun",
+   "ifos": false,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "KNRC",
-   "name": "Korea Nutrition Research Center (KNRC)"
+   "name": "Korea Nutrition Research Center (KNRC)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KRES",
-   "name": "Kress Farmaceutica S.A."
+   "name": "Kress Farmaceutica S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KUCL",
-   "name": "KUKA & CHIC S.L."
+   "name": "KUKA & CHIC S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "KZUF",
-   "name": "Kzufy"
+   "name": "Kzufy",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LABO",
-   "name": "LABO Nutrition"
+   "name": "LABO Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LBCT",
-   "name": "Laboratorio Catarinense LTDA"
+   "name": "Laboratorio Catarinense LTDA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LDCN",
-   "name": "Laboratorio de Complementos Nutricionales, S.L."
+   "name": "Laboratorio de Complementos Nutricionales, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LIFO",
-   "name": "Life & Food Inc"
+   "name": "Life & Food Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LEXT",
-   "name": "Life Extension"
+   "name": "Life Extension",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LFPR",
-   "name": "LIFE PRO NUTRITION"
+   "name": "LIFE PRO NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LIPH",
-   "name": "Lifeline Pharma AS"
+   "name": "Lifeline Pharma AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LTUM",
-   "name": "Little Umbrella Limited"
+   "name": "Little Umbrella Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LOGF",
-   "name": "Longify"
+   "name": "Longify",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LOSO",
-   "name": "LOSOKI®"
+   "name": "LOSOKI®",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LUBM",
-   "name": "Luhua Biomarine(Shandong)Co.,Ltd"
+   "name": "Luhua Biomarine(Shandong)Co.,Ltd",
+   "ifos": false,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "LRKY",
-   "name": "Lurky"
+   "name": "Lurky",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MAGP",
-   "name": "MAG"
+   "name": "MAG",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MAIV",
-   "name": "Maiova"
+   "name": "Maiova",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MRTT",
-   "name": "MarathonTime"
+   "name": "MarathonTime",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MVZF",
-   "name": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group"
+   "name": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MNSA",
-   "name": "MARTÍNEZ NIETO, S.A."
+   "name": "MARTÍNEZ NIETO, S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MASM",
-   "name": "Masmusculo"
+   "name": "Masmusculo",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MAXN",
-   "name": "Maxinutri Laboratório Nutraceutico"
+   "name": "Maxinutri Laboratório Nutraceutico",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MEIN",
-   "name": "Mederi Integrative Nutrition"
+   "name": "Mederi Integrative Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MDPH",
-   "name": "Medipharm Corp"
+   "name": "Medipharm Corp",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MEGD",
-   "name": "MegaGold"
+   "name": "MegaGold",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MNCR",
-   "name": "Menacor"
+   "name": "Menacor",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MTBG",
-   "name": "Metagenics Belgium BV"
+   "name": "Metagenics Belgium BV",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MBLL",
-   "name": "Mindbyte Labs Ltd"
+   "name": "Mindbyte Labs Ltd",
+   "ifos": false,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "DRAR",
-   "name": "Mio"
+   "name": "Mio",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MSNT",
-   "name": "Misung Nutrition Co., Ltd."
+   "name": "Misung Nutrition Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MITO",
-   "name": "MitoQ Limited"
+   "name": "MitoQ Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MOMT",
-   "name": "Momentous"
+   "name": "Momentous",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MUTD",
-   "name": "Muted"
+   "name": "Muted",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MYRM",
-   "name": "MyRemedium"
+   "name": "MyRemedium",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NSPA",
-   "name": "Named S.r.l."
+   "name": "Named S.r.l.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NSPO",
-   "name": "Namedsport srl"
+   "name": "Namedsport srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NAEN",
-   "name": "Natalben"
+   "name": "Natalben",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NAGN",
-   "name": "Naturagen Ilac Kozmetik Gida San. Ve Tic.A.S"
+   "name": "Naturagen Ilac Kozmetik Gida San. Ve Tic.A.S",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NFCT",
-   "name": "Natural Factors"
+   "name": "Natural Factors",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NANU",
-   "name": "Natural Nutrition"
+   "name": "Natural Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NATI",
-   "name": "Naturalis Inc"
+   "name": "Naturalis Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NATU",
-   "name": "Naturell"
+   "name": "Naturell",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NATG",
-   "name": "Naturlifes Group Inc"
+   "name": "Naturlifes Group Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NISN",
-   "name": "Natusvita Indústria de Suplementos Nutricionais"
+   "name": "Natusvita Indústria de Suplementos Nutricionais",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NEEX",
-   "name": "Neuralex"
+   "name": "Neuralex",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NEWL",
-   "name": "New Life EFA"
+   "name": "New Life EFA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NWCL",
-   "name": "Newscience Chile"
+   "name": "Newscience Chile",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "NWMX",
-   "name": "Newscience Mexico"
+   "name": "Newscience Mexico",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NWPR",
-   "name": "Newscience Peru"
+   "name": "Newscience Peru",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NWLL",
-   "name": "Newscience USA"
+   "name": "Newscience USA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NHTG",
-   "name": "NHT Global, Inc."
+   "name": "NHT Global, Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NJHB",
-   "name": "Niang Jia Healthcare Biotech"
+   "name": "Niang Jia Healthcare Biotech",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SMTC",
-   "name": "Nlize Co. Ltd."
+   "name": "Nlize Co. Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NOBL",
-   "name": "Nobel Ilac"
+   "name": "Nobel Ilac",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NOME",
-   "name": "Noromega"
+   "name": "Noromega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO",
-   "name": "Norsan GmbH"
+   "name": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NVCN",
-   "name": "Novacon Life Biotechnology Co., Ltd."
+   "name": "Novacon Life Biotechnology Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NVPN",
-   "name": "NovasPure Nutrition Inc."
+   "name": "NovasPure Nutrition Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NVSA",
-   "name": "NovoSana (Taicang) Co., Ltd."
+   "name": "NovoSana (Taicang) Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NOWC",
-   "name": "NOW"
+   "name": "NOW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NSPE",
-   "name": "Nu Skin Products Europe BV"
+   "name": "Nu Skin Products Europe BV",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUAB",
-   "name": "Nua Biological Innovations, S.L."
+   "name": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUHA",
-   "name": "NUHAIM"
+   "name": "NUHAIM",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUMA",
-   "name": "NuMedica"
+   "name": "NuMedica",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NULA",
-   "name": "Nuotelande"
+   "name": "Nuotelande",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTBT",
-   "name": "Nutrabetter®"
+   "name": "Nutrabetter®",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTGP",
-   "name": "NUTRAGROUP"
+   "name": "NUTRAGROUP",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUTE",
-   "name": "Nutralie"
+   "name": "Nutralie",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUTA",
-   "name": "NUTRATA"
+   "name": "NUTRATA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NBTA",
-   "name": "Nutribiotica SL"
+   "name": "Nutribiotica SL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTRC",
-   "name": "NUTRICA LTD"
+   "name": "NUTRICA LTD",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTCS",
-   "name": "Nutricionate SL"
+   "name": "Nutricionate SL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTRD",
-   "name": "Nutridom"
+   "name": "Nutridom",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUFM",
-   "name": "Nutrifarma"
+   "name": "Nutrifarma",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUTY",
-   "name": "Nutrify"
+   "name": "Nutrify",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NLYA",
-   "name": "Nutrileya Inc."
+   "name": "Nutrileya Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NPUR",
-   "name": "Nutripur Inc."
+   "name": "Nutripur Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NUBA",
-   "name": "Nutrition Balance"
+   "name": "Nutrition Balance",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NTSD",
-   "name": "NUTRITION STANDARD"
+   "name": "NUTRITION STANDARD",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NYO3",
-   "name": "NYO3 INTERNATIONAL AS"
+   "name": "NYO3 INTERNATIONAL AS",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "NYTL",
-   "name": "Nyuvitas Technology Limited"
+   "name": "Nyuvitas Technology Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "NZOR",
-   "name": "NZ Origin"
+   "name": "NZ Origin",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "OMAP",
-   "name": "Omapure"
+   "name": "Omapure",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "OVIA",
-   "name": "OmegaVia"
+   "name": "OmegaVia",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "ONEM",
-   "name": "One' s Member"
+   "name": "One' s Member",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "OREN",
-   "name": "Or1gen"
+   "name": "Or1gen",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ORNT",
-   "name": "Orange Naturals"
+   "name": "Orange Naturals",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ORZK",
-   "name": "Orzaks Ilac ve Kimya Sanayi Tic. A.S."
+   "name": "Orzaks Ilac ve Kimya Sanayi Tic. A.S.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "OSTV",
-   "name": "OstroVit sp. z o.o."
+   "name": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ORNR",
-   "name": "Our Nutri"
+   "name": "Our Nutri",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PANV",
-   "name": "Panvel Farmacias"
+   "name": "Panvel Farmacias",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PERM",
-   "name": "PERMANENTE FARMACIAS"
+   "name": "PERMANENTE FARMACIAS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PNZL",
-   "name": "Pharma New Zealand PNZ Limited（Phatma®️）"
+   "name": "Pharma New Zealand PNZ Limited（Phatma®️）",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PLOP",
-   "name": "PharmaSuisse"
+   "name": "PharmaSuisse",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PHTC",
-   "name": "Pharmatech AS"
+   "name": "Pharmatech AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PHWI",
-   "name": "PharmaWin S.r.l."
+   "name": "PharmaWin S.r.l.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PIFT",
-   "name": "PINK FIT"
+   "name": "PINK FIT",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PLRS",
-   "name": "Polaris"
+   "name": "Polaris",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "PRLG",
-   "name": "Primalg"
+   "name": "Primalg",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PRMA",
-   "name": "Primia"
+   "name": "Primia",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PRON",
-   "name": "pro nutrition"
+   "name": "pro nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PROA",
-   "name": "Proaction Srl"
+   "name": "Proaction Srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PRMO",
-   "name": "PromoPharma SPA"
+   "name": "PromoPharma SPA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PROT",
-   "name": "Protherapix Sdn Bhd"
+   "name": "Protherapix Sdn Bhd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PUOR",
-   "name": "Puori, Inc"
+   "name": "Puori, Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURP",
-   "name": "Pure Pharma S.R.L."
+   "name": "Pure Pharma S.R.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "DUTO",
-   "name": "Pure Research"
+   "name": "Pure Research",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PRSC",
-   "name": "Pure Science"
+   "name": "Pure Science",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "PRED",
-   "name": "Pure Science Ecuador"
+   "name": "Pure Science Ecuador",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURB",
-   "name": "Purevitality Botanicals Inc."
+   "name": "Purevitality Botanicals Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PZEN",
-   "name": "PUREZEN"
+   "name": "PUREZEN",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO",
-   "name": "Puro Omega"
+   "name": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "RADL",
-   "name": "RAIA DROGASIL S.A."
+   "name": "RAIA DROGASIL S.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "RANU",
-   "name": "Rational Nutrition LLC"
+   "name": "Rational Nutrition LLC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "REDG",
-   "name": "RedDog"
+   "name": "RedDog",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "RNWL",
-   "name": "Renew Life Formulas, LLC"
+   "name": "Renew Life Formulas, LLC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "RTUA",
-   "name": "Rituária"
+   "name": "Rituária",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "STAR",
-   "name": "Saintstar"
+   "name": "Saintstar",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SALU",
-   "name": "Salugea"
+   "name": "Salugea",
+   "ifos": false,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "SAOM",
-   "name": "SanOmega E&E AS"
+   "name": "SanOmega E&E AS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SCIG",
-   "name": "SCIGOWELL"
+   "name": "SCIGOWELL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SEAC",
-   "name": "Seacome Limited"
+   "name": "Seacome Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SHVM",
-   "name": "SENHORA VITAMINA"
+   "name": "SENHORA VITAMINA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SFHM",
-   "name": "SFH Marine Ingredient"
+   "name": "SFH Marine Ingredient",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SHHO",
-   "name": "Shan Ho Co., Ltd."
+   "name": "Shan Ho Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SKMB",
-   "name": "Shandong Kangjing Marine Bioengineering Co.,Ltd"
+   "name": "Shandong Kangjing Marine Bioengineering Co.,Ltd",
+   "ifos": false,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "SHYP",
-   "name": "Shandong Yuwang Pharmaceutical Co., Ltd."
+   "name": "Shandong Yuwang Pharmaceutical Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SAID",
-   "name": "Shanghai Aiyisheng Industrial Development Co. Ltd"
+   "name": "Shanghai Aiyisheng Industrial Development Co. Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SHTY",
-   "name": "SHITEYANG"
+   "name": "SHITEYANG",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SFNR",
-   "name": "Sifar Nutra S.r.l."
+   "name": "Sifar Nutra S.r.l.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SKNY",
-   "name": "Skuny Bioscience Co., Ltd."
+   "name": "Skuny Bioscience Co., Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "SOCD",
-   "name": "Sociedad Comercializadora NLS Nutraline Suplement Limitada"
+   "name": "Sociedad Comercializadora NLS Nutraline Suplement Limitada",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SOLU",
-   "name": "Solutex GC"
+   "name": "Solutex GC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "SOTE",
-   "name": "Soome Tervisetooted OÜ"
+   "name": "Soome Tervisetooted OÜ",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SOCP",
-   "name": "Sorocaps Industria Farmaceutica Ltda"
+   "name": "Sorocaps Industria Farmaceutica Ltda",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SOVA",
-   "name": "Sorvagen"
+   "name": "Sorvagen",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SPFL",
-   "name": "Spoonful Corp."
+   "name": "Spoonful Corp.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SPRT",
-   "name": "Sports Research"
+   "name": "Sports Research",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "SPRI",
-   "name": "SpringLeaf"
+   "name": "SpringLeaf",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SUOM",
-   "name": "STR Global Group Oy"
+   "name": "STR Global Group Oy",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SUMB",
-   "name": "SummitBio Corporation"
+   "name": "SummitBio Corporation",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SUMR",
-   "name": "Surmerrykids"
+   "name": "Surmerrykids",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SWIT",
-   "name": "Swisse Italia (Health and Happiness Italy S.r.l.)"
+   "name": "Swisse Italia (Health and Happiness Italy S.r.l.)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SWPL",
-   "name": "Swisse Wellness Pty Ltd"
+   "name": "Swisse Wellness Pty Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TBIS",
-   "name": "TAB Ilac Sanayi A.S."
+   "name": "TAB Ilac Sanayi A.S.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TSGH",
-   "name": "Tasly Great Health"
+   "name": "Tasly Great Health",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TLIT",
-   "name": "The littles"
+   "name": "The littles",
+   "ifos": true,
+   "ikos": false,
+   "iaos": true
   },
   {
    "id": "PSRL",
-   "name": "The Protein Lab SRL"
+   "name": "The Protein Lab SRL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "THVS",
-   "name": "THE VITAMIN SHOPPE"
+   "name": "THE VITAMIN SHOPPE",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TWPT",
-   "name": "The Wellness Project"
+   "name": "The Wellness Project",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "THRA",
-   "name": "Theralogix, LLC"
+   "name": "Theralogix, LLC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "THPT",
-   "name": "Think Pets"
+   "name": "Think Pets",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TRSO",
-   "name": "TRUESOURCE"
+   "name": "TRUESOURCE",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "TSNU",
-   "name": "Tsunami Nutrition SRL"
+   "name": "Tsunami Nutrition SRL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UGAN",
-   "name": "U.G.A. Nutraceuticals Srl"
+   "name": "U.G.A. Nutraceuticals Srl",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "UGNI",
-   "name": "UGN International Functional Nutrition Co. , Limited"
+   "name": "UGN International Functional Nutrition Co. , Limited",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ULNA",
-   "name": "Uloter Natural Health Inc."
+   "name": "Uloter Natural Health Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ULBR",
-   "name": "Ultra Bandz LLC."
+   "name": "Ultra Bandz LLC.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UNAG",
-   "name": "UndoAge"
+   "name": "UndoAge",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UBNG",
-   "name": "Unicorn Brands Ltd (Nutrition Geeks)"
+   "name": "Unicorn Brands Ltd (Nutrition Geeks)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UNIF",
-   "name": "UNIFABRA"
+   "name": "UNIFABRA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UNIL",
-   "name": "Unilife Vitamins"
+   "name": "Unilife Vitamins",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "UOPY",
-   "name": "UOPYI"
+   "name": "UOPYI",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "USPN",
-   "name": "US Pharmatech NV Inc."
+   "name": "US Pharmatech NV Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VVPS",
-   "name": "Velavit Vitamin Pazarlama Sanayi ve Ticaret Anonim Şirketi"
+   "name": "Velavit Vitamin Pazarlama Sanayi ve Ticaret Anonim Şirketi",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VENA",
-   "name": "VENATURA SAGLIK ÜRÜNLERI TICARET VE SANAYI ANONIM SIRKETI"
+   "name": "VENATURA SAGLIK ÜRÜNLERI TICARET VE SANAYI ANONIM SIRKETI",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VETW",
-   "name": "Vetwish"
+   "name": "Vetwish",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VHVI",
-   "name": "Vhita"
+   "name": "Vhita",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VINU",
-   "name": "VIBE Nutraceuticals, SL"
+   "name": "VIBE Nutraceuticals, SL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VNBS",
-   "name": "Vinabas Formulations SL (IVB Wellness)"
+   "name": "Vinabas Formulations SL (IVB Wellness)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VIIC",
-   "name": "Vinsic"
+   "name": "Vinsic",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "VESY",
-   "name": "VitaEsynce"
+   "name": "VitaEsynce",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VFNX",
-   "name": "Vitafenix Ilaç Gida Takviyeleri A.S."
+   "name": "Vitafenix Ilaç Gida Takviyeleri A.S.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTA4",
-   "name": "Vitafor"
+   "name": "Vitafor",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "VTPL",
-   "name": "Vital Planet, LLC"
+   "name": "Vital Planet, LLC",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTBS",
-   "name": "Vitalbliss"
+   "name": "Vitalbliss",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTRM",
-   "name": "VitalRemedyMD Inc"
+   "name": "VitalRemedyMD Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VITW",
-   "name": "Vitamin Way Nutrition"
+   "name": "Vitamin Way Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VILI",
-   "name": "VitaminLife®"
+   "name": "VitaminLife®",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTPR",
-   "name": "VitaminPure"
+   "name": "VitaminPure",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTNN",
-   "name": "Vitanna"
+   "name": "Vitanna",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VIPA",
-   "name": "VITAPAW"
+   "name": "VITAPAW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VIPH",
-   "name": "Vitas Pharma International SRL"
+   "name": "Vitas Pharma International SRL",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VITE",
-   "name": "Viteba"
+   "name": "Viteba",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VTRB",
-   "name": "Vitoria Biosciences"
+   "name": "Vitoria Biosciences",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VITS",
-   "name": "Vits"
+   "name": "Vits",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VIVN",
-   "name": "Viva Naturals Inc."
+   "name": "Viva Naturals Inc.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "VVAP",
-   "name": "Viva Pharmaceutical Inc."
+   "name": "Viva Pharmaceutical Inc.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VOCU",
-   "name": "VOCUR®"
+   "name": "VOCUR®",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WESA",
-   "name": "WE Salus srl"
+   "name": "WE Salus srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WEBB",
-   "name": "Webber Naturals"
+   "name": "Webber Naturals",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WEBO",
-   "name": "WEBOTANIX"
+   "name": "WEBOTANIX",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WETM",
-   "name": "Weetamin"
+   "name": "Weetamin",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WEIN",
-   "name": "Weider Nutrition"
+   "name": "Weider Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WEBT",
-   "name": "Wellbest"
+   "name": "Wellbest",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WELC",
-   "name": "Wellcare-Ilko Ilac San. ve Tic. A.S."
+   "name": "Wellcare-Ilko Ilac San. ve Tic. A.S.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WLNX",
-   "name": "Wellnex Solutions"
+   "name": "Wellnex Solutions",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WEPL",
-   "name": "WELLPLUS"
+   "name": "WELLPLUS",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WHCC",
-   "name": "WHC Labs BV"
+   "name": "WHC Labs BV",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "WLPL",
-   "name": "Wright Life Pharmaceutical Limited"
+   "name": "Wright Life Pharmaceutical Limited",
+   "ifos": true,
+   "ikos": true,
+   "iaos": false
   },
   {
    "id": "XSPB",
-   "name": "Xiamen SeaPulse Biotech Co.,Ltd."
+   "name": "Xiamen SeaPulse Biotech Co.,Ltd.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "XYMO",
-   "name": "Xymogen"
+   "name": "Xymogen",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "YAMA",
-   "name": "Yamamoto S.P.A."
+   "name": "Yamamoto S.P.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "YNGV",
-   "name": "Youngevity"
+   "name": "Youngevity",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZHPR",
-   "name": "zanhuo pro+"
+   "name": "zanhuo pro+",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZENE",
-   "name": "Zenement"
+   "name": "Zenement",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZENT",
-   "name": "Zentrum"
+   "name": "Zentrum",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZJKB",
-   "name": "Zhejiang Keming Biopharmaceuticals Co., Ltd"
+   "name": "Zhejiang Keming Biopharmaceuticals Co., Ltd",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZJNB",
-   "name": "ZHEJIANG NORBIDAR BIOMEDICINE CO., LTD."
+   "name": "ZHEJIANG NORBIDAR BIOMEDICINE CO., LTD.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZPVT",
-   "name": "ZIPVIT"
+   "name": "ZIPVIT",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "ZZEN",
-   "name": "ZZEN LABS, S.L."
+   "name": "ZZEN LABS, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   }
  ],
  "products": [
+  {
+   "id": "NOWC0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
+   "name": "NOW Ultra 97% Omega-3 Fish Oil",
+   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 18,
+   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
+   "lot": "26091667",
+   "expiry": "Jul 15, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
+   "report": {
+    "epa": {
+     "label": 670.0,
+     "measured": 700.0
+    },
+    "dha": {
+     "label": 435.0,
+     "measured": 462.0
+    },
+    "total_o3": {
+     "label": 1230.0,
+     "measured": 1246.0
+    },
+    "totox": "12.6",
+    "peroxide": "1.4",
+    "anisidine": "9.8",
+    "acid_value": "0.44",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.42"
+   },
+   "brand_id": "NOWC",
+   "brand": "NOW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NOWC0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
+   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
+   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 1,
+   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
+   "lot": "26011668",
+   "expiry": "Aug 09, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
+   "report": {
+    "epa": {
+     "label": 1005.0,
+     "measured": 1062.0
+    },
+    "totox": "10.3",
+    "peroxide": "3.0",
+    "anisidine": "4.3",
+    "acid_value": "0.10",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.07"
+   },
+   "brand_id": "NOWC",
+   "brand": "NOW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "PUOR0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0001",
+   "name": "Omega O3",
+   "summary": "Omega O3 is a clean and highly concentrated omega-3 fish oil product. Each 900 mg capsule contains a minimum 74% total omega-3 concentration, as well as gelatin, glycerin and natural mixed tocopherols.",
+   "type": "Capsules",
+   "rda": "3 capsules",
+   "lots": 17,
+   "lot_label": "Lot #: 0510010323-1 (Jan 31, 2029)",
+   "lot": "0510010323",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%200510010323-1%2047592026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 417.0,
+     "measured": 422.0
+    },
+    "dha": {
+     "label": 167.0,
+     "measured": 170.0
+    },
+    "total_o3": {
+     "label": 667.0,
+     "measured": 684.0
+    },
+    "totox": "6.86",
+    "peroxide": "2.23",
+    "anisidine": "2.4",
+    "acid_value": "0.06",
+    "mercury": "<0.0118",
+    "lead": "<0.0063",
+    "pcbs": "0.282288"
+   },
+   "brand_id": "PUOR",
+   "brand": "Puori, Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "PUOR0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0002",
+   "name": "Omega O3 Liquid",
+   "summary": "Puori Omega O3 Liquid is an ultra pure and highly concentrated liquid fish oil. Mixed with MCT oil from coconut and antioxidants from rosemary for stability to avoid any fishy taste or odor.",
+   "type": "Liquids",
+   "rda": "For adults and children 3 years and up: 1 tsp (5 ml) daily, preferably with a meal or as recommended by a physician",
+   "lots": 5,
+   "lot_label": "Lot #: 120698 (Sep 30, 2028)",
+   "lot": "120698",
+   "expiry": "Sep 30, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%20120698%2059062026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 1280.0,
+     "measured": 1481.0
+    },
+    "dha": {
+     "label": 540.0,
+     "measured": 733.0
+    },
+    "total_o3": {
+     "label": 2081.0,
+     "measured": 2541.0
+    },
+    "totox": "12.14",
+    "peroxide": "4.52",
+    "anisidine": "3.1",
+    "acid_value": "0.09",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "1.847766"
+   },
+   "brand_id": "PUOR",
+   "brand": "Puori, Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NSPO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPO0001",
+   "name": "Omega 3 Double Plus",
+   "summary": "Omega3 Double Plus is a clean and naturally concentrated fish oil, containing 56% EPA and 23% DHA Fatty Acids.",
+   "type": "Softgels",
+   "rda": "Serving size: 1 to 4 softgels per day.",
+   "lots": 13,
+   "lot_label": "Lot #: D287V (Jun 30, 2029)",
+   "lot": "D287V",
+   "expiry": "Jun 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D287V%2035782026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 530.0,
+     "measured": 593.0
+    },
+    "dha": {
+     "label": 210.0,
+     "measured": 264.0
+    },
+    "total_o3": {
+     "label": 840.0,
+     "measured": 957.0
+    },
+    "totox": "11.01",
+    "peroxide": "0.52",
+    "anisidine": "9.97",
+    "acid_value": "0.52",
+    "mercury": "<0.0123",
+    "lead": "<0.0065",
+    "pcbs": "1.10"
+   },
+   "brand_id": "NSPO",
+   "brand": "Namedsport srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
   {
    "id": "SANO0006",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=SANO0006",
@@ -1489,7 +2765,10 @@
     "pcbs": "0.172"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0008",
@@ -1525,7 +2804,10 @@
     "pcbs": "0.144"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0007",
@@ -1561,7 +2843,10 @@
     "pcbs": "0.0900"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0001",
@@ -1597,7 +2882,10 @@
     "pcbs": "3.84"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0005",
@@ -1635,7 +2923,10 @@
     "dl_pcbs": "0.00673"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0002",
@@ -1671,7 +2962,10 @@
     "pcbs": "1.27"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0003",
@@ -1707,7 +3001,10 @@
     "pcbs": "4.84"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "SANO0004",
@@ -1743,7 +3040,127 @@
     "pcbs": "4.84"
    },
    "brand_id": "SANO",
-   "brand": "Norsan GmbH"
+   "brand": "Norsan GmbH",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "GEMA0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=GEMA0001",
+   "name": "Omega 1500 EPA/DHA",
+   "summary": "Food supplement based on anchovy fish oil, a source of omega-3 fatty acids EPA and DHA, enriched with vitamin E, an antioxidant that helps protect cells from oxidative stress.",
+   "type": "Capsules",
+   "rda": "It is recommended to take 2 capsules per day with a glass of water, preferably with a main meal.",
+   "lots": 2,
+   "lot_label": "Lot #: B3058 (Oct 05, 2028)",
+   "lot": "B3058",
+   "expiry": "Oct 05, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Gema%20Herrerias%20S.L.U.%20B3058%2054162026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 1000.0,
+     "measured": 1070.0
+    },
+    "dha": {
+     "label": 500.0,
+     "measured": 612.0
+    },
+    "total_o3": {
+     "label": 1700.0,
+     "measured": 1858.0
+    },
+    "totox": "10.36",
+    "peroxide": "1.83",
+    "anisidine": "6.7",
+    "acid_value": "0.33",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.608"
+   },
+   "brand_id": "GEMA",
+   "brand": "Gema Herrerias S.L.U",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENE0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0002",
+   "name": "Zenement Omega-3",
+   "summary": "Zenement Omega-3 is a purified and concentrated omega-3 fish oil product in ethyl ester (EE) form. Each softgel contains a minimum of 65% omega-3 concentration, with 350 mg of EPA and 250 mg of DHA.",
+   "type": "Capsules",
+   "rda": "Take 1-2 softgels per day with meals",
+   "lots": 5,
+   "lot_label": "Lot #: FY260038 (Apr 28, 2028)",
+   "lot": "FY260038",
+   "expiry": "Apr 28, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Zenement%20Omega-3%20-%20exp%2028-04-2028%20-%20FY260038%2028662026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 358.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 253.0
+    },
+    "total_o3": {
+     "label": 650.0,
+     "measured": 721.0
+    },
+    "totox": "10.4",
+    "peroxide": "1.8",
+    "anisidine": "6.8",
+    "acid_value": "0.54",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "8.51"
+   },
+   "brand_id": "ZENE",
+   "brand": "Zenement",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0001",
+   "name": "Zenement Premium Omega-3",
+   "summary": "Zenement Premium Omega-3 is a purified and highly concentrated omega-3 fish oil product in triglyceride (TG) form. Each softgel contains a minimum of 80% omega-3 concentration, with 500 mg of EPA and 250 mg of DHA.",
+   "type": "Capsules",
+   "rda": "Take 1-2 softgels per day with meals",
+   "lots": 7,
+   "lot_label": "Lot #: A-0407 (Mar 25, 2029)",
+   "lot": "A",
+   "expiry": "Mar 25, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Bitio%20Project%20S.L.%2051312026%20Premium%20Omega-3%20exp%2025-03-2029%20-%20VS260344%20-%20A-0407.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 520.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 268.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 912.0
+    },
+    "totox": "13.16",
+    "peroxide": "1.58",
+    "anisidine": "10.00",
+    "acid_value": "0.06",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "5.372387"
+   },
+   "brand_id": "ZENE",
+   "brand": "Zenement",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VNBS0002",
@@ -1779,7 +3196,10 @@
     "pcbs": "0.739657"
    },
    "brand_id": "VNBS",
-   "brand": "Vinabas Formulations SL (IVB Wellness)"
+   "brand": "Vinabas Formulations SL (IVB Wellness)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "VNBS0001",
@@ -1815,7 +3235,710 @@
     "pcbs": "1.79"
    },
    "brand_id": "VNBS",
-   "brand": "Vinabas Formulations SL (IVB Wellness)"
+   "brand": "Vinabas Formulations SL (IVB Wellness)",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENT0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENT0001",
+   "name": "OMEGA 3 IFOS 90 SOFTGELS",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 capsule daily.",
+   "lots": 0,
+   "brand_id": "ZENT",
+   "brand": "Zentrum",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "MEIN0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MEIN0001",
+   "name": "DHA Pure NPD1 1000",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1-4 capsules per day.",
+   "lots": 2,
+   "lot_label": "Lot #: 1925.1 (Jan 31, 2029)",
+   "lot": "1925.1",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Pargal%20Biologicals%2C%20S.L.%201925.1%207072026%20Report.pdf",
+   "report": {
+    "dha": {
+     "label": 1000.0,
+     "measured": 1029.0
+    },
+    "totox": "4.74",
+    "peroxide": "0.14",
+    "anisidine": "4.46",
+    "acid_value": "0.09",
+    "mercury": "0.09",
+    "lead": "<0.02",
+    "pcbs": "<0.02",
+    "dioxins": "0.33",
+    "dl_pcbs": "0.141"
+   },
+   "brand_id": "MEIN",
+   "brand": "Mederi Integrative Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0006",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0006",
+   "name": "Nua 1400 Omega-3",
+   "summary": "High Strength Omega-3 liquid fish oil",
+   "type": "Liquids",
+   "rda": "take 2,5ml (1 scoop) between 3-7 days a week. Use the measuring spoon included with the product and clean it after each use. Once opened, keep refrigerated and consume within 60 days.",
+   "lots": 1,
+   "lot_label": "Lot #: 0030825 (Feb 29, 2028)",
+   "lot": "0030825",
+   "expiry": "Feb 29, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%200030825%2049252025%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 230.0,
+     "measured": 331.0
+    },
+    "dha": {
+     "label": 1155.0,
+     "measured": 1159.0
+    },
+    "total_o3": {
+     "label": 1470.0,
+     "measured": 1639.0
+    },
+    "totox": "14.52",
+    "peroxide": "3.31",
+    "anisidine": "7.9",
+    "acid_value": "0.13",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "0.114",
+    "dioxins": "0.0479",
+    "dl_pcbs": "0.0123"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0001",
+   "name": "NuaDHA 1000",
+   "summary": "NUA Biological Innovations' NuaDHA 1000 is a clean and highly concentrated omega-3 fish oil product. Each capsule contains a minimum 60% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1-4 capsules per day",
+   "lots": 26,
+   "lot_label": "Lot #: 3309-5-26 (132) (Jul 31, 2029)",
+   "lot": "3309",
+   "expiry": "132",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%203309-5-26%2048762026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "dha": {
+     "label": 1000.0,
+     "measured": 1170.0
+    },
+    "total_o3": {
+     "label": 1120.0,
+     "measured": 1259.0
+    },
+    "totox": "12.82",
+    "peroxide": "1.25",
+    "anisidine": "10.32",
+    "acid_value": "0.07",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "11.52"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0002",
+   "name": "NuaDHA 400",
+   "summary": "NUA Biological Innovations' NuaDHA 400 is a clean and highly concentrated omega-3 fish oil product. Each capsule contains a minimum 60% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1-2 capsules per day",
+   "lots": 2,
+   "lot_label": "Lot #: 3309C-9-25 (Dec 31, 2028)",
+   "lot": "3309C",
+   "expiry": "Dec 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%203309C-9-25%207272026%20Report.pdf",
+   "report": {
+    "dha": {
+     "label": 400.0,
+     "measured": 425.0
+    },
+    "total_o3": {
+     "label": 460.0,
+     "measured": 486.0
+    },
+    "totox": "7.07",
+    "peroxide": "0.09",
+    "anisidine": "6.89",
+    "acid_value": "0.11",
+    "mercury": "<0.0119",
+    "lead": "<0.0063",
+    "pcbs": "1.20"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0003",
+   "name": "NuaDHA 500",
+   "summary": "NUA Biological Innovations' NuaDHA 500 is a clean and highly concentrated omega-3 fish oil product. Each capsule contains a minimum 60% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "2 capsules per day",
+   "lots": 4,
+   "lot_label": "Lot #: 3309M-1-26 (Jun 30, 2029)",
+   "lot": "3309M",
+   "expiry": "Jun 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%203309M-1-26%2048792026%20Product%20Approval%20Report%20%281%29.pdf",
+   "report": {
+    "dha": {
+     "label": 500.0,
+     "measured": 550.0
+    },
+    "total_o3": {
+     "label": 550.0,
+     "measured": 626.0
+    },
+    "totox": "7.68",
+    "peroxide": "1.89",
+    "anisidine": "3.9",
+    "acid_value": "0.16",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "0.911886"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0004",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0004",
+   "name": "NuaEPA 1200",
+   "summary": "NUA Biological Innovations' NuaEPA 1200 is a clean and highly concentrated omega-3 fish oil product. Each capsule contains a minimum 60% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1 capsule per day",
+   "lots": 12,
+   "lot_label": "Lot #: 3304NS-2-26 (90) (Jul 31, 2029)",
+   "lot": "3304NS",
+   "expiry": "90",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%203304NS-2-26%2048772026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 1200.0,
+     "measured": 1266.0
+    },
+    "total_o3": {
+     "label": 1240.0,
+     "measured": 1310.0
+    },
+    "totox": "11.15",
+    "peroxide": "1.16",
+    "anisidine": "8.83",
+    "acid_value": "0.56",
+    "mercury": "<0.0125",
+    "lead": "<0.0066",
+    "pcbs": "35.92"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUAB0005",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUAB0005",
+   "name": "nuaEPA 450",
+   "summary": "NUA Biological Innovations' NuaEPA 450 is a clean and highly concentrated omega-3 fish oil product. Each capsule contains a minimum 60% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1-2 capsules per day",
+   "lots": 2,
+   "lot_label": "Lot #: 3304C-2-25 (Aug 31, 2028)",
+   "lot": "3304C",
+   "expiry": "Aug 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Nua%20Biological%20Innovations%2C%20S.L.%203304C-2-25%2039562025%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 450.0,
+     "measured": 483.0
+    },
+    "total_o3": {
+     "label": 465.0,
+     "measured": 508.0
+    },
+    "totox": "9.22",
+    "peroxide": "1.31",
+    "anisidine": "6.60",
+    "acid_value": "0.09",
+    "mercury": "<0.0119",
+    "lead": "<0.0064",
+    "pcbs": "35.2",
+    "dioxins": "0.127",
+    "dl_pcbs": "0.0304"
+   },
+   "brand_id": "NUAB",
+   "brand": "Nua Biological Innovations, S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0001",
+   "name": "OstroVit Omega 3",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 14,
+   "lot_label": "Lot #: SOF/0000591 (Jan 01, 2029)",
+   "lot": "SOF/0000591",
+   "expiry": "Jan 01, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20180s%20exp%2001-01-2029%20-%20SOF%200000591%2026942026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 180.0,
+     "measured": 184.0
+    },
+    "dha": {
+     "label": 120.0,
+     "measured": 120.0
+    },
+    "total_o3": {
+     "label": 300.0,
+     "measured": 378.0
+    },
+    "totox": "12.1",
+    "peroxide": "1.7",
+    "anisidine": "8.7",
+    "acid_value": "0.36",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "10.5"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0006",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0006",
+   "name": "OstroVit Omega 3 3000",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (3 capsules) daily, preferably after a meal.",
+   "lots": 1,
+   "lot_label": "Lot #: SOF/0000631 (Jan 06, 2029)",
+   "lot": "SOF/0000631",
+   "expiry": "Jan 06, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%203000%2090%20softgels%20exp%2006-01-2029%20-%20SOF%200000631%2058182026%20v2.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 500.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 250.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 825.0
+    },
+    "totox": "12",
+    "peroxide": "2.1",
+    "anisidine": "7.8",
+    "acid_value": "0.19",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.47"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0002",
+   "name": "OstroVit Omega 3 Easy To Swallow",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 3,
+   "lot_label": "Lot #: SOF/0000565 (Nov 19, 2028)",
+   "lot": "SOF/0000565",
+   "expiry": "Nov 19, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Easy%20To%20Swallow%20exp%2019-11-2028%20-%20SOF%200000565%2018672026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 90.0,
+     "measured": 90.0
+    },
+    "dha": {
+     "label": 60.0,
+     "measured": 60.0
+    },
+    "total_o3": {
+     "label": 150.0,
+     "measured": 185.0
+    },
+    "totox": "11.6",
+    "peroxide": "2.0",
+    "anisidine": "7.6",
+    "acid_value": "0.16",
+    "mercury": "<0.01",
+    "lead": "0.05",
+    "pcbs": "9.65"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0004",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0004",
+   "name": "OstroVit Omega 3 Extreme",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule or 2 capsules) daily, preferably after a meal.",
+   "lots": 9,
+   "lot_label": "Lot #: SOF/0000628 (May 27, 2029)",
+   "lot": "SOF/0000628",
+   "expiry": "May 27, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20Extreme%20180%20caps%20exp%2027-05-2029%20-%20SOF%200000628%2056422026.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 505.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 267.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 876.0
+    },
+    "totox": "6.0",
+    "peroxide": "0.2",
+    "anisidine": "5.6",
+    "acid_value": "0.52",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "15.4"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0003",
+   "name": "OstroVit Omega 3 Ultra",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 3,
+   "lot_label": "Lot #: SOF/0000570 (Dec 15, 2028)",
+   "lot": "SOF/0000570",
+   "expiry": "Dec 15, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Ultra%20exp%2015-12-2028%20-%20SOF%200000570%2018682026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 330.0,
+     "measured": 330.0
+    },
+    "dha": {
+     "label": 220.0,
+     "measured": 220.0
+    },
+    "total_o3": {
+     "label": 550.0,
+     "measured": 601.0
+    },
+    "totox": "7.4",
+    "peroxide": "1.5",
+    "anisidine": "4.4",
+    "acid_value": "0.05",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "17.4"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0005",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0005",
+   "name": "OstroVit Omega 3-6-9",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 14,
+   "lot_label": "Lot #: SOF/0000640 (Jan 14, 2029)",
+   "lot": "SOF/0000640",
+   "expiry": "Jan 14, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203-6-9%2030s%20exp%2014-01-2029%20-%20SOF%200000640%2026952026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 72.0,
+     "measured": 72.0
+    },
+    "dha": {
+     "label": 48.0,
+     "measured": 48.0
+    },
+    "totox": "9.0",
+    "peroxide": "2.2",
+    "anisidine": "4.6",
+    "acid_value": "0.25",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.07"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "O3SG0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
+   "name": "OMEGA 3 FISH OIL",
+   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
+   "type": "Capsules",
+   "rda": "2",
+   "lots": 5,
+   "lot_label": "Lot #: B0012 (Nov 30, 2029)",
+   "lot": "B0012",
+   "expiry": "Nov 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20B0012%2061962026%20Product%20Approval%20Report%20rev%201.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 353.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 256.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 704.0
+    },
+    "totox": "16.87",
+    "peroxide": "2.95",
+    "anisidine": "10.97",
+    "acid_value": "0.36",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "2.652062"
+   },
+   "brand_id": "WEIN",
+   "brand": "Weider Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ENRV0007",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0007",
+   "name": "ENERZONA Omega 3Rx capsules 180x0.5g",
+   "summary": "EnerZona Omega3 RX is a fatty acid concentrate. Omega 3 (EPA + DHA), recommended in cases of reduced intake of these fatty acids through diet.",
+   "type": "Capsules",
+   "rda": "You can take from 1 (EPA 200 mg, DHA 100 mg) to 10 mini capsules (EPA 2 g, DHA 1 g) per day depending on your specific EPA and DHA requirements.",
+   "lots": 1,
+   "lot_label": "Lot #: L0015900 (Jan 31, 2028)",
+   "lot": "L0015900",
+   "expiry": "Jan 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0015900%204242026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 200.0,
+     "measured": 209.0
+    },
+    "dha": {
+     "label": 100.0,
+     "measured": 113.0
+    },
+    "total_o3": {
+     "label": 375.0,
+     "measured": 375.0
+    },
+    "totox": "8.69",
+    "peroxide": "2.72",
+    "anisidine": "3.25",
+    "acid_value": "0.25",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "0.501"
+   },
+   "brand_id": "ENRV",
+   "brand": "Enervit S.p.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ENRV0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0001",
+   "name": "EnerZona Omega-3 Rx",
+   "summary": "EnerZona Omega-3 Rx is a clean and highly concentrated omega3 fish oil product. Each 1000mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA as well as natural mixed tocopherols, ascorbyl palmitate and rosemary extract.",
+   "type": "Capsules",
+   "rda": "4 capsules",
+   "lots": 18,
+   "lot_label": "Lot #: L0006601 (Oct 31, 2028)",
+   "lot": "L0006601",
+   "expiry": "Oct 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0006601%2057502026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 400.0,
+     "measured": 425.0
+    },
+    "dha": {
+     "label": 200.0,
+     "measured": 233.0
+    },
+    "total_o3": {
+     "label": 750.0,
+     "measured": 753.0
+    },
+    "totox": "6.40",
+    "peroxide": "2.27",
+    "anisidine": "1.86",
+    "acid_value": "0.37",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "0.908"
+   },
+   "brand_id": "ENRV",
+   "brand": "Enervit S.p.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "HSNS0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0002",
+   "name": "Premium Omega-3 TG 1000mg",
+   "summary": "HSN Premium Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each softgel contains at least 500mg of EPA and 250mg of DHA.",
+   "type": "Softgels",
+   "rda": "1 softgel a day",
+   "lots": 14,
+   "lot_label": "Lot #: 260914E3 (Sep 30, 2029)",
+   "lot": "260914E3",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/HSN%20-%20Harrison%20Sport%20Nutrition%20S.L.%20260914E3%2055122026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 540.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 287.0
+    },
+    "totox": "9.49",
+    "peroxide": "0.62",
+    "anisidine": "8.25",
+    "acid_value": "0.24",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.329104"
+   },
+   "brand_id": "HSNS",
+   "brand": "HSN - Harrison Sport Nutrition S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "HSNS0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0001",
+   "name": "Ultra Omega-3 TG 1000mg",
+   "summary": "HSN Ultra Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each capsule contains at least 350mg of EPA and 250mg of DHA. The softgels contain D-alpha-tocopherol as antioxidant for slowing down lipid oxidation and extend oil’s shelf life at customer’s home.",
+   "type": "Softgels",
+   "rda": "1 softgel a day",
+   "lots": 24,
+   "lot_label": "Lot #: B3521 (Nov 30, 2029)",
+   "lot": "B3521",
+   "expiry": "Nov 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/HSN%20Harrison%20Sport%20Nutrition%20B3521%2062442026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 350.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 250.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 678.0
+    },
+    "totox": "16.51",
+    "peroxide": "3.08",
+    "anisidine": "10.35",
+    "acid_value": "0.37",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "2.903091"
+   },
+   "brand_id": "HSNS",
+   "brand": "HSN - Harrison Sport Nutrition S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "WEBO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=WEBO0001",
+   "name": "OMEGA 3 Fórmula",
+   "summary": "Omega 3 Formula is a dietary supplement made with high-purity Golden Omega® fish oil and natural vitamin E, formulated to support cardiovascular, brain, eye, and metabolic health and protect against oxidation. IFOS-certified.",
+   "type": "Capsules",
+   "rda": "It is recommended to take 1 to 3 capsules a day, preferably with your main meals. Combine with a varied diet and daily physical activity.",
+   "lots": 0,
+   "brand_id": "WEBO",
+   "brand": "WEBOTANIX",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LEXT0003",
@@ -1851,7 +3974,10 @@
     "pcbs": "0.0621"
    },
    "brand_id": "LEXT",
-   "brand": "Life Extension"
+   "brand": "Life Extension",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "LEXT0002",
@@ -1883,7 +4009,49 @@
     "pcbs": "1.620537"
    },
    "brand_id": "LEXT",
-   "brand": "Life Extension"
+   "brand": "Life Extension",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "KOBH0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=KOBH0001",
+   "name": "Omega 3",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 2 softgels per day with a meal.",
+   "lots": 4,
+   "lot_label": "Lot #: 2226-9 (Sep 30, 2029)",
+   "lot": "2226",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Kobho%20Labs%202226.9%2054922026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 720.0,
+     "measured": 736.0
+    },
+    "dha": {
+     "label": 480.0,
+     "measured": 521.0
+    },
+    "total_o3": {
+     "label": 1300.0,
+     "measured": 1433.0
+    },
+    "totox": "13.78",
+    "peroxide": "2.43",
+    "anisidine": "8.92",
+    "acid_value": "0.16",
+    "mercury": "<0.05",
+    "lead": "<0.02",
+    "pcbs": "23"
+   },
+   "brand_id": "KOBH",
+   "brand": "Kobho Labs",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0001",
@@ -1919,7 +4087,10 @@
     "pcbs": "1.35"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0002",
@@ -1955,7 +4126,10 @@
     "pcbs": "1.35"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0003",
@@ -1993,7 +4167,10 @@
     "dl_pcbs": "0.00692"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0004",
@@ -2029,7 +4206,10 @@
     "pcbs": "0.399"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0005",
@@ -2067,7 +4247,10 @@
     "dl_pcbs": "0.207"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "PURO0006",
@@ -2101,373 +4284,204 @@
     "dl_pcbs": "0.0104"
    },
    "brand_id": "PURO",
-   "brand": "Puro Omega"
+   "brand": "Puro Omega",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
-   "id": "HSNS0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0002",
-   "name": "Premium Omega-3 TG 1000mg",
-   "summary": "HSN Premium Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each softgel contains at least 500mg of EPA and 250mg of DHA.",
+   "id": "JAMN0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=JAMN0002",
+   "name": "High Purity Omega-3 Mini",
+   "summary": "1410mg Fish Oil per dose.",
    "type": "Softgels",
-   "rda": "1 softgel a day",
-   "lots": 14,
-   "lot_label": "Lot #: 260914E3 (Sep 30, 2029)",
-   "lot": "260914E3",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/HSN%20-%20Harrison%20Sport%20Nutrition%20S.L.%20260914E3%2055122026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 540.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 287.0
-    },
-    "totox": "9.49",
-    "peroxide": "0.62",
-    "anisidine": "8.25",
-    "acid_value": "0.24",
-    "mercury": "<0.0120",
-    "lead": "<0.0064",
-    "pcbs": "0.329104"
-   },
-   "brand_id": "HSNS",
-   "brand": "HSN - Harrison Sport Nutrition S.L."
-  },
-  {
-   "id": "HSNS0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0001",
-   "name": "Ultra Omega-3 TG 1000mg",
-   "summary": "HSN Ultra Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each capsule contains at least 350mg of EPA and 250mg of DHA. The softgels contain D-alpha-tocopherol as antioxidant for slowing down lipid oxidation and extend oil’s shelf life at customer’s home.",
-   "type": "Softgels",
-   "rda": "1 softgel a day",
-   "lots": 24,
-   "lot_label": "Lot #: B3521 (Nov 30, 2029)",
-   "lot": "B3521",
-   "expiry": "Nov 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/HSN%20Harrison%20Sport%20Nutrition%20B3521%2062442026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 350.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 250.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 678.0
-    },
-    "totox": "16.51",
-    "peroxide": "3.08",
-    "anisidine": "10.35",
-    "acid_value": "0.37",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "2.903091"
-   },
-   "brand_id": "HSNS",
-   "brand": "HSN - Harrison Sport Nutrition S.L."
-  },
-  {
-   "id": "LFPR0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
-   "name": "OMEGA PRO",
-   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
-   "type": "Softgels",
-   "rda": "3 softgels daily.",
-   "lots": 23,
-   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
-   "lot": "26",
-   "expiry": "Dec 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 360.0,
-     "measured": 385.0
-    },
-    "dha": {
-     "label": 240.0,
-     "measured": 275.0
-    },
-    "totox": "11.32",
-    "peroxide": "2.27",
-    "anisidine": "6.78",
-    "acid_value": "0.12",
-    "mercury": "<0.0124",
-    "lead": "0.0096",
-    "pcbs": "0.105"
-   },
-   "brand_id": "LFPR",
-   "brand": "LIFE PRO NUTRITION"
-  },
-  {
-   "id": "NSPO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPO0001",
-   "name": "Omega 3 Double Plus",
-   "summary": "Omega3 Double Plus is a clean and naturally concentrated fish oil, containing 56% EPA and 23% DHA Fatty Acids.",
-   "type": "Softgels",
-   "rda": "Serving size: 1 to 4 softgels per day.",
-   "lots": 13,
-   "lot_label": "Lot #: D287V (Jun 30, 2029)",
-   "lot": "D287V",
-   "expiry": "Jun 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D287V%2035782026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 530.0,
-     "measured": 593.0
-    },
-    "dha": {
-     "label": 210.0,
-     "measured": 264.0
-    },
-    "total_o3": {
-     "label": 840.0,
-     "measured": 957.0
-    },
-    "totox": "11.01",
-    "peroxide": "0.52",
-    "anisidine": "9.97",
-    "acid_value": "0.52",
-    "mercury": "<0.0123",
-    "lead": "<0.0065",
-    "pcbs": "1.10"
-   },
-   "brand_id": "NSPO",
-   "brand": "Namedsport srl"
-  },
-  {
-   "id": "GEMA0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=GEMA0001",
-   "name": "Omega 1500 EPA/DHA",
-   "summary": "Food supplement based on anchovy fish oil, a source of omega-3 fatty acids EPA and DHA, enriched with vitamin E, an antioxidant that helps protect cells from oxidative stress.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 2 capsules per day with a glass of water, preferably with a main meal.",
-   "lots": 2,
-   "lot_label": "Lot #: B3058 (Oct 05, 2028)",
-   "lot": "B3058",
-   "expiry": "Oct 05, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Gema%20Herrerias%20S.L.U.%20B3058%2054162026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 1000.0,
-     "measured": 1070.0
-    },
-    "dha": {
-     "label": 500.0,
-     "measured": 612.0
-    },
-    "total_o3": {
-     "label": 1700.0,
-     "measured": 1858.0
-    },
-    "totox": "10.36",
-    "peroxide": "1.83",
-    "anisidine": "6.7",
-    "acid_value": "0.33",
-    "mercury": "<0.0120",
-    "lead": "<0.0064",
-    "pcbs": "0.608"
-   },
-   "brand_id": "GEMA",
-   "brand": "Gema Herrerias S.L.U"
-  },
-  {
-   "id": "NOWC0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
-   "name": "NOW Ultra 97% Omega-3 Fish Oil",
-   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
-   "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
-   "lots": 18,
-   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
-   "lot": "26091667",
-   "expiry": "Jul 15, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
-   "report": {
-    "epa": {
-     "label": 670.0,
-     "measured": 700.0
-    },
-    "dha": {
-     "label": 435.0,
-     "measured": 462.0
-    },
-    "total_o3": {
-     "label": 1230.0,
-     "measured": 1246.0
-    },
-    "totox": "12.6",
-    "peroxide": "1.4",
-    "anisidine": "9.8",
-    "acid_value": "0.44",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.42"
-   },
-   "brand_id": "NOWC",
-   "brand": "NOW"
-  },
-  {
-   "id": "NOWC0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
-   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
-   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
-   "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
+   "rda": ": Adults, adolescents and children 6+ years: Take 2 softgels once daily. Store between 15°C and 25°C, away from children.",
    "lots": 1,
-   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
-   "lot": "26011668",
-   "expiry": "Aug 09, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
-   "report": {
-    "epa": {
-     "label": 1005.0,
-     "measured": 1062.0
-    },
-    "totox": "10.3",
-    "peroxide": "3.0",
-    "anisidine": "4.3",
-    "acid_value": "0.10",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.07"
-   },
-   "brand_id": "NOWC",
-   "brand": "NOW"
-  },
-  {
-   "id": "ZENE0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0002",
-   "name": "Zenement Omega-3",
-   "summary": "Zenement Omega-3 is a purified and concentrated omega-3 fish oil product in ethyl ester (EE) form. Each softgel contains a minimum of 65% omega-3 concentration, with 350 mg of EPA and 250 mg of DHA.",
-   "type": "Capsules",
-   "rda": "Take 1-2 softgels per day with meals",
-   "lots": 5,
-   "lot_label": "Lot #: FY260038 (Apr 28, 2028)",
-   "lot": "FY260038",
-   "expiry": "Apr 28, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Zenement%20Omega-3%20-%20exp%2028-04-2028%20-%20FY260038%2028662026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 358.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 253.0
-    },
-    "total_o3": {
-     "label": 650.0,
-     "measured": 721.0
-    },
-    "totox": "10.4",
-    "peroxide": "1.8",
-    "anisidine": "6.8",
-    "acid_value": "0.54",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "8.51"
-   },
-   "brand_id": "ZENE",
-   "brand": "Zenement"
-  },
-  {
-   "id": "ZENE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0001",
-   "name": "Zenement Premium Omega-3",
-   "summary": "Zenement Premium Omega-3 is a purified and highly concentrated omega-3 fish oil product in triglyceride (TG) form. Each softgel contains a minimum of 80% omega-3 concentration, with 500 mg of EPA and 250 mg of DHA.",
-   "type": "Capsules",
-   "rda": "Take 1-2 softgels per day with meals",
-   "lots": 7,
-   "lot_label": "Lot #: A-0407 (Mar 25, 2029)",
-   "lot": "A",
-   "expiry": "Mar 25, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Bitio%20Project%20S.L.%2051312026%20Premium%20Omega-3%20exp%2025-03-2029%20-%20VS260344%20-%20A-0407.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 520.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 268.0
-    },
-    "total_o3": {
-     "label": 800.0,
-     "measured": 912.0
-    },
-    "totox": "13.16",
-    "peroxide": "1.58",
-    "anisidine": "10.00",
-    "acid_value": "0.06",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "5.372387"
-   },
-   "brand_id": "ZENE",
-   "brand": "Zenement"
-  },
-  {
-   "id": "NANU0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0001",
-   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
-   "summary": "",
-   "type": "Softgels",
-   "rda": "Take two Softgels daily with main meals or as professionally directed.",
-   "lots": 0,
-   "brand_id": "NANU",
-   "brand": "Natural Nutrition"
-  },
-  {
-   "id": "NANU0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NANU0002",
-   "name": "FISH OIL‑BASED – DIETARY SUPPLEMENT IN SOFTGEL CAPSULES. GLUTEN‑FREE",
-   "summary": "",
-   "type": "Softgels",
-   "rda": "Take two Softgels daily with main meals or as professionally directed.",
-   "lots": 0,
-   "brand_id": "NANU",
-   "brand": "Natural Nutrition"
-  },
-  {
-   "id": "KOBH0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=KOBH0001",
-   "name": "Omega 3",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 2 softgels per day with a meal.",
-   "lots": 4,
-   "lot_label": "Lot #: 2226-9 (Sep 30, 2029)",
-   "lot": "2226",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Kobho%20Labs%202226.9%2054922026%20Product%20Approval%20Report.pdf",
+   "lot_label": "Lot #: 0000067050 (Jul 31, 2027)",
+   "lot": "0000067050",
+   "expiry": "Jul 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Jamieson%200000067050%20High%20Purity%20Omega%203%20Mini%2038192026%20Report.pdf",
    "report": {
     "epa": {
      "label": 720.0,
-     "measured": 736.0
+     "measured": 767.0
     },
     "dha": {
      "label": 480.0,
-     "measured": 521.0
+     "measured": 503.0
     },
     "total_o3": {
      "label": 1300.0,
-     "measured": 1433.0
+     "measured": 1363.0
     },
-    "totox": "13.78",
-    "peroxide": "2.43",
-    "anisidine": "8.92",
-    "acid_value": "0.16",
-    "mercury": "<0.05",
-    "lead": "<0.02",
-    "pcbs": "23"
+    "totox": "6.7",
+    "peroxide": "0.1",
+    "anisidine": "6.5",
+    "acid_value": "0.1",
+    "mercury": "<0.0118",
+    "lead": "<0.0063",
+    "pcbs": "0.119"
    },
-   "brand_id": "KOBH",
-   "brand": "Kobho Labs"
+   "brand_id": "JAMN",
+   "brand": "Jamieson",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "JAMN0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=JAMN0001",
+   "name": "Omega 3 Select",
+   "summary": "",
+   "type": "Softgels",
+   "rda": "Take 2 softgels daily. Store between 15°C and 25°C, away from children.",
+   "lots": 1,
+   "lot_label": "Lot #: 7984529 (May 31, 2027)",
+   "lot": "7984529",
+   "expiry": "May 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Jamieson%20Labs%20Ltd.%207984529%20Omega%203%20Select%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 600.0,
+     "measured": 696.0
+    },
+    "dha": {
+     "label": 400.0,
+     "measured": 496.0
+    },
+    "total_o3": {
+     "label": 1000.0,
+     "measured": 1414.0
+    },
+    "totox": "8.05",
+    "peroxide": "2.63",
+    "anisidine": "2.79",
+    "acid_value": "0.12",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "2.66",
+    "dioxins": "0.159",
+    "dl_pcbs": "0.0271"
+   },
+   "brand_id": "JAMN",
+   "brand": "Jamieson",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "FGSS0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=FGSS0002",
+   "name": "Aceite de Krill",
+   "summary": "Aceite de Krill is a food supplement made with Antarctic krill oil, a natural source of omega-3 fatty acids (EPA and DHA), phospholipids, choline, and astaxanthin. Formulated using Superba 2® by Superba Krill® raw material, sustainably sourced from the pristine waters of the Antarctic Ocean.",
+   "type": "Capsules",
+   "rda": "take 2 softgels a day with breakfast.",
+   "lots": 1,
+   "lot_label": "Lot #: 44025 (Sep 30, 2027)",
+   "lot": "44025",
+   "expiry": "Sep 30, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/FullGas%20Sport%2C%20S.L.%2044025%2014072026%20Report%20Rev02.pdf",
+   "report": {
+    "epa": {
+     "label": 60.0,
+     "measured": 60.0
+    },
+    "dha": {
+     "label": 28.0,
+     "measured": 32.0
+    },
+    "total_o3": {
+     "label": 110.0,
+     "measured": 119.0
+    },
+    "peroxide": "0.37",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "1.37"
+   },
+   "brand_id": "FGSS",
+   "brand": "FullGas Sport, S.L.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
+  },
+  {
+   "id": "FGSS0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=FGSS0001",
+   "name": "Premium Omega 3",
+   "summary": "Premium Omega 3 is a food supplement made with high-quality fish oil sourced from small oily fish, using Omegatex® 36/24 raw material in its natural triglyceride form, enriched with vitamin E. Each softgel provides 360 mg of EPA and 240 mg of DHA.",
+   "type": "Capsules",
+   "rda": "Take 3 softgels daily in one of the main meals.",
+   "lots": 1,
+   "lot_label": "Lot #: 2925.25 (Jan 31, 2029)",
+   "lot": "2925.25",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/FullGas%20Sport%2C%20S.L.%202925.25%2014062026%20Report%20Rev02.pdf",
+   "report": {
+    "epa": {
+     "label": 360.0,
+     "measured": 377.0
+    },
+    "dha": {
+     "label": 240.0,
+     "measured": 251.0
+    },
+    "total_o3": {
+     "label": 675.0,
+     "measured": 721.0
+    },
+    "totox": "11.51",
+    "peroxide": "1.85",
+    "anisidine": "7.81",
+    "acid_value": "0.74",
+    "mercury": "<0.0122",
+    "lead": "<0.0065",
+    "pcbs": "3.29"
+   },
+   "brand_id": "FGSS",
+   "brand": "FullGas Sport, S.L.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
+  },
+  {
+   "id": "FGSS0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=FGSS0003",
+   "name": "Vegan Omega 3",
+   "summary": "Vegan Omega 3 is a food supplement made with vegan omega-3 sourced from Schizochytrium sp. microalgae, produced using patented MaGOmega® technology and enriched with vegan vitamin D3 (800 IU). Each softgel provides 252 mg of DHA and 84 mg of EPA.",
+   "type": "Capsules",
+   "rda": "take 1 softgel daily at any time of the day.",
+   "lots": 1,
+   "lot_label": "Lot #: 11124.27 (Apr 30, 2027)",
+   "lot": "11124.27",
+   "expiry": "Apr 30, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/FullGas%20Sport%2C%20S.L.%2011124.27%2014082026%20Report%20Rev02.pdf",
+   "report": {
+    "epa": {
+     "label": 84.0,
+     "measured": 111.0
+    },
+    "dha": {
+     "label": 252.0,
+     "measured": 280.0
+    },
+    "total_o3": {
+     "label": 336.0,
+     "measured": 422.0
+    },
+    "totox": "8.72",
+    "peroxide": "0.26",
+    "anisidine": "8.2",
+    "acid_value": "0.37",
+    "mercury": "<0.0117",
+    "lead": "<0.0062",
+    "pcbs": "0.236"
+   },
+   "brand_id": "FGSS",
+   "brand": "FullGas Sport, S.L.",
+   "ifos": true,
+   "ikos": true,
+   "iaos": true
   },
   {
    "id": "ESIS0001",
@@ -2505,126 +4519,80 @@
     "dl_pcbs": "0.297"
    },
    "brand_id": "ESIS",
-   "brand": "ESI srl"
+   "brand": "ESI srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
-   "id": "NUTE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
-   "name": "Omega 3 Complex",
-   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
+   "id": "LFPR0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
+   "name": "OMEGA PRO",
+   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
    "type": "Softgels",
-   "rda": "2 softgels a day with a glass of water.",
-   "lots": 2,
-   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
-   "lot": "3126.5",
-   "expiry": "Oct 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
+   "rda": "3 softgels daily.",
+   "lots": 23,
+   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
+   "lot": "26",
+   "expiry": "Dec 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
    "report": {
     "epa": {
-     "label": 903.26,
-     "measured": 927.0
+     "label": 360.0,
+     "measured": 385.0
     },
     "dha": {
-     "label": 353.44,
-     "measured": 359.0
+     "label": 240.0,
+     "measured": 275.0
     },
-    "total_o3": {
-     "label": 1433.4,
-     "measured": 1473.0
-    },
-    "totox": "13.42",
-    "peroxide": "3.64",
-    "anisidine": "6.14",
-    "acid_value": "0.37",
-    "mercury": "<0.05",
-    "lead": "<0.02",
-    "pcbs": "<0.020"
+    "totox": "11.32",
+    "peroxide": "2.27",
+    "anisidine": "6.78",
+    "acid_value": "0.12",
+    "mercury": "<0.0124",
+    "lead": "0.0096",
+    "pcbs": "0.105"
    },
-   "brand_id": "NUTE",
-   "brand": "Nutralie"
+   "brand_id": "LFPR",
+   "brand": "LIFE PRO NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
-   "id": "PUOR0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0001",
-   "name": "Omega O3",
-   "summary": "Omega O3 is a clean and highly concentrated omega-3 fish oil product. Each 900 mg capsule contains a minimum 74% total omega-3 concentration, as well as gelatin, glycerin and natural mixed tocopherols.",
+   "id": "PRMO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PRMO0001",
+   "name": "OmegaRX3® 1200",
+   "summary": "OmegaRX3 1200 is a food supplement made up of omega 3 (EPA and DHA) from fish oil. Omega 3s play an important role in the body as components of the phospholipids that form the structures of cell membranes. They provide energy for the body and affect the endocrine, pulmonary, immune system.",
    "type": "Capsules",
-   "rda": "3 capsules",
-   "lots": 17,
-   "lot_label": "Lot #: 0510010323-1 (Jan 31, 2029)",
-   "lot": "0510010323",
-   "expiry": "Jan 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%200510010323-1%2047592026%20Product%20Approval%20Report.pdf",
+   "rda": "It is recommended to take 1 (EPA 432 mg, DHA 288 mg) to 5 (EPA 2.16 g, DHA 1.44 g) pearls per day, preferably during meals depending on the specific EPA and DHA requirement.",
+   "lots": 4,
+   "lot_label": "Lot #: 14092 (Aug 31, 2030)",
+   "lot": "14092",
+   "expiry": "Aug 31, 2030",
+   "report_url": "https://andi.nutrasource.ca/files/PromoPharma%20SPA%2014092%2039762026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
-     "label": 417.0,
-     "measured": 422.0
+     "label": 432.0,
+     "measured": 432.0
     },
     "dha": {
-     "label": 167.0,
-     "measured": 170.0
+     "label": 288.0,
+     "measured": 289.0
     },
-    "total_o3": {
-     "label": 667.0,
-     "measured": 684.0
-    },
-    "totox": "6.86",
-    "peroxide": "2.23",
-    "anisidine": "2.4",
-    "acid_value": "0.06",
-    "mercury": "<0.0118",
-    "lead": "<0.0063",
-    "pcbs": "0.282288"
-   },
-   "brand_id": "PUOR",
-   "brand": "Puori, Inc"
-  },
-  {
-   "id": "PUOR0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0002",
-   "name": "Omega O3 Liquid",
-   "summary": "Puori Omega O3 Liquid is an ultra pure and highly concentrated liquid fish oil. Mixed with MCT oil from coconut and antioxidants from rosemary for stability to avoid any fishy taste or odor.",
-   "type": "Liquids",
-   "rda": "For adults and children 3 years and up: 1 tsp (5 ml) daily, preferably with a meal or as recommended by a physician",
-   "lots": 5,
-   "lot_label": "Lot #: 120698 (Sep 30, 2028)",
-   "lot": "120698",
-   "expiry": "Sep 30, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%20120698%2059062026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 1280.0,
-     "measured": 1481.0
-    },
-    "dha": {
-     "label": 540.0,
-     "measured": 733.0
-    },
-    "total_o3": {
-     "label": 2081.0,
-     "measured": 2541.0
-    },
-    "totox": "12.14",
-    "peroxide": "4.52",
-    "anisidine": "3.1",
-    "acid_value": "0.09",
-    "mercury": "<0.0123",
+    "totox": "12.38",
+    "peroxide": "2.41",
+    "anisidine": "7.56",
+    "acid_value": "0.46",
+    "mercury": "<0.0124",
     "lead": "<0.0066",
-    "pcbs": "1.847766"
+    "pcbs": "1.13"
    },
-   "brand_id": "PUOR",
-   "brand": "Puori, Inc"
-  },
-  {
-   "id": "WEBO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=WEBO0001",
-   "name": "OMEGA 3 Fórmula",
-   "summary": "Omega 3 Formula is a dietary supplement made with high-purity Golden Omega® fish oil and natural vitamin E, formulated to support cardiovascular, brain, eye, and metabolic health and protect against oxidation. IFOS-certified.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 1 to 3 capsules a day, preferably with your main meals. Combine with a varied diet and daily physical activity.",
-   "lots": 0,
-   "brand_id": "WEBO",
-   "brand": "WEBOTANIX"
+   "brand_id": "PRMO",
+   "brand": "PromoPharma SPA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MASM0001",
@@ -2660,7 +4628,10 @@
     "pcbs": "0.621"
    },
    "brand_id": "MASM",
-   "brand": "Masmusculo"
+   "brand": "Masmusculo",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "MASM0002",
@@ -2696,7 +4667,170 @@
     "pcbs": "18.3"
    },
    "brand_id": "MASM",
-   "brand": "Masmusculo"
+   "brand": "Masmusculo",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUTE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
+   "name": "Omega 3 Complex",
+   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
+   "type": "Softgels",
+   "rda": "2 softgels a day with a glass of water.",
+   "lots": 2,
+   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
+   "lot": "3126.5",
+   "expiry": "Oct 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 903.26,
+     "measured": 927.0
+    },
+    "dha": {
+     "label": 353.44,
+     "measured": 359.0
+    },
+    "total_o3": {
+     "label": 1433.4,
+     "measured": 1473.0
+    },
+    "totox": "13.42",
+    "peroxide": "3.64",
+    "anisidine": "6.14",
+    "acid_value": "0.37",
+    "mercury": "<0.05",
+    "lead": "<0.02",
+    "pcbs": "<0.020"
+   },
+   "brand_id": "NUTE",
+   "brand": "Nutralie",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "MVZF0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0002",
+   "name": "Omega 3 VITI MULTI Azione",
+   "summary": "Omega 3 VITIMULTI azione is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
+   "lots": 3,
+   "lot_label": "Lot #: 5031 (Jan 31, 2027)",
+   "lot": "5031",
+   "expiry": "Jan 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205031%20Omega%203%20VITI%20MULTI%20Azione%20Report_Rev%201.pdf",
+   "report": {
+    "epa": {
+     "label": 375.0,
+     "measured": 396.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 264.0
+    },
+    "total_o3": {
+     "label": 625.0,
+     "measured": 764.0
+    },
+    "totox": "6.23",
+    "peroxide": "1.88",
+    "anisidine": "2.47",
+    "acid_value": "0.17",
+    "mercury": "<0.0122",
+    "lead": "<0.0065",
+    "pcbs": "0.244",
+    "dioxins": "0.105",
+    "dl_pcbs": "0.0161"
+   },
+   "brand_id": "MVZF",
+   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "MVZF0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0001",
+   "name": "Omega 3 VITI Triple Azione",
+   "summary": "Omega 3 VITI is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
+   "type": "Capsules",
+   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
+   "lots": 4,
+   "lot_label": "Lot #: 5429 (Jul 31, 2027)",
+   "lot": "5429",
+   "expiry": "Jul 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205429%2043462025%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 150.0,
+     "measured": 386.0
+    },
+    "dha": {
+     "label": 100.0,
+     "measured": 280.0
+    },
+    "total_o3": {
+     "label": 250.0,
+     "measured": 766.0
+    },
+    "totox": "4.05",
+    "peroxide": "1.01",
+    "anisidine": "2.03",
+    "acid_value": "0.16",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "0.280",
+    "dioxins": "0.178",
+    "dl_pcbs": "0.0413"
+   },
+   "brand_id": "MVZF",
+   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NSPA0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPA0003",
+   "name": "OMEGANAM",
+   "summary": "Cardionam® Omega-3 is a food supplement of Omega-3 essential fatty acids (EPA + DHA) concentrated and extracted with molecular distillation from fish oil. Cardionam® Omega-3 is indicated in case of reduced intake of Omega-3 fatty acids (EPA + DHA) with the diet.",
+   "type": "Softgels",
+   "rda": "1 or 5 softgels per day.",
+   "lots": 3,
+   "lot_label": "Lot #: D092V (Jan 31, 2029)",
+   "lot": "D092V",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D092V%207402026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 530.0,
+     "measured": 580.0
+    },
+    "dha": {
+     "label": 210.0,
+     "measured": 255.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 931.0
+    },
+    "totox": "6.54",
+    "peroxide": "0.22",
+    "anisidine": "6.10",
+    "acid_value": "0.25",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "0.328"
+   },
+   "brand_id": "NSPA",
+   "brand": "Named S.r.l.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   },
   {
    "id": "IOGE0001",
@@ -2728,86 +4862,10 @@
     "pcbs": "2.64"
    },
    "brand_id": "IOGE",
-   "brand": "iO.GENIX NUTRITION"
-  },
-  {
-   "id": "ZENT0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENT0001",
-   "name": "OMEGA 3 IFOS 90 SOFTGELS",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 1 capsule daily.",
-   "lots": 0,
-   "brand_id": "ZENT",
-   "brand": "Zentrum"
-  },
-  {
-   "id": "O3SG0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
-   "name": "OMEGA 3 FISH OIL",
-   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
-   "type": "Capsules",
-   "rda": "2",
-   "lots": 5,
-   "lot_label": "Lot #: B0012 (Nov 30, 2029)",
-   "lot": "B0012",
-   "expiry": "Nov 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20B0012%2061962026%20Product%20Approval%20Report%20rev%201.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 353.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 256.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 704.0
-    },
-    "totox": "16.87",
-    "peroxide": "2.95",
-    "anisidine": "10.97",
-    "acid_value": "0.36",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "2.652062"
-   },
-   "brand_id": "WEIN",
-   "brand": "Weider Nutrition"
-  },
-  {
-   "id": "PRMO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PRMO0001",
-   "name": "OmegaRX3® 1200",
-   "summary": "OmegaRX3 1200 is a food supplement made up of omega 3 (EPA and DHA) from fish oil. Omega 3s play an important role in the body as components of the phospholipids that form the structures of cell membranes. They provide energy for the body and affect the endocrine, pulmonary, immune system.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 1 (EPA 432 mg, DHA 288 mg) to 5 (EPA 2.16 g, DHA 1.44 g) pearls per day, preferably during meals depending on the specific EPA and DHA requirement.",
-   "lots": 4,
-   "lot_label": "Lot #: 14092 (Aug 31, 2030)",
-   "lot": "14092",
-   "expiry": "Aug 31, 2030",
-   "report_url": "https://andi.nutrasource.ca/files/PromoPharma%20SPA%2014092%2039762026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 432.0,
-     "measured": 432.0
-    },
-    "dha": {
-     "label": 288.0,
-     "measured": 289.0
-    },
-    "totox": "12.38",
-    "peroxide": "2.41",
-    "anisidine": "7.56",
-    "acid_value": "0.46",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "1.13"
-   },
-   "brand_id": "PRMO",
-   "brand": "PromoPharma SPA"
+   "brand": "iO.GENIX NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
   }
  ]
 }
