@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-22T10:48:27+00:00",
+ "fetched_at": "2026-12-23T10:50:17+00:00",
  "brands": [
   {
    "id": "PLLF",
@@ -1647,6 +1647,13 @@
    "iaos": false
   },
   {
+   "id": "OGOL",
+   "name": "OMEGAN GOLD",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
    "id": "OVIA",
    "name": "OmegaVia",
    "ifos": true,
@@ -2545,149 +2552,461 @@
  ],
  "products": [
   {
-   "id": "NOWC0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
-   "name": "NOW Ultra 97% Omega-3 Fish Oil",
-   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
-   "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
-   "lots": 18,
-   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
-   "lot": "26091667",
-   "expiry": "Jul 15, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
+   "id": "MEIN0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MEIN0001",
+   "name": "DHA Pure NPD1 1000",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1-4 capsules per day.",
+   "lots": 2,
+   "lot_label": "Lot #: 1925.1 (Jan 31, 2029)",
+   "lot": "1925.1",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Pargal%20Biologicals%2C%20S.L.%201925.1%207072026%20Report.pdf",
    "report": {
-    "epa": {
-     "label": 670.0,
-     "measured": 700.0
-    },
     "dha": {
-     "label": 435.0,
-     "measured": 462.0
+     "label": 1000.0,
+     "measured": 1029.0
     },
-    "total_o3": {
-     "label": 1230.0,
-     "measured": 1246.0
-    },
-    "totox": "12.6",
-    "peroxide": "1.4",
-    "anisidine": "9.8",
-    "acid_value": "0.44",
-    "mercury": "<0.01",
+    "totox": "4.74",
+    "peroxide": "0.14",
+    "anisidine": "4.46",
+    "acid_value": "0.09",
+    "mercury": "0.09",
     "lead": "<0.02",
-    "pcbs": "7.42"
+    "pcbs": "<0.02",
+    "dioxins": "0.33",
+    "dl_pcbs": "0.141"
    },
-   "brand_id": "NOWC",
-   "brand": "NOW",
+   "brand_id": "MEIN",
+   "brand": "Mederi Integrative Nutrition",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "NOWC0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
-   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
-   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
+   "id": "LFPR0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
+   "name": "OMEGA PRO",
+   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
    "type": "Softgels",
-   "rda": "Take 2 mini softgels daily with food",
-   "lots": 1,
-   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
-   "lot": "26011668",
-   "expiry": "Aug 09, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
+   "rda": "3 softgels daily.",
+   "lots": 23,
+   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
+   "lot": "26",
+   "expiry": "Dec 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
    "report": {
     "epa": {
-     "label": 1005.0,
-     "measured": 1062.0
+     "label": 360.0,
+     "measured": 385.0
     },
-    "totox": "10.3",
-    "peroxide": "3.0",
-    "anisidine": "4.3",
-    "acid_value": "0.10",
+    "dha": {
+     "label": 240.0,
+     "measured": 275.0
+    },
+    "totox": "11.32",
+    "peroxide": "2.27",
+    "anisidine": "6.78",
+    "acid_value": "0.12",
+    "mercury": "<0.0124",
+    "lead": "0.0096",
+    "pcbs": "0.105"
+   },
+   "brand_id": "LFPR",
+   "brand": "LIFE PRO NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "WEBO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=WEBO0001",
+   "name": "OMEGA 3 Fórmula",
+   "summary": "Omega 3 Formula is a dietary supplement made with high-purity Golden Omega® fish oil and natural vitamin E, formulated to support cardiovascular, brain, eye, and metabolic health and protect against oxidation. IFOS-certified.",
+   "type": "Capsules",
+   "rda": "It is recommended to take 1 to 3 capsules a day, preferably with your main meals. Combine with a varied diet and daily physical activity.",
+   "lots": 0,
+   "brand_id": "WEBO",
+   "brand": "WEBOTANIX",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0001",
+   "name": "OstroVit Omega 3",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 14,
+   "lot_label": "Lot #: SOF/0000591 (Jan 01, 2029)",
+   "lot": "SOF/0000591",
+   "expiry": "Jan 01, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20180s%20exp%2001-01-2029%20-%20SOF%200000591%2026942026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 180.0,
+     "measured": 184.0
+    },
+    "dha": {
+     "label": 120.0,
+     "measured": 120.0
+    },
+    "total_o3": {
+     "label": 300.0,
+     "measured": 378.0
+    },
+    "totox": "12.1",
+    "peroxide": "1.7",
+    "anisidine": "8.7",
+    "acid_value": "0.36",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "10.5"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0006",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0006",
+   "name": "OstroVit Omega 3 3000",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (3 capsules) daily, preferably after a meal.",
+   "lots": 1,
+   "lot_label": "Lot #: SOF/0000631 (Jan 06, 2029)",
+   "lot": "SOF/0000631",
+   "expiry": "Jan 06, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%203000%2090%20softgels%20exp%2006-01-2029%20-%20SOF%200000631%2058182026%20v2.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 500.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 250.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 825.0
+    },
+    "totox": "12",
+    "peroxide": "2.1",
+    "anisidine": "7.8",
+    "acid_value": "0.19",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.47"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0002",
+   "name": "OstroVit Omega 3 Easy To Swallow",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 3,
+   "lot_label": "Lot #: SOF/0000565 (Nov 19, 2028)",
+   "lot": "SOF/0000565",
+   "expiry": "Nov 19, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Easy%20To%20Swallow%20exp%2019-11-2028%20-%20SOF%200000565%2018672026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 90.0,
+     "measured": 90.0
+    },
+    "dha": {
+     "label": 60.0,
+     "measured": 60.0
+    },
+    "total_o3": {
+     "label": 150.0,
+     "measured": 185.0
+    },
+    "totox": "11.6",
+    "peroxide": "2.0",
+    "anisidine": "7.6",
+    "acid_value": "0.16",
+    "mercury": "<0.01",
+    "lead": "0.05",
+    "pcbs": "9.65"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0004",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0004",
+   "name": "OstroVit Omega 3 Extreme",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule or 2 capsules) daily, preferably after a meal.",
+   "lots": 9,
+   "lot_label": "Lot #: SOF/0000628 (May 27, 2029)",
+   "lot": "SOF/0000628",
+   "expiry": "May 27, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20Extreme%20180%20caps%20exp%2027-05-2029%20-%20SOF%200000628%2056422026.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 505.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 267.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 876.0
+    },
+    "totox": "6.0",
+    "peroxide": "0.2",
+    "anisidine": "5.6",
+    "acid_value": "0.52",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "15.4"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0003",
+   "name": "OstroVit Omega 3 Ultra",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 3,
+   "lot_label": "Lot #: SOF/0000570 (Dec 15, 2028)",
+   "lot": "SOF/0000570",
+   "expiry": "Dec 15, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Ultra%20exp%2015-12-2028%20-%20SOF%200000570%2018682026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 330.0,
+     "measured": 330.0
+    },
+    "dha": {
+     "label": 220.0,
+     "measured": 220.0
+    },
+    "total_o3": {
+     "label": 550.0,
+     "measured": 601.0
+    },
+    "totox": "7.4",
+    "peroxide": "1.5",
+    "anisidine": "4.4",
+    "acid_value": "0.05",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "17.4"
+   },
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "OSTV0005",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0005",
+   "name": "OstroVit Omega 3-6-9",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
+   "lots": 14,
+   "lot_label": "Lot #: SOF/0000640 (Jan 14, 2029)",
+   "lot": "SOF/0000640",
+   "expiry": "Jan 14, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203-6-9%2030s%20exp%2014-01-2029%20-%20SOF%200000640%2026952026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 72.0,
+     "measured": 72.0
+    },
+    "dha": {
+     "label": 48.0,
+     "measured": 48.0
+    },
+    "totox": "9.0",
+    "peroxide": "2.2",
+    "anisidine": "4.6",
+    "acid_value": "0.25",
     "mercury": "<0.01",
     "lead": "<0.02",
     "pcbs": "7.07"
    },
-   "brand_id": "NOWC",
-   "brand": "NOW",
+   "brand_id": "OSTV",
+   "brand": "OstroVit sp. z o.o.",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "PUOR0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0001",
-   "name": "Omega O3",
-   "summary": "Omega O3 is a clean and highly concentrated omega-3 fish oil product. Each 900 mg capsule contains a minimum 74% total omega-3 concentration, as well as gelatin, glycerin and natural mixed tocopherols.",
-   "type": "Capsules",
-   "rda": "3 capsules",
-   "lots": 17,
-   "lot_label": "Lot #: 0510010323-1 (Jan 31, 2029)",
-   "lot": "0510010323",
-   "expiry": "Jan 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%200510010323-1%2047592026%20Product%20Approval%20Report.pdf",
+   "id": "LEXT0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0003",
+   "name": "Omega-3 Fish Oil Gummy Bites",
+   "summary": "",
+   "type": "Gummies",
+   "rda": "Take one (1) gummy bite daily or as recommended by a healthcare practitioner.",
+   "lots": 1,
+   "lot_label": "Lot #: 44006213 (Feb 29, 2028)",
+   "lot": "44006213",
+   "expiry": "Feb 29, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%2044006213%2042152026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
-     "label": 417.0,
-     "measured": 422.0
+     "label": 300.0,
+     "measured": 330.0
     },
     "dha": {
-     "label": 167.0,
-     "measured": 170.0
+     "label": 225.0,
+     "measured": 248.0
     },
     "total_o3": {
-     "label": 667.0,
-     "measured": 684.0
+     "label": 600.0,
+     "measured": 656.0
     },
-    "totox": "6.86",
-    "peroxide": "2.23",
-    "anisidine": "2.4",
-    "acid_value": "0.06",
-    "mercury": "<0.0118",
-    "lead": "<0.0063",
-    "pcbs": "0.282288"
+    "totox": "1.50",
+    "peroxide": "0.06",
+    "anisidine": "1.38",
+    "acid_value": "0.15",
+    "mercury": "<0.0112",
+    "lead": "<0.0060",
+    "pcbs": "0.0621"
    },
-   "brand_id": "PUOR",
-   "brand": "Puori, Inc",
+   "brand_id": "LEXT",
+   "brand": "Life Extension",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "PUOR0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0002",
-   "name": "Omega O3 Liquid",
-   "summary": "Puori Omega O3 Liquid is an ultra pure and highly concentrated liquid fish oil. Mixed with MCT oil from coconut and antioxidants from rosemary for stability to avoid any fishy taste or odor.",
-   "type": "Liquids",
-   "rda": "For adults and children 3 years and up: 1 tsp (5 ml) daily, preferably with a meal or as recommended by a physician",
-   "lots": 5,
-   "lot_label": "Lot #: 120698 (Sep 30, 2028)",
-   "lot": "120698",
-   "expiry": "Sep 30, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%20120698%2059062026%20Product%20Approval%20Report.pdf",
+   "id": "LEXT0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0002",
+   "name": "Super Omega-3 EPA/DHA",
+   "summary": "Life Extension Super Omega-3 is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA, as well as polyphen-oil TM olive fruit extract and sesame seed lignin extract.",
+   "type": "Softgels",
+   "rda": "Take two softgels twice daily with meals or as recommended by a healthcare practitioner",
+   "lots": 96,
+   "lot_label": "Lot #: C2601083 (Oct 31, 2028)",
+   "lot": "C2601083",
+   "expiry": "Oct 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%20C2601083%2056832026%20Product%20Approval%20Report%20%281%29.pdf",
    "report": {
     "epa": {
-     "label": 1280.0,
-     "measured": 1481.0
+     "label": 700.0,
+     "measured": 817.0
     },
     "dha": {
-     "label": 540.0,
-     "measured": 733.0
+     "label": 500.0,
+     "measured": 575.0
+    },
+    "totox": "8.9",
+    "peroxide": "2.95",
+    "anisidine": "3",
+    "acid_value": "1.73",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "1.620537"
+   },
+   "brand_id": "LEXT",
+   "brand": "Life Extension",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "HSNS0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0002",
+   "name": "Premium Omega-3 TG 1000mg",
+   "summary": "HSN Premium Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each softgel contains at least 500mg of EPA and 250mg of DHA.",
+   "type": "Softgels",
+   "rda": "1 softgel a day",
+   "lots": 14,
+   "lot_label": "Lot #: 260914E3 (Sep 30, 2029)",
+   "lot": "260914E3",
+   "expiry": "Sep 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/HSN%20-%20Harrison%20Sport%20Nutrition%20S.L.%20260914E3%2055122026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 540.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 287.0
+    },
+    "totox": "9.49",
+    "peroxide": "0.62",
+    "anisidine": "8.25",
+    "acid_value": "0.24",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.329104"
+   },
+   "brand_id": "HSNS",
+   "brand": "HSN - Harrison Sport Nutrition S.L.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "HSNS0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0001",
+   "name": "Ultra Omega-3 TG 1000mg",
+   "summary": "HSN Ultra Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each capsule contains at least 350mg of EPA and 250mg of DHA. The softgels contain D-alpha-tocopherol as antioxidant for slowing down lipid oxidation and extend oil’s shelf life at customer’s home.",
+   "type": "Softgels",
+   "rda": "1 softgel a day",
+   "lots": 25,
+   "lot_label": "Lot #: B3521 (Nov 30, 2029)",
+   "lot": "B3521",
+   "expiry": "Nov 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/HSN%20Harrison%20Sport%20Nutrition%20B3521%2062442026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 350.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 250.0
     },
     "total_o3": {
-     "label": 2081.0,
-     "measured": 2541.0
+     "label": 600.0,
+     "measured": 678.0
     },
-    "totox": "12.14",
-    "peroxide": "4.52",
-    "anisidine": "3.1",
-    "acid_value": "0.09",
-    "mercury": "<0.0123",
+    "totox": "16.51",
+    "peroxide": "3.08",
+    "anisidine": "10.35",
+    "acid_value": "0.37",
+    "mercury": "<0.0124",
     "lead": "<0.0066",
-    "pcbs": "1.847766"
+    "pcbs": "2.903091"
    },
-   "brand_id": "PUOR",
-   "brand": "Puori, Inc",
+   "brand_id": "HSNS",
+   "brand": "HSN - Harrison Sport Nutrition S.L.",
    "ifos": true,
    "ikos": false,
    "iaos": false
@@ -2727,6 +3046,123 @@
    },
    "brand_id": "NSPO",
    "brand": "Namedsport srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NUTE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
+   "name": "Omega 3 Complex",
+   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
+   "type": "Softgels",
+   "rda": "2 softgels a day with a glass of water.",
+   "lots": 2,
+   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
+   "lot": "3126.5",
+   "expiry": "Oct 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 903.26,
+     "measured": 927.0
+    },
+    "dha": {
+     "label": 353.44,
+     "measured": 359.0
+    },
+    "total_o3": {
+     "label": 1433.4,
+     "measured": 1473.0
+    },
+    "totox": "13.42",
+    "peroxide": "3.64",
+    "anisidine": "6.14",
+    "acid_value": "0.37",
+    "mercury": "<0.05",
+    "lead": "<0.02",
+    "pcbs": "<0.020"
+   },
+   "brand_id": "NUTE",
+   "brand": "Nutralie",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENE0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0002",
+   "name": "Zenement Omega-3",
+   "summary": "Zenement Omega-3 is a purified and concentrated omega-3 fish oil product in ethyl ester (EE) form. Each softgel contains a minimum of 65% omega-3 concentration, with 350 mg of EPA and 250 mg of DHA.",
+   "type": "Capsules",
+   "rda": "Take 1-2 softgels per day with meals",
+   "lots": 5,
+   "lot_label": "Lot #: FY260038 (Apr 28, 2028)",
+   "lot": "FY260038",
+   "expiry": "Apr 28, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Zenement%20Omega-3%20-%20exp%2028-04-2028%20-%20FY260038%2028662026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 358.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 253.0
+    },
+    "total_o3": {
+     "label": 650.0,
+     "measured": 721.0
+    },
+    "totox": "10.4",
+    "peroxide": "1.8",
+    "anisidine": "6.8",
+    "acid_value": "0.54",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "8.51"
+   },
+   "brand_id": "ZENE",
+   "brand": "Zenement",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0001",
+   "name": "Zenement Premium Omega-3",
+   "summary": "Zenement Premium Omega-3 is a purified and highly concentrated omega-3 fish oil product in triglyceride (TG) form. Each softgel contains a minimum of 80% omega-3 concentration, with 500 mg of EPA and 250 mg of DHA.",
+   "type": "Capsules",
+   "rda": "Take 1-2 softgels per day with meals",
+   "lots": 7,
+   "lot_label": "Lot #: A-0407 (Mar 25, 2029)",
+   "lot": "A",
+   "expiry": "Mar 25, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Bitio%20Project%20S.L.%2051312026%20Premium%20Omega-3%20exp%2025-03-2029%20-%20VS260344%20-%20A-0407.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 520.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 268.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 912.0
+    },
+    "totox": "13.16",
+    "peroxide": "1.58",
+    "anisidine": "10.00",
+    "acid_value": "0.06",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "5.372387"
+   },
+   "brand_id": "ZENE",
+   "brand": "Zenement",
    "ifos": true,
    "ikos": false,
    "iaos": false
@@ -3046,123 +3482,6 @@
    "iaos": false
   },
   {
-   "id": "GEMA0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=GEMA0001",
-   "name": "Omega 1500 EPA/DHA",
-   "summary": "Food supplement based on anchovy fish oil, a source of omega-3 fatty acids EPA and DHA, enriched with vitamin E, an antioxidant that helps protect cells from oxidative stress.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 2 capsules per day with a glass of water, preferably with a main meal.",
-   "lots": 2,
-   "lot_label": "Lot #: B3058 (Oct 05, 2028)",
-   "lot": "B3058",
-   "expiry": "Oct 05, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Gema%20Herrerias%20S.L.U.%20B3058%2054162026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 1000.0,
-     "measured": 1070.0
-    },
-    "dha": {
-     "label": 500.0,
-     "measured": 612.0
-    },
-    "total_o3": {
-     "label": 1700.0,
-     "measured": 1858.0
-    },
-    "totox": "10.36",
-    "peroxide": "1.83",
-    "anisidine": "6.7",
-    "acid_value": "0.33",
-    "mercury": "<0.0120",
-    "lead": "<0.0064",
-    "pcbs": "0.608"
-   },
-   "brand_id": "GEMA",
-   "brand": "Gema Herrerias S.L.U",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "ZENE0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0002",
-   "name": "Zenement Omega-3",
-   "summary": "Zenement Omega-3 is a purified and concentrated omega-3 fish oil product in ethyl ester (EE) form. Each softgel contains a minimum of 65% omega-3 concentration, with 350 mg of EPA and 250 mg of DHA.",
-   "type": "Capsules",
-   "rda": "Take 1-2 softgels per day with meals",
-   "lots": 5,
-   "lot_label": "Lot #: FY260038 (Apr 28, 2028)",
-   "lot": "FY260038",
-   "expiry": "Apr 28, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Zenement%20Omega-3%20-%20exp%2028-04-2028%20-%20FY260038%2028662026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 358.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 253.0
-    },
-    "total_o3": {
-     "label": 650.0,
-     "measured": 721.0
-    },
-    "totox": "10.4",
-    "peroxide": "1.8",
-    "anisidine": "6.8",
-    "acid_value": "0.54",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "8.51"
-   },
-   "brand_id": "ZENE",
-   "brand": "Zenement",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "ZENE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENE0001",
-   "name": "Zenement Premium Omega-3",
-   "summary": "Zenement Premium Omega-3 is a purified and highly concentrated omega-3 fish oil product in triglyceride (TG) form. Each softgel contains a minimum of 80% omega-3 concentration, with 500 mg of EPA and 250 mg of DHA.",
-   "type": "Capsules",
-   "rda": "Take 1-2 softgels per day with meals",
-   "lots": 7,
-   "lot_label": "Lot #: A-0407 (Mar 25, 2029)",
-   "lot": "A",
-   "expiry": "Mar 25, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Bitio%20Project%20S.L.%2051312026%20Premium%20Omega-3%20exp%2025-03-2029%20-%20VS260344%20-%20A-0407.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 520.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 268.0
-    },
-    "total_o3": {
-     "label": 800.0,
-     "measured": 912.0
-    },
-    "totox": "13.16",
-    "peroxide": "1.58",
-    "anisidine": "10.00",
-    "acid_value": "0.06",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "5.372387"
-   },
-   "brand_id": "ZENE",
-   "brand": "Zenement",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
    "id": "VNBS0002",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=VNBS0002",
    "name": "Omega 3 rico en DHA",
@@ -3241,48 +3560,118 @@
    "iaos": false
   },
   {
-   "id": "ZENT0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENT0001",
-   "name": "OMEGA 3 IFOS 90 SOFTGELS",
-   "summary": "",
+   "id": "ENRV0007",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0007",
+   "name": "ENERZONA Omega 3Rx capsules 180x0.5g",
+   "summary": "EnerZona Omega3 RX is a fatty acid concentrate. Omega 3 (EPA + DHA), recommended in cases of reduced intake of these fatty acids through diet.",
    "type": "Capsules",
-   "rda": "Take 1 capsule daily.",
-   "lots": 0,
-   "brand_id": "ZENT",
-   "brand": "Zentrum",
+   "rda": "You can take from 1 (EPA 200 mg, DHA 100 mg) to 10 mini capsules (EPA 2 g, DHA 1 g) per day depending on your specific EPA and DHA requirements.",
+   "lots": 1,
+   "lot_label": "Lot #: L0015900 (Jan 31, 2028)",
+   "lot": "L0015900",
+   "expiry": "Jan 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0015900%204242026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 200.0,
+     "measured": 209.0
+    },
+    "dha": {
+     "label": 100.0,
+     "measured": 113.0
+    },
+    "total_o3": {
+     "label": 375.0,
+     "measured": 375.0
+    },
+    "totox": "8.69",
+    "peroxide": "2.72",
+    "anisidine": "3.25",
+    "acid_value": "0.25",
+    "mercury": "<0.0121",
+    "lead": "<0.0064",
+    "pcbs": "0.501"
+   },
+   "brand_id": "ENRV",
+   "brand": "Enervit S.p.A.",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "MEIN0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MEIN0001",
-   "name": "DHA Pure NPD1 1000",
-   "summary": "",
+   "id": "ENRV0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0001",
+   "name": "EnerZona Omega-3 Rx",
+   "summary": "EnerZona Omega-3 Rx is a clean and highly concentrated omega3 fish oil product. Each 1000mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA as well as natural mixed tocopherols, ascorbyl palmitate and rosemary extract.",
    "type": "Capsules",
-   "rda": "Take 1-4 capsules per day.",
-   "lots": 2,
-   "lot_label": "Lot #: 1925.1 (Jan 31, 2029)",
-   "lot": "1925.1",
-   "expiry": "Jan 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Pargal%20Biologicals%2C%20S.L.%201925.1%207072026%20Report.pdf",
+   "rda": "4 capsules",
+   "lots": 18,
+   "lot_label": "Lot #: L0006601 (Oct 31, 2028)",
+   "lot": "L0006601",
+   "expiry": "Oct 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0006601%2057502026%20Product%20Approval%20Report.pdf",
    "report": {
-    "dha": {
-     "label": 1000.0,
-     "measured": 1029.0
+    "epa": {
+     "label": 400.0,
+     "measured": 425.0
     },
-    "totox": "4.74",
-    "peroxide": "0.14",
-    "anisidine": "4.46",
-    "acid_value": "0.09",
-    "mercury": "0.09",
-    "lead": "<0.02",
-    "pcbs": "<0.02",
-    "dioxins": "0.33",
-    "dl_pcbs": "0.141"
+    "dha": {
+     "label": 200.0,
+     "measured": 233.0
+    },
+    "total_o3": {
+     "label": 750.0,
+     "measured": 753.0
+    },
+    "totox": "6.40",
+    "peroxide": "2.27",
+    "anisidine": "1.86",
+    "acid_value": "0.37",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "0.908"
    },
-   "brand_id": "MEIN",
-   "brand": "Mederi Integrative Nutrition",
+   "brand_id": "ENRV",
+   "brand": "Enervit S.p.A.",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NSPA0003",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPA0003",
+   "name": "OMEGANAM",
+   "summary": "Cardionam® Omega-3 is a food supplement of Omega-3 essential fatty acids (EPA + DHA) concentrated and extracted with molecular distillation from fish oil. Cardionam® Omega-3 is indicated in case of reduced intake of Omega-3 fatty acids (EPA + DHA) with the diet.",
+   "type": "Softgels",
+   "rda": "1 or 5 softgels per day.",
+   "lots": 3,
+   "lot_label": "Lot #: D092V (Jan 31, 2029)",
+   "lot": "D092V",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D092V%207402026%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 530.0,
+     "measured": 580.0
+    },
+    "dha": {
+     "label": 210.0,
+     "measured": 255.0
+    },
+    "total_o3": {
+     "label": 800.0,
+     "measured": 931.0
+    },
+    "totox": "6.54",
+    "peroxide": "0.22",
+    "anisidine": "6.10",
+    "acid_value": "0.25",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "0.328"
+   },
+   "brand_id": "NSPA",
+   "brand": "Named S.r.l.",
    "ifos": true,
    "ikos": false,
    "iaos": false
@@ -3506,510 +3895,122 @@
    "iaos": false
   },
   {
-   "id": "OSTV0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0001",
-   "name": "OstroVit Omega 3",
-   "summary": "",
+   "id": "GEMA0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=GEMA0001",
+   "name": "Omega 1500 EPA/DHA",
+   "summary": "Food supplement based on anchovy fish oil, a source of omega-3 fatty acids EPA and DHA, enriched with vitamin E, an antioxidant that helps protect cells from oxidative stress.",
    "type": "Capsules",
-   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
-   "lots": 14,
-   "lot_label": "Lot #: SOF/0000591 (Jan 01, 2029)",
-   "lot": "SOF/0000591",
-   "expiry": "Jan 01, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20180s%20exp%2001-01-2029%20-%20SOF%200000591%2026942026%20Report.pdf",
+   "rda": "It is recommended to take 2 capsules per day with a glass of water, preferably with a main meal.",
+   "lots": 2,
+   "lot_label": "Lot #: B3058 (Oct 05, 2028)",
+   "lot": "B3058",
+   "expiry": "Oct 05, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Gema%20Herrerias%20S.L.U.%20B3058%2054162026%20Product%20Approval%20Report.pdf",
    "report": {
     "epa": {
-     "label": 180.0,
-     "measured": 184.0
+     "label": 1000.0,
+     "measured": 1070.0
     },
     "dha": {
-     "label": 120.0,
-     "measured": 120.0
+     "label": 500.0,
+     "measured": 612.0
     },
     "total_o3": {
-     "label": 300.0,
-     "measured": 378.0
+     "label": 1700.0,
+     "measured": 1858.0
     },
-    "totox": "12.1",
-    "peroxide": "1.7",
-    "anisidine": "8.7",
-    "acid_value": "0.36",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "10.5"
+    "totox": "10.36",
+    "peroxide": "1.83",
+    "anisidine": "6.7",
+    "acid_value": "0.33",
+    "mercury": "<0.0120",
+    "lead": "<0.0064",
+    "pcbs": "0.608"
    },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
+   "brand_id": "GEMA",
+   "brand": "Gema Herrerias S.L.U",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "OSTV0006",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0006",
-   "name": "OstroVit Omega 3 3000",
-   "summary": "",
+   "id": "MVZF0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0002",
+   "name": "Omega 3 VITI MULTI Azione",
+   "summary": "Omega 3 VITIMULTI azione is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
    "type": "Capsules",
-   "rda": "Take 1 serving (3 capsules) daily, preferably after a meal.",
-   "lots": 1,
-   "lot_label": "Lot #: SOF/0000631 (Jan 06, 2029)",
-   "lot": "SOF/0000631",
-   "expiry": "Jan 06, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%203000%2090%20softgels%20exp%2006-01-2029%20-%20SOF%200000631%2058182026%20v2.pdf",
+   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
+   "lots": 3,
+   "lot_label": "Lot #: 5031 (Jan 31, 2027)",
+   "lot": "5031",
+   "expiry": "Jan 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205031%20Omega%203%20VITI%20MULTI%20Azione%20Report_Rev%201.pdf",
    "report": {
     "epa": {
-     "label": 500.0,
-     "measured": 500.0
+     "label": 375.0,
+     "measured": 396.0
     },
     "dha": {
      "label": 250.0,
-     "measured": 250.0
+     "measured": 264.0
     },
     "total_o3": {
-     "label": 800.0,
-     "measured": 825.0
+     "label": 625.0,
+     "measured": 764.0
     },
-    "totox": "12",
-    "peroxide": "2.1",
-    "anisidine": "7.8",
-    "acid_value": "0.19",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.47"
+    "totox": "6.23",
+    "peroxide": "1.88",
+    "anisidine": "2.47",
+    "acid_value": "0.17",
+    "mercury": "<0.0122",
+    "lead": "<0.0065",
+    "pcbs": "0.244",
+    "dioxins": "0.105",
+    "dl_pcbs": "0.0161"
    },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
+   "brand_id": "MVZF",
+   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
    "ifos": true,
    "ikos": false,
    "iaos": false
   },
   {
-   "id": "OSTV0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0002",
-   "name": "OstroVit Omega 3 Easy To Swallow",
-   "summary": "",
+   "id": "MVZF0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0001",
+   "name": "Omega 3 VITI Triple Azione",
+   "summary": "Omega 3 VITI is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
    "type": "Capsules",
-   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
-   "lots": 3,
-   "lot_label": "Lot #: SOF/0000565 (Nov 19, 2028)",
-   "lot": "SOF/0000565",
-   "expiry": "Nov 19, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Easy%20To%20Swallow%20exp%2019-11-2028%20-%20SOF%200000565%2018672026%20Report.pdf",
+   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
+   "lots": 4,
+   "lot_label": "Lot #: 5429 (Jul 31, 2027)",
+   "lot": "5429",
+   "expiry": "Jul 31, 2027",
+   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205429%2043462025%20Report.pdf",
    "report": {
     "epa": {
-     "label": 90.0,
-     "measured": 90.0
-    },
-    "dha": {
-     "label": 60.0,
-     "measured": 60.0
-    },
-    "total_o3": {
      "label": 150.0,
-     "measured": 185.0
-    },
-    "totox": "11.6",
-    "peroxide": "2.0",
-    "anisidine": "7.6",
-    "acid_value": "0.16",
-    "mercury": "<0.01",
-    "lead": "0.05",
-    "pcbs": "9.65"
-   },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "OSTV0004",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0004",
-   "name": "OstroVit Omega 3 Extreme",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 1 serving (1 capsule or 2 capsules) daily, preferably after a meal.",
-   "lots": 9,
-   "lot_label": "Lot #: SOF/0000628 (May 27, 2029)",
-   "lot": "SOF/0000628",
-   "expiry": "May 27, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203%20Extreme%20180%20caps%20exp%2027-05-2029%20-%20SOF%200000628%2056422026.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 505.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 267.0
-    },
-    "total_o3": {
-     "label": 800.0,
-     "measured": 876.0
-    },
-    "totox": "6.0",
-    "peroxide": "0.2",
-    "anisidine": "5.6",
-    "acid_value": "0.52",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "15.4"
-   },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "OSTV0003",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0003",
-   "name": "OstroVit Omega 3 Ultra",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 1 serving (1 capsule) daily, preferably after a meal. Drink adequate amounts of water.",
-   "lots": 3,
-   "lot_label": "Lot #: SOF/0000570 (Dec 15, 2028)",
-   "lot": "SOF/0000570",
-   "expiry": "Dec 15, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Omega%203%20Ultra%20exp%2015-12-2028%20-%20SOF%200000570%2018682026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 330.0,
-     "measured": 330.0
-    },
-    "dha": {
-     "label": 220.0,
-     "measured": 220.0
-    },
-    "total_o3": {
-     "label": 550.0,
-     "measured": 601.0
-    },
-    "totox": "7.4",
-    "peroxide": "1.5",
-    "anisidine": "4.4",
-    "acid_value": "0.05",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "17.4"
-   },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "OSTV0005",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=OSTV0005",
-   "name": "OstroVit Omega 3-6-9",
-   "summary": "",
-   "type": "Capsules",
-   "rda": "Take 1 serving (2 capsules) daily, preferably after a meal. Drink adequate amounts of water.",
-   "lots": 14,
-   "lot_label": "Lot #: SOF/0000640 (Jan 14, 2029)",
-   "lot": "SOF/0000640",
-   "expiry": "Jan 14, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/OstroVit%20Omega%203-6-9%2030s%20exp%2014-01-2029%20-%20SOF%200000640%2026952026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 72.0,
-     "measured": 72.0
-    },
-    "dha": {
-     "label": 48.0,
-     "measured": 48.0
-    },
-    "totox": "9.0",
-    "peroxide": "2.2",
-    "anisidine": "4.6",
-    "acid_value": "0.25",
-    "mercury": "<0.01",
-    "lead": "<0.02",
-    "pcbs": "7.07"
-   },
-   "brand_id": "OSTV",
-   "brand": "OstroVit sp. z o.o.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "O3SG0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
-   "name": "OMEGA 3 FISH OIL",
-   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
-   "type": "Capsules",
-   "rda": "2",
-   "lots": 5,
-   "lot_label": "Lot #: B0012 (Nov 30, 2029)",
-   "lot": "B0012",
-   "expiry": "Nov 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20B0012%2061962026%20Product%20Approval%20Report%20rev%201.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 353.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 256.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 704.0
-    },
-    "totox": "16.87",
-    "peroxide": "2.95",
-    "anisidine": "10.97",
-    "acid_value": "0.36",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "2.652062"
-   },
-   "brand_id": "WEIN",
-   "brand": "Weider Nutrition",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "ENRV0007",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0007",
-   "name": "ENERZONA Omega 3Rx capsules 180x0.5g",
-   "summary": "EnerZona Omega3 RX is a fatty acid concentrate. Omega 3 (EPA + DHA), recommended in cases of reduced intake of these fatty acids through diet.",
-   "type": "Capsules",
-   "rda": "You can take from 1 (EPA 200 mg, DHA 100 mg) to 10 mini capsules (EPA 2 g, DHA 1 g) per day depending on your specific EPA and DHA requirements.",
-   "lots": 1,
-   "lot_label": "Lot #: L0015900 (Jan 31, 2028)",
-   "lot": "L0015900",
-   "expiry": "Jan 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0015900%204242026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 200.0,
-     "measured": 209.0
+     "measured": 386.0
     },
     "dha": {
      "label": 100.0,
-     "measured": 113.0
+     "measured": 280.0
     },
     "total_o3": {
-     "label": 375.0,
-     "measured": 375.0
+     "label": 250.0,
+     "measured": 766.0
     },
-    "totox": "8.69",
-    "peroxide": "2.72",
-    "anisidine": "3.25",
-    "acid_value": "0.25",
+    "totox": "4.05",
+    "peroxide": "1.01",
+    "anisidine": "2.03",
+    "acid_value": "0.16",
     "mercury": "<0.0121",
     "lead": "<0.0064",
-    "pcbs": "0.501"
+    "pcbs": "0.280",
+    "dioxins": "0.178",
+    "dl_pcbs": "0.0413"
    },
-   "brand_id": "ENRV",
-   "brand": "Enervit S.p.A.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "ENRV0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ENRV0001",
-   "name": "EnerZona Omega-3 Rx",
-   "summary": "EnerZona Omega-3 Rx is a clean and highly concentrated omega3 fish oil product. Each 1000mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA as well as natural mixed tocopherols, ascorbyl palmitate and rosemary extract.",
-   "type": "Capsules",
-   "rda": "4 capsules",
-   "lots": 18,
-   "lot_label": "Lot #: L0006601 (Oct 31, 2028)",
-   "lot": "L0006601",
-   "expiry": "Oct 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Enervit%20S.p.A.%20L0006601%2057502026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 400.0,
-     "measured": 425.0
-    },
-    "dha": {
-     "label": 200.0,
-     "measured": 233.0
-    },
-    "total_o3": {
-     "label": 750.0,
-     "measured": 753.0
-    },
-    "totox": "6.40",
-    "peroxide": "2.27",
-    "anisidine": "1.86",
-    "acid_value": "0.37",
-    "mercury": "<0.0125",
-    "lead": "<0.0067",
-    "pcbs": "0.908"
-   },
-   "brand_id": "ENRV",
-   "brand": "Enervit S.p.A.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "HSNS0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0002",
-   "name": "Premium Omega-3 TG 1000mg",
-   "summary": "HSN Premium Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each softgel contains at least 500mg of EPA and 250mg of DHA.",
-   "type": "Softgels",
-   "rda": "1 softgel a day",
-   "lots": 14,
-   "lot_label": "Lot #: 260914E3 (Sep 30, 2029)",
-   "lot": "260914E3",
-   "expiry": "Sep 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/HSN%20-%20Harrison%20Sport%20Nutrition%20S.L.%20260914E3%2055122026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 540.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 287.0
-    },
-    "totox": "9.49",
-    "peroxide": "0.62",
-    "anisidine": "8.25",
-    "acid_value": "0.24",
-    "mercury": "<0.0120",
-    "lead": "<0.0064",
-    "pcbs": "0.329104"
-   },
-   "brand_id": "HSNS",
-   "brand": "HSN - Harrison Sport Nutrition S.L.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "HSNS0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=HSNS0001",
-   "name": "Ultra Omega-3 TG 1000mg",
-   "summary": "HSN Ultra Omega-3 TG 1000mg is a clean and highly concentrated fish oil in omega-3 natural triglycerides. Each capsule contains at least 350mg of EPA and 250mg of DHA. The softgels contain D-alpha-tocopherol as antioxidant for slowing down lipid oxidation and extend oil’s shelf life at customer’s home.",
-   "type": "Softgels",
-   "rda": "1 softgel a day",
-   "lots": 24,
-   "lot_label": "Lot #: B3521 (Nov 30, 2029)",
-   "lot": "B3521",
-   "expiry": "Nov 30, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/HSN%20Harrison%20Sport%20Nutrition%20B3521%2062442026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 350.0,
-     "measured": 350.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 250.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 678.0
-    },
-    "totox": "16.51",
-    "peroxide": "3.08",
-    "anisidine": "10.35",
-    "acid_value": "0.37",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "2.903091"
-   },
-   "brand_id": "HSNS",
-   "brand": "HSN - Harrison Sport Nutrition S.L.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "WEBO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=WEBO0001",
-   "name": "OMEGA 3 Fórmula",
-   "summary": "Omega 3 Formula is a dietary supplement made with high-purity Golden Omega® fish oil and natural vitamin E, formulated to support cardiovascular, brain, eye, and metabolic health and protect against oxidation. IFOS-certified.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 1 to 3 capsules a day, preferably with your main meals. Combine with a varied diet and daily physical activity.",
-   "lots": 0,
-   "brand_id": "WEBO",
-   "brand": "WEBOTANIX",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "LEXT0003",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0003",
-   "name": "Omega-3 Fish Oil Gummy Bites",
-   "summary": "",
-   "type": "Gummies",
-   "rda": "Take one (1) gummy bite daily or as recommended by a healthcare practitioner.",
-   "lots": 1,
-   "lot_label": "Lot #: 44006213 (Feb 29, 2028)",
-   "lot": "44006213",
-   "expiry": "Feb 29, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%2044006213%2042152026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 300.0,
-     "measured": 330.0
-    },
-    "dha": {
-     "label": 225.0,
-     "measured": 248.0
-    },
-    "total_o3": {
-     "label": 600.0,
-     "measured": 656.0
-    },
-    "totox": "1.50",
-    "peroxide": "0.06",
-    "anisidine": "1.38",
-    "acid_value": "0.15",
-    "mercury": "<0.0112",
-    "lead": "<0.0060",
-    "pcbs": "0.0621"
-   },
-   "brand_id": "LEXT",
-   "brand": "Life Extension",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "LEXT0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LEXT0002",
-   "name": "Super Omega-3 EPA/DHA",
-   "summary": "Life Extension Super Omega-3 is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 60% omega-3 concentration as combined EPA and DHA, as well as polyphen-oil TM olive fruit extract and sesame seed lignin extract.",
-   "type": "Softgels",
-   "rda": "Take two softgels twice daily with meals or as recommended by a healthcare practitioner",
-   "lots": 96,
-   "lot_label": "Lot #: C2601083 (Oct 31, 2028)",
-   "lot": "C2601083",
-   "expiry": "Oct 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/Life%20Extension%20C2601083%2056832026%20Product%20Approval%20Report%20%281%29.pdf",
-   "report": {
-    "epa": {
-     "label": 700.0,
-     "measured": 817.0
-    },
-    "dha": {
-     "label": 500.0,
-     "measured": 575.0
-    },
-    "totox": "8.9",
-    "peroxide": "2.95",
-    "anisidine": "3",
-    "acid_value": "1.73",
-    "mercury": "<0.0121",
-    "lead": "<0.0064",
-    "pcbs": "1.620537"
-   },
-   "brand_id": "LEXT",
-   "brand": "Life Extension",
+   "brand_id": "MVZF",
+   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
    "ifos": true,
    "ikos": false,
    "iaos": false
@@ -4049,6 +4050,84 @@
    },
    "brand_id": "KOBH",
    "brand": "Kobho Labs",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "PUOR0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0001",
+   "name": "Omega O3",
+   "summary": "Omega O3 is a clean and highly concentrated omega-3 fish oil product. Each 900 mg capsule contains a minimum 74% total omega-3 concentration, as well as gelatin, glycerin and natural mixed tocopherols.",
+   "type": "Capsules",
+   "rda": "3 capsules",
+   "lots": 17,
+   "lot_label": "Lot #: 0510010323-1 (Jan 31, 2029)",
+   "lot": "0510010323",
+   "expiry": "Jan 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%200510010323-1%2047592026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 417.0,
+     "measured": 422.0
+    },
+    "dha": {
+     "label": 167.0,
+     "measured": 170.0
+    },
+    "total_o3": {
+     "label": 667.0,
+     "measured": 684.0
+    },
+    "totox": "6.86",
+    "peroxide": "2.23",
+    "anisidine": "2.4",
+    "acid_value": "0.06",
+    "mercury": "<0.0118",
+    "lead": "<0.0063",
+    "pcbs": "0.282288"
+   },
+   "brand_id": "PUOR",
+   "brand": "Puori, Inc",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "PUOR0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PUOR0002",
+   "name": "Omega O3 Liquid",
+   "summary": "Puori Omega O3 Liquid is an ultra pure and highly concentrated liquid fish oil. Mixed with MCT oil from coconut and antioxidants from rosemary for stability to avoid any fishy taste or odor.",
+   "type": "Liquids",
+   "rda": "For adults and children 3 years and up: 1 tsp (5 ml) daily, preferably with a meal or as recommended by a physician",
+   "lots": 5,
+   "lot_label": "Lot #: 120698 (Sep 30, 2028)",
+   "lot": "120698",
+   "expiry": "Sep 30, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Puori%2C%20Inc%20120698%2059062026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 1280.0,
+     "measured": 1481.0
+    },
+    "dha": {
+     "label": 540.0,
+     "measured": 733.0
+    },
+    "total_o3": {
+     "label": 2081.0,
+     "measured": 2541.0
+    },
+    "totox": "12.14",
+    "peroxide": "4.52",
+    "anisidine": "3.1",
+    "acid_value": "0.09",
+    "mercury": "<0.0123",
+    "lead": "<0.0066",
+    "pcbs": "1.847766"
+   },
+   "brand_id": "PUOR",
+   "brand": "Puori, Inc",
    "ifos": true,
    "ikos": false,
    "iaos": false
@@ -4290,6 +4369,240 @@
    "iaos": false
   },
   {
+   "id": "NOWC0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0001",
+   "name": "NOW Ultra 97% Omega-3 Fish Oil",
+   "summary": "Total omega-3 purity is up to 97%, and raw materials is from the Peruvian fisheries of the deep sea wild fish, while mini particles are easy to swallow.Each 2-capsule serving contains 1230mg Omega-3, 670mg-EPA, 435mg-DHA, 12.5mg-DPA, 112.5mg-other Omega-3, rTG form, with high purity and high absorption rate at the same time, scientifically remodeling the heart and brain youthfulness.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 18,
+   "lot_label": "Lot #: 26091667 (Jul 15, 2028)",
+   "lot": "26091667",
+   "expiry": "Jul 15, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/Ultra%2097%20Omega-3%20fish%20oil%2060%20plus%2012%20softgels%20exp%2015-07-2028%20-%2026091667%2054272026.pdf",
+   "report": {
+    "epa": {
+     "label": 670.0,
+     "measured": 700.0
+    },
+    "dha": {
+     "label": 435.0,
+     "measured": 462.0
+    },
+    "total_o3": {
+     "label": 1230.0,
+     "measured": 1246.0
+    },
+    "totox": "12.6",
+    "peroxide": "1.4",
+    "anisidine": "9.8",
+    "acid_value": "0.44",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.42"
+   },
+   "brand_id": "NOWC",
+   "brand": "NOW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "NOWC0002",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NOWC0002",
+   "name": "NOW Ultra EPA 1005 mg - 60 Softgels",
+   "summary": "NOW Ultra EPA 1005 mg is a high-purity, molecularly distilled fish oil concentrate delivering 1005 mg of eicosapentaenoic acid (EPA) per 2-softgel serving. Each bottle contains 60 mini softgels, approximately 30 servings.With a 97% EPA assay, this formula is designed for consumers who want a focused, single-omega-3 approach to daily nutritional support for cardiovascular and mood health.",
+   "type": "Softgels",
+   "rda": "Take 2 mini softgels daily with food",
+   "lots": 1,
+   "lot_label": "Lot #: 26011668 (Aug 09, 2028)",
+   "lot": "26011668",
+   "expiry": "Aug 09, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/NOW%20Ultra%20EPA%201005%20mg%2060s%20exp%2009-08-2028%20-%2026011668%2053572026%20v2.pdf",
+   "report": {
+    "epa": {
+     "label": 1005.0,
+     "measured": 1062.0
+    },
+    "totox": "10.3",
+    "peroxide": "3.0",
+    "anisidine": "4.3",
+    "acid_value": "0.10",
+    "mercury": "<0.01",
+    "lead": "<0.02",
+    "pcbs": "7.07"
+   },
+   "brand_id": "NOWC",
+   "brand": "NOW",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "PRMO0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PRMO0001",
+   "name": "OmegaRX3® 1200",
+   "summary": "OmegaRX3 1200 is a food supplement made up of omega 3 (EPA and DHA) from fish oil. Omega 3s play an important role in the body as components of the phospholipids that form the structures of cell membranes. They provide energy for the body and affect the endocrine, pulmonary, immune system.",
+   "type": "Capsules",
+   "rda": "It is recommended to take 1 (EPA 432 mg, DHA 288 mg) to 5 (EPA 2.16 g, DHA 1.44 g) pearls per day, preferably during meals depending on the specific EPA and DHA requirement.",
+   "lots": 4,
+   "lot_label": "Lot #: 14092 (Aug 31, 2030)",
+   "lot": "14092",
+   "expiry": "Aug 31, 2030",
+   "report_url": "https://andi.nutrasource.ca/files/PromoPharma%20SPA%2014092%2039762026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 432.0,
+     "measured": 432.0
+    },
+    "dha": {
+     "label": 288.0,
+     "measured": 289.0
+    },
+    "totox": "12.38",
+    "peroxide": "2.41",
+    "anisidine": "7.56",
+    "acid_value": "0.46",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "1.13"
+   },
+   "brand_id": "PRMO",
+   "brand": "PromoPharma SPA",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ZENT0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ZENT0001",
+   "name": "OMEGA 3 IFOS 90 SOFTGELS",
+   "summary": "",
+   "type": "Capsules",
+   "rda": "Take 1 capsule daily.",
+   "lots": 0,
+   "brand_id": "ZENT",
+   "brand": "Zentrum",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "ESIS0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESIS0001",
+   "name": "OMEGA 3 Extra Pure",
+   "summary": "Omega 3 Extra Pure by ESI is an innovative food supplement rich in Omega 3. A very special technology avoids the return of taste and bad smell.",
+   "type": "Capsules",
+   "rda": "1-5 capsules daily",
+   "lots": 41,
+   "lot_label": "Lot #: C247K (Jul 31, 2028)",
+   "lot": "C247K",
+   "expiry": "Jul 31, 2028",
+   "report_url": "https://andi.nutrasource.ca/files/ESI%20srl%20C247K%2053112026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 430.0,
+     "measured": 430.0
+    },
+    "dha": {
+     "label": 215.0,
+     "measured": 219.0
+    },
+    "total_o3": {
+     "label": 734.0,
+     "measured": 754.0
+    },
+    "totox": "11",
+    "peroxide": "2.10",
+    "anisidine": "6.8",
+    "acid_value": "0.83",
+    "mercury": "<0.03",
+    "lead": "<0.02",
+    "pcbs": "20",
+    "dioxins": "0.199",
+    "dl_pcbs": "0.297"
+   },
+   "brand_id": "ESIS",
+   "brand": "ESI srl",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "IOGE0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=IOGE0001",
+   "name": "Super Omega 3",
+   "summary": "Super Omega 3 is a food supplement based on omega 3 fatty-acids with the best quality.",
+   "type": "Softgels",
+   "rda": "Take 1 softgel per day with a glass of water.",
+   "lots": 2,
+   "lot_label": "Lot #: 262675 (Mar 31, 2029)",
+   "lot": "262675",
+   "expiry": "Mar 31, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Ayolabs%20262675%2036082026%20Product%20Approval%20Report.pdf",
+   "report": {
+    "epa": {
+     "label": 500.0,
+     "measured": 521.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 281.0
+    },
+    "totox": "10.67",
+    "peroxide": "1.90",
+    "anisidine": "6.87",
+    "acid_value": "0.06",
+    "mercury": "<0.0125",
+    "lead": "<0.0067",
+    "pcbs": "2.64"
+   },
+   "brand_id": "IOGE",
+   "brand": "iO.GENIX NUTRITION",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
+   "id": "O3SG0001",
+   "page": "https://certifications.nutrasource.ca/certified-products/product?id=O3SG0001",
+   "name": "OMEGA 3 FISH OIL",
+   "summary": "Food supplement. Capsules to swallow with omega-3 fatty acids containing fish oil.",
+   "type": "Capsules",
+   "rda": "2",
+   "lots": 5,
+   "lot_label": "Lot #: B0012 (Nov 30, 2029)",
+   "lot": "B0012",
+   "expiry": "Nov 30, 2029",
+   "report_url": "https://andi.nutrasource.ca/files/Weider%20Nutrition%20B0012%2061962026%20Product%20Approval%20Report%20rev%201.pdf",
+   "report": {
+    "epa": {
+     "label": 350.0,
+     "measured": 353.0
+    },
+    "dha": {
+     "label": 250.0,
+     "measured": 256.0
+    },
+    "total_o3": {
+     "label": 600.0,
+     "measured": 704.0
+    },
+    "totox": "16.87",
+    "peroxide": "2.95",
+    "anisidine": "10.97",
+    "acid_value": "0.36",
+    "mercury": "<0.0124",
+    "lead": "<0.0066",
+    "pcbs": "2.652062"
+   },
+   "brand_id": "WEIN",
+   "brand": "Weider Nutrition",
+   "ifos": true,
+   "ikos": false,
+   "iaos": false
+  },
+  {
    "id": "JAMN0002",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=JAMN0002",
    "name": "High Purity Omega-3 Mini",
@@ -4484,117 +4797,6 @@
    "iaos": true
   },
   {
-   "id": "ESIS0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=ESIS0001",
-   "name": "OMEGA 3 Extra Pure",
-   "summary": "Omega 3 Extra Pure by ESI is an innovative food supplement rich in Omega 3. A very special technology avoids the return of taste and bad smell.",
-   "type": "Capsules",
-   "rda": "1-5 capsules daily",
-   "lots": 41,
-   "lot_label": "Lot #: C247K (Jul 31, 2028)",
-   "lot": "C247K",
-   "expiry": "Jul 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/ESI%20srl%20C247K%2053112026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 430.0,
-     "measured": 430.0
-    },
-    "dha": {
-     "label": 215.0,
-     "measured": 219.0
-    },
-    "total_o3": {
-     "label": 734.0,
-     "measured": 754.0
-    },
-    "totox": "11",
-    "peroxide": "2.10",
-    "anisidine": "6.8",
-    "acid_value": "0.83",
-    "mercury": "<0.03",
-    "lead": "<0.02",
-    "pcbs": "20",
-    "dioxins": "0.199",
-    "dl_pcbs": "0.297"
-   },
-   "brand_id": "ESIS",
-   "brand": "ESI srl",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "LFPR0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=LFPR0001",
-   "name": "OMEGA PRO",
-   "summary": "OMEGA PRO is a clean and highly concentrated fish oil product. Each softgel contains a minimum 360 mg of EPA and 240 mg of DHA.",
-   "type": "Softgels",
-   "rda": "3 softgels daily.",
-   "lots": 23,
-   "lot_label": "Lot #: 26-1390 (Dec 31, 2028)",
-   "lot": "26",
-   "expiry": "Dec 31, 2028",
-   "report_url": "https://andi.nutrasource.ca/files/LIFE%20PRO%20NUTRITION%2026-1390%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 360.0,
-     "measured": 385.0
-    },
-    "dha": {
-     "label": 240.0,
-     "measured": 275.0
-    },
-    "totox": "11.32",
-    "peroxide": "2.27",
-    "anisidine": "6.78",
-    "acid_value": "0.12",
-    "mercury": "<0.0124",
-    "lead": "0.0096",
-    "pcbs": "0.105"
-   },
-   "brand_id": "LFPR",
-   "brand": "LIFE PRO NUTRITION",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "PRMO0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=PRMO0001",
-   "name": "OmegaRX3® 1200",
-   "summary": "OmegaRX3 1200 is a food supplement made up of omega 3 (EPA and DHA) from fish oil. Omega 3s play an important role in the body as components of the phospholipids that form the structures of cell membranes. They provide energy for the body and affect the endocrine, pulmonary, immune system.",
-   "type": "Capsules",
-   "rda": "It is recommended to take 1 (EPA 432 mg, DHA 288 mg) to 5 (EPA 2.16 g, DHA 1.44 g) pearls per day, preferably during meals depending on the specific EPA and DHA requirement.",
-   "lots": 4,
-   "lot_label": "Lot #: 14092 (Aug 31, 2030)",
-   "lot": "14092",
-   "expiry": "Aug 31, 2030",
-   "report_url": "https://andi.nutrasource.ca/files/PromoPharma%20SPA%2014092%2039762026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 432.0,
-     "measured": 432.0
-    },
-    "dha": {
-     "label": 288.0,
-     "measured": 289.0
-    },
-    "totox": "12.38",
-    "peroxide": "2.41",
-    "anisidine": "7.56",
-    "acid_value": "0.46",
-    "mercury": "<0.0124",
-    "lead": "<0.0066",
-    "pcbs": "1.13"
-   },
-   "brand_id": "PRMO",
-   "brand": "PromoPharma SPA",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
    "id": "MASM0001",
    "page": "https://certifications.nutrasource.ca/certified-products/product?id=MASM0001",
    "name": "Omega 3 IFOS Quality",
@@ -4668,201 +4870,6 @@
    },
    "brand_id": "MASM",
    "brand": "Masmusculo",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "NUTE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NUTE0001",
-   "name": "Omega 3 Complex",
-   "summary": "Food supplement based on fish oil and vitamins. Ingredients: Fish oil, Capsule (gelatin, humectant (glycerin), water), D-Alpha-Tocopherol (vitamin E), cholecalciferol (vitamin D).",
-   "type": "Softgels",
-   "rda": "2 softgels a day with a glass of water.",
-   "lots": 2,
-   "lot_label": "Lot #: 3126.5 (Oct 31, 2029)",
-   "lot": "3126.5",
-   "expiry": "Oct 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Nutriexperts%20S.L%203126.5%2058852026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 903.26,
-     "measured": 927.0
-    },
-    "dha": {
-     "label": 353.44,
-     "measured": 359.0
-    },
-    "total_o3": {
-     "label": 1433.4,
-     "measured": 1473.0
-    },
-    "totox": "13.42",
-    "peroxide": "3.64",
-    "anisidine": "6.14",
-    "acid_value": "0.37",
-    "mercury": "<0.05",
-    "lead": "<0.02",
-    "pcbs": "<0.020"
-   },
-   "brand_id": "NUTE",
-   "brand": "Nutralie",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "MVZF0002",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0002",
-   "name": "Omega 3 VITI MULTI Azione",
-   "summary": "Omega 3 VITIMULTI azione is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
-   "type": "Capsules",
-   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
-   "lots": 3,
-   "lot_label": "Lot #: 5031 (Jan 31, 2027)",
-   "lot": "5031",
-   "expiry": "Jan 31, 2027",
-   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205031%20Omega%203%20VITI%20MULTI%20Azione%20Report_Rev%201.pdf",
-   "report": {
-    "epa": {
-     "label": 375.0,
-     "measured": 396.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 264.0
-    },
-    "total_o3": {
-     "label": 625.0,
-     "measured": 764.0
-    },
-    "totox": "6.23",
-    "peroxide": "1.88",
-    "anisidine": "2.47",
-    "acid_value": "0.17",
-    "mercury": "<0.0122",
-    "lead": "<0.0065",
-    "pcbs": "0.244",
-    "dioxins": "0.105",
-    "dl_pcbs": "0.0161"
-   },
-   "brand_id": "MVZF",
-   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "MVZF0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=MVZF0001",
-   "name": "Omega 3 VITI Triple Azione",
-   "summary": "Omega 3 VITI is a clean and highly concentrated omega-3 fish oil product. Each 1000 mg sample contains a minimum 50% omega-3 concentration as combined EPA and DHA.",
-   "type": "Capsules",
-   "rda": "1 capsule per day for general health; 4 capsules per day for the maintenance of triglyceride levels",
-   "lots": 4,
-   "lot_label": "Lot #: 5429 (Jul 31, 2027)",
-   "lot": "5429",
-   "expiry": "Jul 31, 2027",
-   "report_url": "https://andi.nutrasource.ca/files/Marco%20Viti%20Farmaceutici%20SPA-Zeta%20Farmaceutici%20Group%205429%2043462025%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 150.0,
-     "measured": 386.0
-    },
-    "dha": {
-     "label": 100.0,
-     "measured": 280.0
-    },
-    "total_o3": {
-     "label": 250.0,
-     "measured": 766.0
-    },
-    "totox": "4.05",
-    "peroxide": "1.01",
-    "anisidine": "2.03",
-    "acid_value": "0.16",
-    "mercury": "<0.0121",
-    "lead": "<0.0064",
-    "pcbs": "0.280",
-    "dioxins": "0.178",
-    "dl_pcbs": "0.0413"
-   },
-   "brand_id": "MVZF",
-   "brand": "Marco Viti Farmaceutici SPA-Zeta Farmaceutici Group",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "NSPA0003",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=NSPA0003",
-   "name": "OMEGANAM",
-   "summary": "Cardionam® Omega-3 is a food supplement of Omega-3 essential fatty acids (EPA + DHA) concentrated and extracted with molecular distillation from fish oil. Cardionam® Omega-3 is indicated in case of reduced intake of Omega-3 fatty acids (EPA + DHA) with the diet.",
-   "type": "Softgels",
-   "rda": "1 or 5 softgels per day.",
-   "lots": 3,
-   "lot_label": "Lot #: D092V (Jan 31, 2029)",
-   "lot": "D092V",
-   "expiry": "Jan 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Namedsport%20srl%20D092V%207402026%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 530.0,
-     "measured": 580.0
-    },
-    "dha": {
-     "label": 210.0,
-     "measured": 255.0
-    },
-    "total_o3": {
-     "label": 800.0,
-     "measured": 931.0
-    },
-    "totox": "6.54",
-    "peroxide": "0.22",
-    "anisidine": "6.10",
-    "acid_value": "0.25",
-    "mercury": "<0.0123",
-    "lead": "<0.0066",
-    "pcbs": "0.328"
-   },
-   "brand_id": "NSPA",
-   "brand": "Named S.r.l.",
-   "ifos": true,
-   "ikos": false,
-   "iaos": false
-  },
-  {
-   "id": "IOGE0001",
-   "page": "https://certifications.nutrasource.ca/certified-products/product?id=IOGE0001",
-   "name": "Super Omega 3",
-   "summary": "Super Omega 3 is a food supplement based on omega 3 fatty-acids with the best quality.",
-   "type": "Softgels",
-   "rda": "Take 1 softgel per day with a glass of water.",
-   "lots": 2,
-   "lot_label": "Lot #: 262675 (Mar 31, 2029)",
-   "lot": "262675",
-   "expiry": "Mar 31, 2029",
-   "report_url": "https://andi.nutrasource.ca/files/Ayolabs%20262675%2036082026%20Product%20Approval%20Report.pdf",
-   "report": {
-    "epa": {
-     "label": 500.0,
-     "measured": 521.0
-    },
-    "dha": {
-     "label": 250.0,
-     "measured": 281.0
-    },
-    "totox": "10.67",
-    "peroxide": "1.90",
-    "anisidine": "6.87",
-    "acid_value": "0.06",
-    "mercury": "<0.0125",
-    "lead": "<0.0067",
-    "pcbs": "2.64"
-   },
-   "brand_id": "IOGE",
-   "brand": "iO.GENIX NUTRITION",
    "ifos": true,
    "ikos": false,
    "iaos": false
